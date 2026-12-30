@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Go to a bed and sleep: the nearest, or the one given.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "bed": {
+        "description": "Which bed. The nearest bed if left out. Object with exactly one field: player | entity_type | entity_id | block_type | block_loc ([x,y,z]).",
+        "type": "object",
+        "format": "target"
+      }
+    },
+    "required": []
+  },
+  "preconditions": [],
+  "effects": "",
+  "examples": [
+    "go to sleep",
+    "sleep in the bed"
+  ],
+  "success_check": null,
+  "calls": [
+    "!goToBed"
+  ],
+  "stationary": false,
+  "timeout_s": 120,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "go_to_bed",
+  "command": "!goToBed"
+}

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Place a given block in the current location. Do NOT use to build structures, only use for single blocks/torches.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "description": "The block type to place.",
+        "type": "string",
+        "format": "block_or_item_name"
+      }
+    },
+    "required": [
+      "type"
+    ]
+  },
+  "preconditions": [],
+  "effects": "",
+  "examples": [
+    "place a torch here",
+    "put a crafting table down"
+  ],
+  "success_check": null,
+  "calls": [
+    "!placeHere"
+  ],
+  "stationary": true,
+  "timeout_s": 60,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "place_here",
+  "command": "!placeHere"
+}

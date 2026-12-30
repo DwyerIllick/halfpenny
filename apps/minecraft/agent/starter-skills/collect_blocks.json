@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Collect the nearest blocks of a given type.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "description": "The block type to collect.",
+        "type": "string",
+        "format": "block_name"
+      },
+      "num": {
+        "description": "The number of blocks to collect.",
+        "type": "integer",
+        "minimum": 1,
+        "default": 1
+      }
+    },
+    "required": [
+      "type"
+    ]
+  },
+  "preconditions": [],
+  "effects": "Inventory gains the drops of <num> <type> blocks.",
+  "examples": [
+    "collect 16 oak logs",
+    "mine 10 stone",
+    "get some dirt",
+    "dig 5 sand",
+    "chop wood"
+  ],
+  "success_check": {
+    "inventory_gain_from_block": {
+      "block": "${type}",
+      "min": "${num}"
+    }
+  },
+  "calls": [
+    "!collectBlocks"
+  ],
+  "stationary": false,
+  "timeout_s": 600,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "collect_blocks",
+  "command": "!collectBlocks"
+}

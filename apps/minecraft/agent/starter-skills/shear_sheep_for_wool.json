@@ -1,0 +1,90 @@
+{
+  "name": "shear_sheep_for_wool",
+  "version": 1,
+  "kind": "synth",
+  "description": "Shear adult unsheared sheep with shears and collect the wool without killing them, for any amount of wool. Can prefer or require one wool color, e.g. to get 3 matching wool for a bed. Skips babies and already sheared sheep, searches nearby areas if needed, and stops once the target is reached or no suitable sheep are found. With a preferred color it keeps shearing sheep of that color until it has the count in that color, then settles for mixed colors unless only_color is set.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer",
+        "description": "How many wool to gain",
+        "default": 3
+      },
+      "color": {
+        "type": "string",
+        "description": "Preferred wool color (white, orange, magenta, light_blue, yellow, lime, pink, gray, light_gray, cyan, purple, blue, brown, green, red, black) or 'any'",
+        "default": "white"
+      },
+      "only_color": {
+        "type": "boolean",
+        "description": "If true, shear only sheep of the preferred color and count only that wool",
+        "default": false
+      },
+      "search_radius": {
+        "type": "integer",
+        "description": "How far to look for sheep, in blocks",
+        "default": 48
+      },
+      "max_explores": {
+        "type": "integer",
+        "description": "How many times to walk to a new area when no suitable sheep are in range (0 to 8, 0 = no search walks)",
+        "default": 2
+      },
+      "explore_distance": {
+        "type": "integer",
+        "description": "How far each search walk goes from the start, in blocks",
+        "default": 40
+      },
+      "get_shears": {
+        "type": "boolean",
+        "description": "If true, try to obtain shears when none are in the inventory",
+        "default": true
+      },
+      "time_limit": {
+        "type": "integer",
+        "description": "Seconds after which no more sheep are started (10 to 280)",
+        "default": 260
+      }
+    },
+    "required": []
+  },
+  "preconditions": [
+    {
+      "note": "Shears in inventory, or the materials to obtain them (2 iron ingots)"
+    },
+    {
+      "note": "Adult unsheared sheep within range or the search area"
+    }
+  ],
+  "effects": "Adult sheep are sheared (not harmed) and their wool is added to the bot's inventory. Shears lose durability. The bot may walk away from its start to find sheep.",
+  "examples": [
+    "shear some sheep for wool",
+    "get me 3 white wool without killing the sheep",
+    "collect wool for a bed with your shears",
+    "shear 6 wool of any color",
+    "only shear the black sheep, I need 4 black wool"
+  ],
+  "success_check": {
+    "inventory_delta": {
+      "item": "*_wool",
+      "min": "${count}"
+    }
+  },
+  "calls": [
+    "skills.wait",
+    "skills.equip",
+    "skills.goToPosition",
+    "skills.goToGoal",
+    "skills.pickupNearbyItems",
+    "world.getInventoryCounts",
+    "lib.obtain_item"
+  ],
+  "stationary": false,
+  "timeout_s": 300,
+  "status": "active",
+  "enabled": true,
+  "created_by": "starter",
+  "author": "Halfpenny",
+  "origin": "Included with the app"
+}

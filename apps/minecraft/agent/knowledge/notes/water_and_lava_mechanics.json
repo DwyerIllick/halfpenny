@@ -1,0 +1,116 @@
+{
+ "topic": "Water and lava mechanics",
+ "notes": [
+  {
+   "title": "Buckets: recipe and use",
+   "text": "`bucket` = 3 `iron_ingot` in a V on a `crafting_table` (two upper outer slots plus the slot below-middle). Empty buckets stack to 16; `water_bucket` and `lava_bucket` don't stack. Use an empty bucket on a water or lava SOURCE block (not a flowing one) to fill it. Placing puts the source into the space against the targeted face, or into some replaceable or waterloggable target blocks.",
+   "tags": [
+    "bucket",
+    "water_bucket",
+    "lava_bucket",
+    "iron_ingot"
+   ]
+  },
+  {
+   "title": "Water flow and currents",
+   "text": "Water spreads 7 blocks horizontally from a source on flat ground, falls without limit, and advances 1 block per 5 ticks. It bends toward the nearest drop it detects within 5 blocks. Currents push players, mobs and items, so a water stream can collect drops. Scooping up the source makes the flowing water drain away, and water placed in the Nether evaporates.",
+   "tags": [
+    "water",
+    "flow",
+    "current",
+    "item collection"
+   ]
+  },
+  {
+   "title": "Infinite water source",
+   "text": "A flowing water block becomes a source when 2 or more horizontal neighbours are sources and the block below is solid or a source. Easiest build: a 2x2 hole 1 deep, then place water from 2 buckets in diagonally opposite corners, giving 4 sources that refill forever. Alternative: a 1x3 trench with water at both ends, then take from the middle. In 1.21.6 this is controlled by gamerule `waterSourceConversion` (default true; renamed `water_source_conversion` only in later versions).",
+   "tags": [
+    "water_bucket",
+    "infinite water",
+    "waterSourceConversion"
+   ]
+  },
+  {
+   "title": "Water safety: falls and drowning",
+   "text": "Landing in water of any depth cancels fall damage, so a bot can place a `water_bucket` on the landing block just before impact (not in the Nether), then scoop it back up. Air lasts 15 s; after that drowning deals 2 HP per second. Hold jump to swim up, sneak to sink faster, and sprint while submerged to swim quickly. Water or rain puts out fire.",
+   "tags": [
+    "water_bucket",
+    "fall damage",
+    "drowning",
+    "MLG"
+   ]
+  },
+  {
+   "title": "Lava flow",
+   "text": "In the Overworld and End, lava spreads 3 blocks horizontally at 1 block per 30 ticks; in the Nether it spreads 7 blocks at 1 per 10 ticks. It emits light level 15. Lava sources don't regenerate by default (`lavaSourceConversion` is false), though a cauldron under pointed dripstone with lava above can slowly refill with lava. In the Overworld, caves and canyons from y=-55 down to y=-63 are filled with lava instead of air, a reliable place to find it.",
+   "tags": [
+    "lava",
+    "y-level",
+    "light",
+    "pointed_dripstone",
+    "cauldron"
+   ]
+  },
+  {
+   "title": "Lava danger",
+   "text": "Lava deals 4 HP every half second, so an unarmored player dies in about 2.5 s, and it sets you on fire for up to 15 s after leaving. Dropped items burn, except netherite items. Carry a `water_bucket` and blocks, never dig straight down, and sneak at lava edges. A Fire Resistance potion negates lava damage.",
+   "tags": [
+    "lava",
+    "damage",
+    "fire",
+    "safety"
+   ]
+  },
+  {
+   "title": "Lava as furnace fuel",
+   "text": "One `lava_bucket` burns for 20000 ticks (1000 s) and smelts 100 items. The empty `bucket` stays in the fuel slot, so take it back. Use it for large batches only, because unused burn time is wasted once the input runs out.",
+   "tags": [
+    "lava_bucket",
+    "furnace",
+    "fuel"
+   ]
+  },
+  {
+   "title": "Water + lava results",
+   "text": "Water (source or flowing) touching a lava SOURCE from the top or side makes `obsidian`. FLOWING lava touching water from the side or top of the lava makes `cobblestone`. Lava flowing down INTO water makes `stone` (drops cobblestone without Silk Touch). Lava over `soul_soil` and touching `blue_ice` makes `basalt`, which also works in the Nether.",
+   "tags": [
+    "obsidian",
+    "cobblestone",
+    "stone",
+    "basalt"
+   ]
+  },
+  {
+   "title": "Obsidian: making and mining",
+   "text": "To harvest, pour water so it flows across a lava pool, turning its source blocks into `obsidian`, then take the water back. Only a `diamond_pickaxe` or `netherite_pickaxe` gets a drop: about 9.4 s per block with unenchanted diamond, 8.35 s with netherite. Lava often lies under the obsidian, so don't stand on the block you're mining, and keep water flowing over the area. `enchanting_table` = 1 `book` + 2 `diamond` + 4 `obsidian`.",
+   "tags": [
+    "obsidian",
+    "diamond_pickaxe",
+    "enchanting_table",
+    "lava"
+   ]
+  },
+  {
+   "title": "Basic cobblestone generator",
+   "text": "In a 4-cell straight trench 1 deep, label cells 1-4 and dig cell 2 one block deeper. Pour water in cell 1 first, then lava in cell 4; `cobblestone` forms in cell 3, where flowing lava meets the water falling into the hole. Mine only cell 3 with any pickaxe (never dig the floor under it or the blocks holding the sources), and it re-forms. Use non-flammable surroundings and cover the lava to avoid falling in; drops can burn if lava reaches them before pickup.",
+   "tags": [
+    "cobblestone",
+    "generator",
+    "water_bucket",
+    "lava_bucket",
+    "pickaxe"
+   ]
+  },
+  {
+   "title": "Nether portal without a diamond pickaxe",
+   "text": "A minimum portal is 4 wide x 5 tall with a 2x3 opening and needs 10 `obsidian` (14 with corners). Cast it in place in the Overworld: build a mould of non-flammable blocks, pour a lava source into one frame slot, touch it with water, scoop the water, and repeat from the bottom up. Only a lava source becomes obsidian; flowing lava gives cobblestone. Clear the interior and light it with `flint_and_steel` (1 `iron_ingot` + 1 `flint`).",
+   "tags": [
+    "nether_portal",
+    "obsidian",
+    "lava_bucket",
+    "water_bucket",
+    "flint_and_steel"
+   ]
+  }
+ ]
+}

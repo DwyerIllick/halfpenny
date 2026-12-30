@@ -1,0 +1,150 @@
+{
+  "name": "hunt_and_cook_food",
+  "version": 1,
+  "kind": "synth",
+  "description": "Hunt chosen food animals (cows, pigs, sheep and chickens by default; also mooshrooms and rabbits), skipping babies and name-tagged animals and always leaving at least 2 adults of each species nearby. Picks up the drops, cooks the carried raw meat of those species in a furnace with fuel sized to the batch (gathering logs if fuel is short), reports how much cooked food it made and can hand it to a player.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer",
+        "description": "How many pieces of cooked meat to make (at least)",
+        "default": 5
+      },
+      "animals": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "cow",
+            "mooshroom",
+            "pig",
+            "sheep",
+            "chicken",
+            "rabbit"
+          ]
+        },
+        "description": "Which species to hunt; only their raw meat is counted and cooked",
+        "default": [
+          "cow",
+          "pig",
+          "sheep",
+          "chicken"
+        ]
+      },
+      "keep": {
+        "type": "integer",
+        "description": "Adults of each species to leave alive (never below 2)",
+        "default": 2
+      },
+      "search_radius": {
+        "type": "integer",
+        "description": "How far to look for animals, in blocks (8-64)",
+        "default": 48
+      },
+      "max_explores": {
+        "type": "integer",
+        "description": "How many times to move on and look for more animals (0-10)",
+        "default": 4
+      },
+      "explore_distance": {
+        "type": "integer",
+        "description": "How far to move each time when looking for more animals, in blocks",
+        "default": 32
+      },
+      "chase_seconds": {
+        "type": "integer",
+        "description": "Longest time to spend on one animal before skipping it",
+        "default": 30
+      },
+      "fuel_logs": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Log types that may be chopped for fuel when fuel is short",
+        "default": [
+          "oak_log",
+          "birch_log",
+          "spruce_log",
+          "jungle_log",
+          "acacia_log",
+          "dark_oak_log",
+          "cherry_log",
+          "mangrove_log"
+        ]
+      },
+      "fuel_search_radius": {
+        "type": "integer",
+        "description": "How far to look for fuel logs, in blocks",
+        "default": 48
+      },
+      "give_to": {
+        "type": "string",
+        "description": "Player to hand the cooked food to; empty keeps it",
+        "default": ""
+      }
+    },
+    "required": []
+  },
+  "preconditions": [
+    {
+      "note": "More than 'keep' adults of at least one chosen species within reach"
+    },
+    {
+      "note": "A furnace nearby or in the inventory (otherwise one is obtained)"
+    }
+  ],
+  "effects": "Kills surplus adult animals of the chosen species, collects their drops, may chop logs for fuel, may obtain a furnace, and smelts raw meat into cooked meat. Optionally gives the cooked meat to a player.",
+  "examples": [
+    "hunt some animals and cook the meat",
+    "get me 5 cooked food",
+    "go hunting and make dinner, then give it to me",
+    "cook 10 steaks but leave enough cows to breed",
+    "hunt only pigs and chickens and keep 4 of each alive"
+  ],
+  "success_check": {
+    "any": [
+      {
+        "inventory_delta": {
+          "item": "cooked_*",
+          "min": "${count}"
+        }
+      },
+      {
+        "all": [
+          {
+            "lacks_item": {
+              "item": "cooked_*"
+            }
+          },
+          {
+            "near_player": {
+              "player": "${give_to}",
+              "max": 6
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "calls": [
+    "skills.equip",
+    "skills.goToGoal",
+    "skills.goToPosition",
+    "skills.pickupNearbyItems",
+    "skills.moveAway",
+    "skills.wait",
+    "skills.collectBlock",
+    "skills.smeltItem",
+    "skills.giveToPlayer",
+    "obtain_item"
+  ],
+  "stationary": false,
+  "timeout_s": 900,
+  "status": "active",
+  "enabled": true,
+  "created_by": "starter",
+  "author": "Halfpenny",
+  "origin": "Included with the app"
+}

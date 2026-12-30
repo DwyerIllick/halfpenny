@@ -1,0 +1,144 @@
+{
+ "topic": "Nether",
+ "notes": [
+  {
+   "title": "Obsidian: getting it",
+   "text": "obsidian forms when water flows onto a lava SOURCE block. It drops only if mined with diamond_pickaxe (about 9.4 s) or netherite_pickaxe (about 8.35 s); an iron pickaxe takes about 41.7 s and drops nothing. Ruined portals are a surface source. Before mining at a lava pool, pour water over it and check underneath so the block or you don't fall into lava.",
+   "tags": [
+    "obsidian",
+    "diamond_pickaxe",
+    "lava",
+    "water_bucket",
+    "ruined_portal"
+   ]
+  },
+  {
+   "title": "Portal frame and lighting",
+   "text": "The frame is vertical, from 4x5 (inner 2x3) up to 23x23 outer size. Corners are optional, so the smallest portal needs 10 obsidian (14 with corners). Light it with flint_and_steel or fire_charge on an inside face once the frame is complete. A survival player stands in the portal for 4 seconds to travel.",
+   "tags": [
+    "nether_portal",
+    "obsidian",
+    "flint_and_steel",
+    "fire_charge"
+   ]
+  },
+  {
+   "title": "Casting a portal without a diamond pickaxe",
+   "text": "Carry a water_bucket, lava buckets and temporary mould blocks (cobblestone), and cast obsidian in place by putting a lava source in each frame cell and letting water flow onto it. Relative to the bottom-left corner (x across, y up), fill (1,0),(2,0), then (0,1..3) and (3,0+1..3), then (1,4),(2,4), for 10 blocks total. Build the frame bottom-up, support each cell with mould blocks, then remove the water and any blocks inside the 2x3 opening before lighting. A lava pool next to the site saves trips, since each block needs one lava source.",
+   "tags": [
+    "nether_portal",
+    "lava_bucket",
+    "water_bucket",
+    "obsidian",
+    "bucket_method"
+   ]
+  },
+  {
+   "title": "Flint and steel",
+   "text": "flint_and_steel is shapeless: 1 iron_ingot + 1 flint, with 64 durability. gravel drops flint 10% of the time (Fortune I about 14%, II 25%, III 100%); otherwise it drops itself, so place and break it again until flint drops. It also lights TNT and campfires.",
+   "tags": [
+    "flint_and_steel",
+    "iron_ingot",
+    "flint",
+    "gravel"
+   ]
+  },
+  {
+   "title": "Portal linking and Nether hazards",
+   "text": "Nether X,Z = floor(Overworld X,Z / 8), and multiply by 8 to go back; Y is not scaled. Java searches for an existing portal within a 128-block radius in the Overworld but only 16 in the Nether, so record both portals' coordinates. Water cannot be placed in the Nether (except in a cauldron), and using a bed there explodes it (power 5). Lava seas are at y=31 and below; bedrock is at y=0-4 and about y=123-127. Compasses spin unless linked to a lodestone, and clocks spin.",
+   "tags": [
+    "nether",
+    "coordinates",
+    "portal_linking",
+    "bed",
+    "lava_sea",
+    "lodestone"
+   ]
+  },
+  {
+   "title": "Gold armor and piglin aggression",
+   "text": "Wear at least one gold armor piece before entering: golden_boots (4 gold_ingot, 1 armor, 91 durability) is cheapest, and golden_helmet (5 gold_ingot, 2 armor, 77 durability) protects more. Adult piglins are still angered by you opening or breaking chests or barrels, mining gold ore or gold blocks, or hitting a piglin or brute; anger lasts 30 seconds. Piglins have 16 HP and deal 8 damage with a golden sword on Normal; crossbow piglins deal 2-5. Gold armor does nothing against piglin_brute, hoglins or other hostiles.",
+   "tags": [
+    "piglin",
+    "golden_boots",
+    "golden_helmet",
+    "gold_ingot",
+    "anger"
+   ]
+  },
+  {
+   "title": "Piglin bartering",
+   "text": "Drop or give a gold_ingot to an adult piglin; it examines it for 6 seconds, then throws one item. Weights out of 469: ender_pearl 10 (2-4), potion and splash potion of fire resistance 8 each, obsidian 40 (1), crying_obsidian 40 (1-3), fire_charge 40 (1), string 20 (3-9), quartz 20 (5-12), iron_nugget 10 (10-36), dried_ghast 10, water bottle 10. Also leather 40 (2-4), soul_sand 40 (2-8), nether_brick 40 (2-8), spectral_arrow 40 (6-12), gravel 40 (8-16), blackstone 40 (8-16), Soul Speed book 5, Soul Speed iron_boots 8. Ender pearls average about 15.6 ingots per pearl, so bring plenty of gold.",
+   "tags": [
+    "bartering",
+    "piglin",
+    "ender_pearl",
+    "fire_resistance",
+    "gold_ingot"
+   ]
+  },
+  {
+   "title": "Zombified piglins: don't touch",
+   "text": "zombified_piglin (20 HP, 2 armor) is neutral until one is hit and survives; then all of them in a large area (at least 67x22x67) attack, and they keep recruiting others. Never sweep-attack or shoot near them. If angered, break line of sight and get far away, or pillar up or wall yourself in until they calm (20-55 s forgiveness timer once you're out of range or sight). Golden sword hits do 8 on Normal.",
+   "tags": [
+    "zombified_piglin",
+    "neutral",
+    "sweep_attack",
+    "safety"
+   ]
+  },
+  {
+   "title": "Ghasts",
+   "text": "ghast has 10 HP and targets players within 64 blocks. A fireball does 6 on Normal as impact, and its explosion can do up to 17. Hit the incoming fireball with a sword or arrow to deflect it (a direct deflected hit kills the ghast), or shoot the ghast with a bow, or put any solid block in the way. Drops are 0-1 ghast_tear and 0-2 gunpowder; netherrack is easily blown up, so shelter behind cobblestone.",
+   "tags": [
+    "ghast",
+    "fireball",
+    "ghast_tear",
+    "bow",
+    "cobblestone"
+   ]
+  },
+  {
+   "title": "Fortresses: finding them",
+   "text": "The Nether is divided into 432x432 regions, each holding either a fortress (40%) or a bastion (60%), and basalt_deltas always gets a fortress instead of a bastion. Explore in long straight lines, looking for dark nether_bricks bridges over lava or tunnels of them inside netherrack. Fortress chests can hold gold, iron, diamonds, saddles and nether_wart (3-7); stalk rooms grow nether_wart on soul_sand. Spawns are blaze, wither_skeleton, zombified_piglin, magma_cube and skeleton.",
+   "tags": [
+    "nether_fortress",
+    "nether_bricks",
+    "nether_wart",
+    "locating"
+   ]
+  },
+  {
+   "title": "Blazes and blaze rods",
+   "text": "blaze has 20 HP; after a 3 s charge it fires 3 fireballs (5 damage each on Normal plus 5 s of fire), then waits 5 s, so hide behind a wall and attack between volleys. Melee does 6; snowballs deal 3 damage each (7 kill), and Fire Resistance removes the fire threat. blaze_rod drops 0-1 (50%) only on player or tamed wolf kills, and 1 rod crafts 2 blaze_powder (blaze_powder + ender_pearl = ender_eye). Up to 2 blaze spawners sit in a fortress; keep the spawner unbroken for farming, as blazes spawn at light 11 or lower.",
+   "tags": [
+    "blaze",
+    "blaze_rod",
+    "blaze_powder",
+    "ender_eye",
+    "spawner",
+    "snowball"
+   ]
+  },
+  {
+   "title": "Wither skeletons",
+   "text": "wither_skeleton has 20 HP, deals 8 on Normal and applies Wither for 10 s (1 HP every 2 s, and it can kill). It is 2.4 blocks tall, so it cannot pass a 2-block-high opening. Fight from behind a 2-high gap and hit its legs.",
+   "tags": [
+    "wither_skeleton",
+    "wither",
+    "fortress",
+    "combat"
+   ]
+  },
+  {
+   "title": "Bastions and brutes",
+   "text": "Bastions generate in every Nether biome except basalt_deltas, as bridge, hoglin stable, housing or treasure room types (equal chance). netherite_upgrade_smithing_template is in the treasure room chest 100% of the time, and in other bastion chests 10%. piglin_brute (50 HP, 13 damage on Normal with golden axe) attacks even with gold armor and never respawns once killed; avoid it, or pillar up and shoot it. Bastions are high risk, so go with good armor, blocks, food and gold armor on.",
+   "tags": [
+    "bastion_remnant",
+    "piglin_brute",
+    "netherite_upgrade_smithing_template",
+    "loot"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+// How long a dictation takes while other programs keep every core of the computer busy. Usage: busy-windows.mjs <folder with speech models> <folder with test audio>
+import { spawn } from "node:child_process"; import { cpus } from "node:os"; import path from "node:path"; import { HelperProcess } from "../src/helper.ts"; import { packaged } from "../../../scripts/testing.mjs";
+const [, , models, audio] = process.argv; let ready; const up = new Promise((r) => { ready = r; }), h = new HelperProcess(path.join(path.dirname(packaged("dictation", "Halfpenny Dictation")), "resources", "helper", "dictation-helper.exe"), ["--sandbox"], (e) => { if (e.ev === "ready") ready(); }); h.start(); await up;
+await h.call("load", { path: path.resolve(models, "ggml-small.en-q5_1.bin") });
+const round = async (prompt = "") => { const all = []; for (const id of ["plain-1", "fix-1", "plain-2", "plain-1", "plain-2"]) all.push((await h.call("file", { path: path.resolve(audio, `${id}.clean.wav`), prompt })).ms); return all; }, middle = (a) => [...a].sort((x, y) => x - y)[2];
+const quiet = await round(), words = await round("Glossary: Priyanka, Halfpenny, Siobhan."), load = cpus().map(() => spawn(process.execPath, ["-e", "for (;;);"], { stdio: "ignore" })); await new Promise((r) => setTimeout(r, 1500));
+const busy = await round(); for (const l of load) l.kill(); h.stop(); console.log(`cores ${cpus().length}\nquiet ${quiet}\nwith a dictionary ${words}\nbusy ${busy}`);
+const ok = middle(busy) < middle(quiet) * 2 && middle(words) < middle(quiet) * 1.6; console.log(ok ? "ok   stays quick" : "FAIL much slower"); process.exit(ok ? 0 : 1);

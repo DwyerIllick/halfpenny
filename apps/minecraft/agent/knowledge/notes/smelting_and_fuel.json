@@ -1,0 +1,145 @@
+{
+ "topic": "Smelting and fuel",
+ "notes": [
+  {
+   "title": "Furnace: craft and use",
+   "text": "furnace = 8 cobblestone (or cobbled_deepslate or blackstone) around an empty centre on a crafting_table. It needs a pickaxe to drop itself, so never break it by hand. It has an input slot (top), a fuel slot (bottom) and an output slot. It smelts 1 item per 10 s (200 ticks), and XP is awarded when you take the output.",
+   "tags": [
+    "furnace",
+    "cobblestone",
+    "recipe",
+    "smelting",
+    "xp"
+   ]
+  },
+  {
+   "title": "Blast furnace: ores and metal gear only",
+   "text": "blast_furnace = top row 3 iron_ingot; middle row iron_ingot, furnace, iron_ingot; bottom row 3 smooth_stone. It takes only raw metals, ore blocks, ancient_debris and metal tools/armor, at 5 s per item (2x furnace). Fuel also burns 2x as fast, so items per fuel are unchanged. smooth_stone needs two smelts: cobblestone -> stone -> smooth_stone, so 6 smelts for the 3 blocks.",
+   "tags": [
+    "blast_furnace",
+    "iron_ingot",
+    "smooth_stone",
+    "recipe",
+    "raw_iron"
+   ]
+  },
+  {
+   "title": "Smoker: food only",
+   "text": "smoker = furnace in the centre with 4 logs (or wood/stems/hyphae, stripped allowed) above, below, left and right. It cooks food at 5 s per item, with fuel burning 2x as fast, so items per fuel equal a furnace. It cannot smelt ores or chorus_fruit. Use it for bulk meat, fish, potato and kelp.",
+   "tags": [
+    "smoker",
+    "food",
+    "recipe",
+    "log"
+   ]
+  },
+  {
+   "title": "Food smelting outputs",
+   "text": "beef -> cooked_beef, porkchop -> cooked_porkchop, mutton -> cooked_mutton, chicken -> cooked_chicken, rabbit -> cooked_rabbit, cod -> cooked_cod, salmon -> cooked_salmon, potato -> baked_potato (0.35 XP each). kelp -> dried_kelp (0.1 XP). All work in a furnace or smoker. Cook raw meat before eating whenever fuel is available.",
+   "tags": [
+    "cooked_beef",
+    "cooked_porkchop",
+    "cooked_chicken",
+    "baked_potato",
+    "dried_kelp",
+    "food"
+   ]
+  },
+  {
+   "title": "Ore and metal smelting outputs",
+   "text": "raw_iron or iron_ore -> iron_ingot (0.7 XP); raw_copper or copper_ore -> copper_ingot (0.7 XP); raw_gold, gold_ore or nether_gold_ore -> gold_ingot (1 XP); ancient_debris -> netherite_scrap (2 XP). Deepslate ore variants smelt the same way. Iron and gold tools/armor (and chainmail armor) smelt into 1 nugget (0.1 XP). Coal, diamond, redstone, lapis, emerald and quartz ores can be smelted, but mining them with a pickaxe is usually better.",
+   "tags": [
+    "raw_iron",
+    "raw_gold",
+    "raw_copper",
+    "ancient_debris",
+    "netherite_scrap",
+    "iron_nugget",
+    "blast_furnace"
+   ]
+  },
+  {
+   "title": "Other furnace-only recipes",
+   "text": "cobblestone -> stone -> smooth_stone; sand or red_sand -> glass; clay_ball -> brick; clay (block) -> terracotta; netherrack -> nether_brick; any overworld log/wood -> charcoal; cactus -> green_dye (1 XP); sea_pickle -> lime_dye; wet_sponge -> sponge; chorus_fruit -> popped_chorus_fruit. Leaves blocks smelt into leaf_litter. None of these work in a blast furnace or smoker.",
+   "tags": [
+    "stone",
+    "glass",
+    "brick",
+    "terracotta",
+    "green_dye",
+    "sponge",
+    "furnace"
+   ]
+  },
+  {
+   "title": "Best fuels (items smelted per unit)",
+   "text": "lava_bucket: 1000 s = 100 items, and the empty bucket stays in the furnace. coal_block: 800 s = 80. dried_kelp_block: 200 s = 20. blaze_rod: 120 s = 12. coal or charcoal: 80 s = 8. Boats: 60 s = 6.",
+   "tags": [
+    "fuel",
+    "lava_bucket",
+    "coal_block",
+    "coal",
+    "charcoal",
+    "blaze_rod",
+    "dried_kelp_block"
+   ]
+  },
+  {
+   "title": "Wood fuels (items smelted per unit)",
+   "text": "Overworld logs, planks, stairs, fences, crafting_table and chest: 15 s = 1.5 items. Wooden slabs: 7.5 s = 0.75. Wooden tools and doors: 10 s = 1. stick, sapling, bowl and wool: 5 s = 0.5. bamboo: 2.5 s = 0.25. Crimson and warped wood does not burn as fuel. Turn logs into planks first: 1 log smelts 1.5 items, but its 4 planks smelt 6.",
+   "tags": [
+    "fuel",
+    "planks",
+    "oak_planks",
+    "stick",
+    "slab",
+    "log",
+    "wooden_pickaxe"
+   ]
+  },
+  {
+   "title": "Avoid wasting fuel",
+   "text": "A fuel item is consumed when smelting starts and keeps burning even after the input runs out. Load inputs in batches matched to the fuel: 8 per coal or charcoal, 3 per 2 planks, 100 per lava_bucket. If fuel runs out mid-item, that item stays unsmelted and needs new fuel. Save lava_bucket and coal_block for large batches.",
+   "tags": [
+    "fuel",
+    "efficiency",
+    "batching",
+    "coal",
+    "planks"
+   ]
+  },
+  {
+   "title": "Charcoal: coal substitute with no mining",
+   "text": "Smelt any overworld log or wood (stripped too) to get 1 charcoal (0.15 XP), which burns 80 s like coal. If you have no coal, use planks as fuel: 2 planks make 3 charcoal from 3 logs. charcoal + stick = 4 torches. This is the standard early-game route to fuel and light.",
+   "tags": [
+    "charcoal",
+    "log",
+    "torch",
+    "early_game",
+    "fuel"
+   ]
+  },
+  {
+   "title": "Campfire: fuel-free cooking",
+   "text": "campfire = 3 sticks + 1 coal or charcoal + 3 logs/stems. It cooks up to 4 food items at once, about 30 s (600 ticks) each, with no fuel. Standing in a lit campfire deals 1 HP of fire damage every half second, so don't walk into it. Breaking it without Silk Touch drops 2 charcoal.",
+   "tags": [
+    "campfire",
+    "food",
+    "charcoal",
+    "cooking",
+    "damage"
+   ]
+  },
+  {
+   "title": "Automation and 1.21.6 cautions",
+   "text": "Hoppers can feed a furnace and extract its output. XP from hopper-extracted items is stored until a player takes output manually, and breaking the furnace drops its contents and XP. A working furnace emits light level 13. Copper tools/armor, copper_nugget and wooden spears came after 1.21.6, so don't expect them even though current wiki pages list them.",
+   "tags": [
+    "hopper",
+    "furnace",
+    "light",
+    "version",
+    "1.21.6"
+   ]
+  }
+ ]
+}

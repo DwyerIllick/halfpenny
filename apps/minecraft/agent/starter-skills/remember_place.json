@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Remember the current position (or the requester's) under a name, like \"home\" or \"the mine\".",
+  "params": {
+    "type": "object",
+    "properties": {
+      "place": {
+        "type": "string",
+        "description": "Name of the place."
+      },
+      "at_requester": {
+        "type": "boolean",
+        "description": "Save where the requester stands instead of where you stand.",
+        "default": true
+      }
+    },
+    "required": [
+      "place"
+    ]
+  },
+  "preconditions": [],
+  "effects": "",
+  "examples": [
+    "remember this place as home",
+    "this is the mine",
+    "save this spot as base"
+  ],
+  "success_check": null,
+  "calls": [],
+  "stationary": true,
+  "timeout_s": 10,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "remember_place",
+  "impl": "remember_place"
+}

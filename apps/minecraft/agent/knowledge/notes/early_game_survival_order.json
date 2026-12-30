@@ -1,0 +1,129 @@
+{
+ "topic": "Early-game survival order",
+ "notes": [
+  {
+   "title": "Day 1 order of operations",
+   "text": "Punch about 4+ logs, craft planks, a crafting_table and sticks, then a wooden_pickaxe. Mine about 14 stone and craft a stone_pickaxe, stone_axe and furnace (a stone_sword too for defence). Then gather about a stack of logs and cobblestone, coal, meat and 3 wool, and have shelter and a bed ready before dusk. Skip wooden sword, shovel and hoe.",
+   "tags": [
+    "first_day",
+    "oak_log",
+    "crafting_table",
+    "wooden_pickaxe",
+    "stone_pickaxe"
+   ]
+  },
+  {
+   "title": "Core starter recipes",
+   "text": "1 log = 4 planks (e.g. oak_log -> 4 oak_planks); 2 planks stacked vertically = 4 stick; 4 planks in 2x2 = 1 crafting_table (fits the inventory grid). Pickaxe = 3 head material across the top + 2 sticks down the middle: planks for wooden_pickaxe, cobblestone, cobbled_deepslate or blackstone for stone_pickaxe, iron_ingot for iron_pickaxe. Sword = 2 material + 1 stick. furnace = 8 cobblestone, cobbled_deepslate or blackstone in a ring.",
+   "tags": [
+    "recipes",
+    "oak_planks",
+    "stick",
+    "crafting_table",
+    "furnace"
+   ]
+  },
+  {
+   "title": "Tool tiers and durability",
+   "text": "Pickaxe durability: wooden 59, stone 131, iron 250, diamond 1561. Stone needs at least a wooden pickaxe to drop cobblestone, iron ore needs stone or better, and gold ore needs iron or better; a too-weak tool gets no drop. Sword damage (HP): wooden 4, stone 5, iron 6, diamond 7. Copper tools and armor do not exist in 1.21.6 (added in 1.21.9), so go from stone straight to iron.",
+   "tags": [
+    "wooden_pickaxe",
+    "stone_pickaxe",
+    "iron_pickaxe",
+    "durability",
+    "stone_sword"
+   ]
+  },
+  {
+   "title": "Coal and torches",
+   "text": "coal_ore needs any pickaxe; it generates from Y=0 to 192 (peak Y=96) and also evenly from Y=136 to 320, so check exposed hillsides. 1 coal or charcoal above 1 stick = 4 torch (light level 14). With no coal, smelt a log in a furnace to get charcoal, using planks as fuel.",
+   "tags": [
+    "coal_ore",
+    "coal",
+    "charcoal",
+    "torch"
+   ]
+  },
+  {
+   "title": "Furnace fuel and timing",
+   "text": "A furnace takes 10 s (200 ticks) per item. coal or charcoal smelts 8 items; a log or planks smelts 1.5; a wooden tool smelts 1; a stick smelts 0.5. Load fuel to match the batch, e.g. 1 coal per 8 raw meat or raw_iron, and use a worn-out wooden_pickaxe as fuel.",
+   "tags": [
+    "furnace",
+    "fuel",
+    "coal",
+    "smelting"
+   ]
+  },
+  {
+   "title": "Iron: where and how",
+   "text": "Mine iron_ore or deepslate_iron_ore with a stone_pickaxe or better; each drops 1 raw_iron, which smelts into 1 iron_ingot. Generation is concentrated around Y=16 (range -24 to 56), with another spread from Y=-64 to 72 and a high-mountain batch from Y=80 to 384 (peak Y=232). The practical choice is caves or a staircase mine to about Y=16, or exposed ore on tall mountains; avoid digging straight down.",
+   "tags": [
+    "iron_ore",
+    "raw_iron",
+    "iron_ingot",
+    "y_level"
+   ]
+  },
+  {
+   "title": "Iron upgrade priorities",
+   "text": "Craft iron_pickaxe (3 ingots) first, then shield (6 planks + 1 iron_ingot, durability 336), iron_sword (2), bucket (3) and shears (2). Iron armor costs 24 ingots in total: helmet 5, chestplate 8, leggings 7, boots 4, giving 2/6/5/2 armor points (15). A raised shield blocks frontal attacks after a 5-tick (0.25 s) delay, and axe hits disable it for 5 s.",
+   "tags": [
+    "iron_pickaxe",
+    "shield",
+    "iron_sword",
+    "bucket",
+    "iron_armor"
+   ]
+  },
+  {
+   "title": "Getting and making a bed",
+   "text": "A bed is 3 same-color wool on top of 3 planks (any wood type), e.g. white_bed from 3 white_wool. An unsheared sheep drops 1 wool when killed, so 3 same-color sheep make one bed; with shears, each sheep gives 1-3 wool without dying. Sheep also drop 1-2 mutton.",
+   "tags": [
+    "white_bed",
+    "white_wool",
+    "sheep",
+    "shears"
+   ]
+  },
+  {
+   "title": "Sleeping and respawn",
+   "text": "Beds work from tick 12542 to 23460 in clear weather (12010 to 23992 in rain) and during any thunderstorm. Sleep fails if a hostile mob is within 8 blocks horizontally and 5 vertically of the bed. Right-clicking a bed, even by day, sets the respawn point; if the bed is later missing or obstructed you respawn at world spawn. Never use a bed in the Nether or End: it explodes (power 5).",
+   "tags": [
+    "bed",
+    "sleep",
+    "respawn",
+    "ticks"
+   ]
+  },
+  {
+   "title": "Night timing",
+   "text": "A day is 24000 ticks (20 minutes). Sunset starts at 12000, outdoor monsters begin spawning at 13188 in clear weather (12969 in rain) and stop at 22812 (23031 in rain). Head for shelter by about tick 12000. With no bed, stay enclosed and lit and mine or smelt until dawn (about 23000-24000).",
+   "tags": [
+    "day_cycle",
+    "night",
+    "shelter"
+   ]
+  },
+  {
+   "title": "Shelter and lighting",
+   "text": "Before night, enclose a small space (dig into a hill or wall in with dirt or cobblestone) with a roof, bed, crafting_table and furnace. Most Overworld hostile mobs spawn only at block light 0, and torch light (14) drops by 1 per block of taxicab distance, so place torches inside and around the entrance. A wooden door is 6 planks = 3 doors; on Hard some zombies can break it (leader zombies always can), so a solid block over the entrance is safer.",
+   "tags": [
+    "shelter",
+    "torch",
+    "oak_door",
+    "zombie",
+    "light_level"
+   ]
+  },
+  {
+   "title": "Food and health",
+   "text": "Cook meat in the furnace: cooked_beef and cooked_porkchop restore 8 hunger (12.8 saturation), cooked_mutton 8 (9.6), cooked_chicken 8 (7.2), bread 6 (6). Health regenerates well at hunger 18 or higher, and you cannot sprint at 6 or lower. Aim for about half a stack of meat on day 1.",
+   "tags": [
+    "food",
+    "cooked_beef",
+    "cooked_mutton",
+    "hunger"
+   ]
+  }
+ ]
+}

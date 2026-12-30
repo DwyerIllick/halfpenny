@@ -1,0 +1,127 @@
+{
+ "topic": "Combat mechanics in Java 1.21",
+ "notes": [
+  {
+   "title": "Attack cooldown: wait before swinging",
+   "text": "Cooldown length is T = 20 / attack_speed ticks. Melee damage is multiplied by 0.2 + 0.8*p^2, where p = clamp((t+0.5)/T, 0, 1) and t is ticks since the last attack, block break or main-hand switch. Ticks to full damage: fist (speed 4) 5, sword (1.6) 12-13, diamond/netherite axe (1.0) 20, iron axe (0.9) 22, stone/wood axe (0.8) 25. Don't spam-click: wait about 13 ticks between sword hits, and don't switch weapons just before attacking.",
+   "tags": [
+    "attack_cooldown",
+    "attack_speed",
+    "ticks",
+    "combat"
+   ]
+  },
+  {
+   "title": "Critical hits",
+   "text": "A critical multiplies weapon damage by 1.5 (enchantment bonus is added afterwards, not multiplied). It needs a charge of at least 84.8% damage scale, the player falling and off the ground, and not sprinting. It fails in water, on ladders or vines, in cobweb, while riding, or with Slow Falling, Blindness or Levitation. Bot routine: stop sprinting, jump when the cooldown is nearly ready, and attack on the way down.",
+   "tags": [
+    "critical_hit",
+    "jump",
+    "sprint"
+   ]
+  },
+  {
+   "title": "Sprint knockback and sword sweep",
+   "text": "A charged hit while sprinting deals extra knockback instead of a critical, cancels the sprint and cuts horizontal speed to 60%. Sweep needs a sword, a charged hit, being on the ground, no critical or sprint hit, and moving no faster than walking speed; it deals 1 damage (more with Sweeping Edge) to mobs next to the target. Use sprint hits to push a creeper or edge attacker away (re-sprint each time), and stand still or walk to sweep groups.",
+   "tags": [
+    "knockback",
+    "sweep_attack",
+    "sweeping_edge",
+    "sword"
+   ]
+  },
+  {
+   "title": "Swords: stats and recipes",
+   "text": "Sword damage, all at attack speed 1.6: wooden_sword 4, golden 4, stone 5, copper 5, iron 6, diamond 7, netherite 8. Durability: 59, 32, 131, 190, 250, 1561, 2031 respectively. Recipe: 1 stick below 2 material in one vertical column (planks, gold_ingot, cobblestone-type stone, copper_ingot, iron_ingot, diamond). netherite_sword is made at a smithing table from netherite_upgrade_smithing_template + diamond_sword + netherite_ingot.",
+   "tags": [
+    "wooden_sword",
+    "stone_sword",
+    "iron_sword",
+    "diamond_sword",
+    "netherite_sword",
+    "recipe"
+   ]
+  },
+  {
+   "title": "Axe vs sword",
+   "text": "Axe damage / attack speed: wooden 7/0.8, golden 7/1.0, stone 9/0.8, copper 9/0.8, iron 9/0.9, diamond 9/1.0, netherite 10/1.0; each uses 3 material + 2 sticks. Damage per second favors swords: stone 8.0 vs 7.2, iron 9.6 vs 8.1, diamond 11.2 vs 9.0. Axes hit harder per swing and disable shields, so they suit a single hit-and-retreat or a blocking opponent. Swords are the better default against mobs, especially groups.",
+   "tags": [
+    "stone_axe",
+    "iron_axe",
+    "diamond_axe",
+    "dps",
+    "weapon_choice"
+   ]
+  },
+  {
+   "title": "Shield: craft and use",
+   "text": "shield = 6 planks (any type) + 1 iron_ingot: top row planks, iron_ingot, planks; middle row 3 planks; bottom middle 1 plank. Durability is 336. Equip it in the off-hand and hold use; blocking starts after 5 ticks (0.25 s) and covers the front half (90 degrees either side of facing, pitch ignored). Face the attacker and raise it early; attacks from behind get through.",
+   "tags": [
+    "shield",
+    "iron_ingot",
+    "offhand",
+    "recipe"
+   ]
+  },
+  {
+   "title": "Shield: what it blocks and what breaks it",
+   "text": "It blocks melee, arrows, tridents, fireballs, shulker bullets and creeper or TNT explosions. It does not stop Piercing crossbow bolts, splash or lingering potions, evoker fangs, dragon breath, warden sonic boom, lightning or fall damage. An axe hit from a player or mob (e.g. vindicator), or a warden hit, disables shields for 5 seconds. Blocking attacks of 3+ damage wears the shield by roughly the damage amount, so against axe users back off or strike first.",
+   "tags": [
+    "shield",
+    "blocking",
+    "vindicator",
+    "warden",
+    "axe_disable"
+   ]
+  },
+  {
+   "title": "Armor points by tier",
+   "text": "Points as helmet/chestplate/leggings/boots (total): leather 1/3/2/1 (7), golden 2/5/3/1 (11), copper 2/4/3/1 (10), chainmail 2/5/4/1 (12), iron 2/6/5/2 (15), diamond 3/8/6/3 (20), netherite 3/8/6/3 (20). Toughness per piece: diamond 2, netherite 3, others 0; netherite also gives knockback resistance. turtle_helmet gives 2. With limited material, craft the chestplate first, then leggings.",
+   "tags": [
+    "armor",
+    "iron_chestplate",
+    "diamond_armor",
+    "copper_armor",
+    "chainmail"
+   ]
+  },
+  {
+   "title": "Armor crafting and durability",
+   "text": "Material counts: helmet 5, chestplate 8, leggings 7, boots 4 (24 for a set). Chainmail can't be crafted; netherite is a smithing upgrade of diamond, needing 1 netherite_ingot and 1 upgrade template per piece. Durability H/C/L/B: leather 55/80/75/65, golden 77/112/105/91, copper 121/176/165/143, iron and chainmail 165/240/225/195, diamond 363/528/495/429, netherite 407/592/555/481. Each absorbed hit costs each worn piece max(1, floor(damage/4)) durability.",
+   "tags": [
+    "armor",
+    "recipe",
+    "durability",
+    "netherite"
+   ]
+  },
+  {
+   "title": "Damage reduction formula",
+   "text": "Reduction fraction = min(20, max(armor/5, armor - 4*damage/(toughness+8))) / 25, so it tops out at 80% and big hits penetrate more when toughness is low. For a 10-damage hit, full iron cuts 40% and full diamond cuts 70%. Armor does not reduce fall, drowning, starvation, ongoing fire, suffocation, void, magic or warden sonic boom damage.",
+   "tags": [
+    "damage_reduction",
+    "toughness",
+    "formula"
+   ]
+  },
+  {
+   "title": "Enchantments: Protection and Sharpness",
+   "text": "Protection gives 4% per level per piece, applied after armor; Protection IV on 4 pieces is 64%, and enchantment reduction is capped at 80%. Protection also reduces magic damage. Sharpness adds 0.5*(level+1) damage: 1, 1.5, 2, 2.5, 3 for I-V. In Java, axes can't get Sharpness from an enchanting table, only from a book on an anvil.",
+   "tags": [
+    "protection",
+    "sharpness",
+    "enchanting"
+   ]
+  },
+  {
+   "title": "Fighting creepers",
+   "text": "A creeper has 20 health, starts hissing within 3 blocks with line of sight, and explodes after 30 ticks (1.5 s). The fuse cancels if you get 7 blocks away, break line of sight, or kill it. Point-blank maximum damage is 22.5 on Easy, 43 on Normal and 64.5 on Hard, but a raised shield facing it blocks it completely. Use a sprint-knockback hit and back off, or raise the shield at least 5 ticks before the blast.",
+   "tags": [
+    "creeper",
+    "shield",
+    "explosion",
+    "strategy"
+   ]
+  }
+ ]
+}

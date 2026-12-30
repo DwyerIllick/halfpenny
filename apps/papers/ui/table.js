@@ -1,0 +1,42 @@
+// The table of studies: sorting, hiding, extra columns, your own PDFs and saving to a file.
+import { html, useEffect, useRef, useState } from "./shell/preact.js";
+import { IconButton } from "./shell/icons.js";
+import { PanelHead } from "./shell/kit.js";
+import { byline, count, names, POSITION, SORTS, tally } from "./format.js";
+const api = window.suite;
+// The order columns appear in. Your own columns come last.
+const ORDER = ["stance", "result", "type", "who", "method", "limits"], HEAD_SORT = { stance: "position", type: "type", who: "largest" };
+
+export const Badges = ({ p }) => html`${p.retracted && html`<b class="badge bad">Retracted</b>`}${p.preprint && html`<b class="badge">Not yet peer reviewed</b>`}${p.own && html`<b class="badge">${p.own.matched ? "Your PDF" : "Your PDF, not looked up"}</b>`}`;
+/** A small window over the app. */
+export function Modal({ open, close, label, children }) {
+  const box = useRef();
+  useEffect(() => { const d = box.current; if (open && !d.open) d.showModal(); if (!open && d.open) d.close(); }, [open]);
+  return html`<dialog class="sheet small" ref=${box} aria-label=${label} onClose=${close} onMouseDown=${(e) => e.target === box.current && close()}><div class="sheet-body">${open && children}</div></dialog>`;
+}
+function Export({ thread, order, tell, say }) {
+  const box = useRef(), save = async (kind) => { box.current.open = false; try { const f = await api.exportTable(thread.id, kind, order); if (f) say(`Saved as ${f}.`); } catch (e) { tell(e); } };
+  return html`<details class="menu" ref=${box} onKeyDown=${(e) => { if (e.key === "Escape") box.current.open = false; }} onFocusOut=${(e) => { if (!box.current.contains(e.relatedTarget)) box.current.open = false; }}><summary class="tool">Export</summary><div><button onClick=${() => save("csv")}>Spreadsheet (CSV)</button><button onClick=${() => save("bibtex")}>Citations (BibTeX)</button></div></details>`;
+}
+export function Table({ thread, papers, sort, setSort, showHidden, setShowHidden, open, current, big, expand, minimize, suite, ready }) {
+  const [adding, setAdding] = useState(""), [text, setText] = useState(""), { tell, setNote } = suite, busy = thread.busy, attempt = async (f) => { try { return await f(); } catch (e) { tell(e); } };
+  const columns = [...ORDER.map((id) => thread.columns.find((c) => c.id === id)).filter(Boolean), ...thread.columns.filter((c) => c.own)];
+  const hidden = thread.papers.filter((p) => p.hidden).length, unread = thread.papers.filter((p) => p.state !== "done").length, working = thread.items.findLast((i) => i.type === "answer" && i.status === "working"), s = thread.search;
+  const heading = (c) => { const k = HEAD_SORT[c.id]; return html`<th class=${`c-${c.own ? "own" : c.id}`} aria-sort=${k && sort === k ? "other" : undefined}>${k ? html`<button title=${SORTS[k][0]} onClick=${() => setSort(sort === k ? "relevance" : k)}>${c.title}</button>` : c.own ? html`<span class="own" title=${c.ask}>${c.title}<${IconButton} name="close" label=${`Remove the column ${c.title}`} disabled=${busy} onClick=${() => attempt(() => api.removeColumn(thread.id, c.id))} /></span>` : c.title}</th>`; };
+  const cell = (p, c) => { const x = p.cells[c.id], here = current?.paper === p.id && current.col === c.id;
+    return html`<td class=${`c-${c.own ? "own" : c.id}`}>${x === undefined ? html`<span class="soft">${busy && (p.state !== "done" || c.own) ? "Reading…" : c.id === "stance" && p.state !== "done" ? "Not read yet" : ""}</span>` : html`<button class=${`cell ${here ? "here" : ""} ${x ? (c.id === "stance" ? x.value : "") : "soft"}`} title=${x ? "Show the passage this comes from" : "No passage in the text answers this"} onClick=${() => open(p.id, c.id)}><span>${x ? (c.id === "stance" ? POSITION[x.value] : x.value) : "Not found"}</span></button>`}</td>`; };
+  return html`<section class="panel studies" aria-label="Studies">
+    <${PanelHead} title="Studies" big=${big} expand=${expand} minimize=${minimize}><div class="tools"><select aria-label="Sort the studies" value=${sort} onChange=${(e) => setSort(e.target.value)}>${Object.entries(SORTS).map(([k, [n]]) => html`<option value=${k}>${n}</option>`)}</select>
+      <button class="tool" disabled=${busy || !ready || !thread.papers.length} onClick=${() => { setText(""); setAdding("column"); }}>Add a column</button><button class="tool" disabled=${busy || !ready} onClick=${() => setAdding("pdf")}>Add a PDF</button><${Export} thread=${thread} order=${papers.map((p) => p.id)} tell=${tell} say=${setNote} /></div><//>
+    ${thread.claim && html`<p class="claim">Position is judged against this statement: “${thread.claim.replace(/\.$/, "")}.” ${tally(thread.papers) && html`<span class="soft">${tally(thread.papers)}</span>`}</p>`}
+    ${busy && html`<p class="progress" role="status"><span class="pulse"></span>${thread.progress || working?.activity.at(-1) || "Working"}</p>`}
+    ${!busy && thread.problem && html`<p class="progress error" role="alert">${thread.problem}</p>`}
+    <div class="grid" tabindex="0"><table><thead><tr><th class="c-study">Study</th><th class="c-year" aria-sort=${sort === "newest" ? "descending" : sort === "oldest" ? "ascending" : undefined}><button title="Sort by year" onClick=${() => setSort(sort === "newest" ? "oldest" : "newest")}>Year</button></th>${columns.map(heading)}</tr></thead>
+      <tbody>${papers.map((p) => html`<tr key=${p.id} class=${`${current?.paper === p.id ? "on" : ""} ${p.hidden ? "gone" : ""} ${p.retracted ? "retracted" : ""}`}><th scope="row" class="c-study"><button class="cell" onClick=${() => open(p.id)}><span>${p.title}</span></button><small>${byline(p)}</small><${Badges} p=${p} /><small class="read">${p.state !== "done" ? "" : p.read === "full" ? "Full text read" : "Abstract only"}<button class="link" onClick=${() => attempt(() => api.hide(thread.id, p.id, !p.hidden))}>${p.hidden ? "Show again" : "Hide"}</button></small></th><td class="c-year">${p.year ?? ""}</td>${columns.map((c) => cell(p, c))}</tr>`)}</tbody></table>
+      ${!papers.length && html`<p class="soft pad">${busy ? "Studies appear here as they are found." : hidden ? "Every study is hidden." : "There are no studies to show."}</p>`}    <p class="foot soft">${s.records > 0 && html`Searched ${names(s.sources)} and found ${s.records} records, ${s.unique} after removing duplicates. The table holds the ones that fit your question best.`} ${s.down.length > 0 && `${names(s.down)} didn't answer, so some papers may be missing.`} ${hidden > 0 && html`<button class="link" onClick=${() => setShowHidden(!showHidden)}>${showHidden ? "Leave out hidden studies" : `Show ${count(hidden, "hidden study", "hidden studies")}`}</button>`} ${!busy && unread > 0 && html`<button class="link" disabled=${!ready} onClick=${() => attempt(() => api.readRest(thread.id))}>Read the ${count(unread, "remaining paper")}</button>`}</p></div>
+    <${Modal} open=${adding === "column"} close=${() => setAdding("")} label="Add a column"><h2>Add a column</h2><p>Describe what you want to know about each study. Claude reads the papers again and fills in the column, with a passage behind every entry.</p>
+      <form onSubmit=${(e) => { e.preventDefault(); setAdding(""); attempt(() => api.addColumn(thread.id, text)); }}><textarea rows="2" maxlength="300" aria-label="What the column should show" placeholder="For example: who paid for the study" value=${text} onInput=${(e) => setText(e.target.value)}></textarea><div class="row"><button class="button main" disabled=${!text.trim()}>Add the column</button><button type="button" class="button" onClick=${() => setAdding("")}>Cancel</button></div></form><//>
+    <${Modal} open=${adding === "pdf"} close=${() => setAdding("")} label="Add a PDF"><h2>Add a PDF of a paper</h2><p>The app takes the text out of the PDF on this computer. <strong>That text is then sent to Claude</strong> through your own Claude plan, so the paper can be added to the table and used in answers.</p><p>If the first pages show a DOI, the permanent ID that journals give a paper, or an arXiv number, the app looks it up at Crossref or arXiv to get the correct citation. Scanned pages without text can't be read.</p>
+      <div class="row"><button class="button main" onClick=${() => { setAdding(""); attempt(() => api.addPdf(thread.id)); }}>Choose a PDF</button><button class="button" onClick=${() => setAdding("")}>Cancel</button></div><//>
+  </section>`;
+}

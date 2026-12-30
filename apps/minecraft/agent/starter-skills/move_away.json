@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Move away from the current location in any direction by a given distance.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "distance": {
+        "description": "The distance to move away.",
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "distance"
+    ]
+  },
+  "preconditions": [],
+  "effects": "",
+  "examples": [
+    "move away",
+    "get out of the way"
+  ],
+  "success_check": {
+    "moved": {
+      "min": 2
+    }
+  },
+  "calls": [
+    "!moveAway"
+  ],
+  "stationary": false,
+  "timeout_s": 120,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "move_away",
+  "command": "!moveAway"
+}

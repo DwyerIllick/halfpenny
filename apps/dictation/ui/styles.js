@@ -1,0 +1,6 @@
+import { PC } from "./shell/os.js";
+import { html } from "./shell/preact.js";
+import { KINDS, NOTES, STYLES } from "./words.js";
+export const Styles = ({ suite }) => { const s = suite.settings; return html`<main class="page-wrap"><div class="sheet-page"><h1>Styles</h1><p>The app in front decides how your text is written. For websites, the window's title is used to tell email from chat. It is read on this ${PC} and not kept.</p>
+  <ul class="rows styles">${KINDS.map(([k, n, eg]) => html`<li><span><b>${n}</b><small>${eg}</small></span><span class="pick-style"><select aria-label=${`Style for ${n.toLowerCase()}`} value=${s.styles[k]} onChange=${(e) => suite.save({ styles: { [k]: e.target.value } })}>${Object.entries(STYLES).map(([v, [name]]) => html`<option value=${v}>${name}</option>`)}</select><q>${STYLES[s.styles[k]][1]}</q><small>${NOTES[s.styles[k]]}</small></span></li>`)}</ul>
+  <label class="field"><span>Tidy what I say<small>Turn this off to get your words exactly as heard, fillers and all. Spoken punctuation, your dictionary and snippets still work.</small></span><input type="checkbox" checked=${s.tidy} onChange=${(e) => suite.save({ tidy: e.target.checked })} /></label></div></main>`; };

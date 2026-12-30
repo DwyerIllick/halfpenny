@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Walk to a place you remembered by name.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "place": {
+        "type": "string",
+        "description": "Name of a remembered place."
+      }
+    },
+    "required": [
+      "place"
+    ]
+  },
+  "preconditions": [],
+  "effects": "",
+  "examples": [
+    "go home",
+    "go to the mine",
+    "head back to base"
+  ],
+  "success_check": null,
+  "calls": [],
+  "stationary": false,
+  "timeout_s": 600,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "go_to_place",
+  "impl": "go_to_place"
+}

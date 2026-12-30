@@ -1,0 +1,14 @@
+// A pretend world in a version the companion can't play, and one that is really a web page. No Claude, no accounts, no real server.
+import net from "node:net"; import { check, failures, open, until } from "./server.mjs"; import { createRequire } from "node:module"; import path from "node:path";
+setTimeout(() => { console.log("TIMED OUT"); process.exit(9); }, 60_000).unref();
+const mc = createRequire(path.resolve("apps/minecraft/agent/package.json"))("minecraft-protocol"), fake = (port, version, protocol) => mc.createServer({ "online-mode": false, port, host: "127.0.0.1", version: "1.21.6", beforePing: (r) => ({ ...r, version: { name: version, protocol }, description: { text: "Pretend world" } }) });
+const a = fake(25631, "26.4.1", 9999), b = fake(25632, "27.1-snapshot-2", 0x40000200), web = net.createServer((s) => { s.on("error", () => {}); s.on("data", () => s.end("HTTP/1.1 400\r\n\r\n")); }).listen(25633, "127.0.0.1");
+const { app, p, shot, now, wake } = await open({ env: { SUITE_TEST_PORTS: "25631" } }), at = async (port, want, kind = "lan") => { await wake({ kind, host: "127.0.0.1", port }); const t = await until(async () => { const s = (await now()).status; return s.phase === "asleep" && s.trouble; }); check(`port ${port}`, want.test(`${t?.title} ${t?.help}`), t?.title); };
+await at(25631, /26\.4\.1.*newer.*26\.1 or 1\.21\.6/); await shot("newer"); await at(25632, /test version/); await at(25633, /isn't a Minecraft Java world/);
+await p.evaluate(() => suite.saveSettings({ account: "microsoft" })); await at(25631, /isn't signed in/); await p.evaluate(() => suite.saveSettings({ account: "offline" }));
+// Changing your mind quickly must never leave it stuck
+for (let i = 0; i < 12; i++) { void p.evaluate((port) => suite.wake({ kind: "lan", host: "127.0.0.1", port }), 25631 + (i % 3)); if (i % 4 === 3) void p.evaluate(() => suite.sleep()); }
+await p.evaluate(() => suite.sleep()); check("calm after twelve quick changes", await until(async () => (await now()).status.phase === "asleep", 8000));
+check("a wish can't be made up by a number", await p.evaluate(() => suite.tell("dig a hole").then(() => false, (e) => /isn't in a world/.test(e.message))));
+await p.locator("#settings").click(); const version = p.locator(".sheet label.field", { hasText: "Minecraft version" }).locator("select"); check("versions offered", await version.locator("option").count().then((n) => n > 10)); await p.evaluate(() => suite.saveSettings({ gameVersion: "9.9" })); check("bad version refused", (await p.evaluate(() => suite.settings())).gameVersion === "auto"); await version.selectOption("1.21.6"); check("version choice kept", await until(async () => (await p.evaluate(() => suite.settings())).gameVersion === "1.21.6"));
+await app.close(); a.close(); b.close(); web.close(); process.exit(failures() ? 1 : 0);

@@ -1,0 +1,108 @@
+{
+  "name": "harvest_and_replant_crops",
+  "version": 1,
+  "kind": "synth",
+  "description": "Harvest and replant a nearby farm of wheat, carrots, potatoes and/or beetroot. Takes only mature plants (age 7, or 3 for beetroot), replants each cell at once and picks up the drops. Can first bone meal immature wheat, carrots or potatoes. If nothing is planted, or there are fewer plants than the requested count, it sows empty farmland with carried seeds, and can use a carried hoe to till more dirt or grass, preferring spots near water.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "crop": {
+        "type": "string",
+        "description": "Which crop: wheat, carrots, potatoes, beetroot or all.",
+        "default": "all"
+      },
+      "count": {
+        "type": "integer",
+        "description": "Number of mature plants to harvest; 0 means every mature plant found.",
+        "default": 0
+      },
+      "use_bone_meal": {
+        "type": "boolean",
+        "description": "Apply carried bone meal to immature wheat, carrots or potatoes before harvesting.",
+        "default": false
+      },
+      "radius": {
+        "type": "integer",
+        "description": "How far to search for crops and farmland (4-48).",
+        "default": 16
+      },
+      "till_if_needed": {
+        "type": "boolean",
+        "description": "If there are too few crops and not enough empty farmland, till dirt or grass with a carried hoe.",
+        "default": true
+      },
+      "new_plot_size": {
+        "type": "integer",
+        "description": "When count is 0 and nothing is planted, how many plants to reach by tilling new farmland.",
+        "default": 9
+      },
+      "max_sow": {
+        "type": "integer",
+        "description": "When count is 0 and nothing is planted, the most cells of existing empty farmland to sow.",
+        "default": 64
+      },
+      "max_bone_meal_per_plant": {
+        "type": "integer",
+        "description": "Most bone meal to use on one plant in a single pass.",
+        "default": 12
+      }
+    },
+    "required": []
+  },
+  "preconditions": [
+    {
+      "note": "A farm nearby, or seeds plus farmland (or a hoe and tillable ground)."
+    },
+    {
+      "note": "Bone meal is needed to grow immature crops right away."
+    }
+  ],
+  "effects": "Mature crops are harvested and replanted, drops go to the inventory, seeds and bone meal are consumed, and some dirt or grass may be tilled if there are too few crops.",
+  "examples": [
+    "harvest the farm and replant it",
+    "harvest the wheat and replant it",
+    "use bone meal on the crops and get me 4 wheat",
+    "collect 20 ripe carrots from the farm",
+    "harvest all the potatoes and beetroot that are ready",
+    "plant a small wheat plot, grow it and harvest it"
+  ],
+  "success_check": {
+    "any": [
+      {
+        "inventory_delta": {
+          "item": "wheat",
+          "min": "${count}"
+        }
+      },
+      {
+        "inventory_delta": {
+          "item": "carrot",
+          "min": "${count}"
+        }
+      },
+      {
+        "inventory_delta": {
+          "item": "potato",
+          "min": "${count}"
+        }
+      },
+      {
+        "inventory_delta": {
+          "item": "beetroot",
+          "min": "${count}"
+        }
+      }
+    ]
+  },
+  "calls": [
+    "skills.goToGoal",
+    "skills.wait"
+  ],
+  "stationary": false,
+  "timeout_s": 300,
+  "status": "active",
+  "enabled": true,
+  "created_by": "starter",
+  "author": "Halfpenny",
+  "origin": "Included with the app"
+}

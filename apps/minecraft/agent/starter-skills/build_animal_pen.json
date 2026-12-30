@@ -1,0 +1,133 @@
+{
+  "name": "build_animal_pen",
+  "version": 1,
+  "kind": "synth",
+  "description": "Build a square fenced animal pen of a chosen size and wood type on level ground near a player (or the bot), with one fence gate. Finds a flat dry spot, clears plants and small bumps, fills small holes, places the fence ring and gate, puts torches on the corner posts, walks out, closes the gate and remembers the location. Checks that the ring has no gaps and that no block beside it lets animals step over. Tries to obtain missing fences, gate and torches, and can finish a partly built pen.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "inner_size": {
+        "type": "integer",
+        "description": "Interior width and length in blocks (2-9). The ring is 4*(inner_size+1) blocks including the gate, so 5 needs 23 fences and 1 gate.",
+        "default": 5,
+        "minimum": 2,
+        "maximum": 9
+      },
+      "wood": {
+        "type": "string",
+        "description": "Wood type of the fence and gate, e.g. oak, spruce, birch",
+        "default": "oak"
+      },
+      "torches": {
+        "type": "integer",
+        "description": "How many corner posts get a torch (0-4)",
+        "default": 4,
+        "minimum": 0,
+        "maximum": 4
+      },
+      "torch": {
+        "type": "string",
+        "description": "Torch item to put on the posts, e.g. torch or soul_torch",
+        "default": "torch"
+      },
+      "place_name": {
+        "type": "string",
+        "description": "Name to remember the pen under",
+        "default": "animal_pen"
+      },
+      "player": {
+        "type": "string",
+        "description": "Build near this player; defaults to the requester, or the bot if that player is not in view"
+      },
+      "search_radius": {
+        "type": "integer",
+        "description": "How far to look for level ground (8-48)",
+        "default": 32
+      },
+      "max_prep": {
+        "type": "integer",
+        "description": "Most terrain blocks to dig or fill to level a site",
+        "default": 40
+      },
+      "fill_blocks": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Blocks usable to fill holes in the pen floor, in order of preference. The first one is gathered if the bot carries too few.",
+        "default": [
+          "dirt",
+          "coarse_dirt",
+          "cobblestone",
+          "andesite",
+          "diorite",
+          "granite",
+          "stone"
+        ]
+      },
+      "max_explores": {
+        "type": "integer",
+        "description": "How many times to move on and search again if no site is found (0-6)",
+        "default": 3
+      },
+      "explore_distance": {
+        "type": "integer",
+        "description": "How far to move before searching again",
+        "default": 32
+      }
+    },
+    "required": []
+  },
+  "preconditions": [
+    {
+      "note": "Fences and a gate in inventory, or wood nearby to make them"
+    },
+    {
+      "note": "Reasonably flat dry ground within reach"
+    }
+  ],
+  "effects": "Places a fence ring with one closed gate and torches on the corner posts, may dig or fill some terrain blocks to level the site, may gather materials, and saves the pen location.",
+  "examples": [
+    "build an animal pen",
+    "make a fenced pen for the cows",
+    "put up a fence enclosure with a gate near me",
+    "build a spruce pen 7 by 7 inside",
+    "I need somewhere to keep sheep",
+    "make a small birch paddock and call it chicken_coop"
+  ],
+  "success_check": {
+    "all": [
+      {
+        "lacks_item": {
+          "item": "${wood}_fence_gate"
+        }
+      },
+      {
+        "not": {
+          "has_item": {
+            "item": "${wood}_fence",
+            "min": 2
+          }
+        }
+      }
+    ]
+  },
+  "calls": [
+    "skills.breakBlockAt",
+    "skills.placeBlock",
+    "skills.goToGoal",
+    "skills.moveAway",
+    "skills.collectBlock",
+    "skills.pickupNearbyItems",
+    "skills.wait",
+    "obtain_item",
+    "remember_place"
+  ],
+  "stationary": false,
+  "timeout_s": 600,
+  "status": "active",
+  "enabled": true,
+  "created_by": "starter",
+  "author": "Halfpenny",
+  "origin": "Included with the app"
+}

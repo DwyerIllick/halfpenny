@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Take all items out of a furnace: the nearest, or the one given.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "furnace": {
+        "description": "Which furnace. The nearest furnace if left out. Object with exactly one field: player | entity_type | entity_id | block_type | block_loc ([x,y,z]).",
+        "type": "object",
+        "format": "target"
+      }
+    },
+    "required": []
+  },
+  "preconditions": [],
+  "effects": "",
+  "examples": [],
+  "success_check": null,
+  "calls": [
+    "!clearFurnace"
+  ],
+  "stationary": false,
+  "timeout_s": null,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "clear_furnace",
+  "command": "!clearFurnace"
+}

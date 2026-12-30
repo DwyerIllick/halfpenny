@@ -1,0 +1,137 @@
+{
+ "topic": "Hostile mobs overworld",
+ "notes": [
+  {
+   "title": "Spawn rules and lighting",
+   "text": "Overworld monsters need block light 0 and internal sky light 7 or less (the sky-light check is randomized), so any torch light on a block stops spawning there. Spawns happen 24 to 128 blocks from the player, and hostile mobs more than 128 blocks away despawn instantly. Strategy: torch your base, mine tunnels and the surroundings so no spot has block light 0. Caves can spawn mobs at any time of day.",
+   "tags": [
+    "spawning",
+    "light_level",
+    "torch",
+    "despawn"
+   ]
+  },
+  {
+   "title": "Shield and bed: core defences",
+   "text": "Craft a shield from 6 planks plus 1 iron_ingot (336 durability). After a 5-tick raise delay it blocks frontal melee, arrows and creeper explosions, but an axe hit disables it for 5 s, and potion effects get through. A bed is matching wool plus planks (standard recipe 3 wool + 3 planks). You can sleep at ticks 12523-23477 in clear weather (12002-23998 in rain, any time in a thunderstorm) if no monster is within 8 blocks horizontally and 5 vertically; using it sets spawn and resets the phantom timer.",
+   "tags": [
+    "shield",
+    "bed",
+    "iron_ingot",
+    "planks",
+    "wool",
+    "sleep"
+   ]
+  },
+  {
+   "title": "Zombie behavior and combat",
+   "text": "Zombies have 20 HP and 2 armor, hit for 2.5 / 3 / 4.5 HP (Easy/Normal/Hard), spawn at block light 0, and detect players from 35 blocks. About 5% are babies, which are faster (speed 0.345 vs 0.23) and smaller. They burn in direct sunlight unless they wear a helmet or are in water or shade. On Hard they can break wooden doors and may call reinforcements. Fight by hitting and backing off, or from a narrow gap, and they drop rotten_flesh.",
+   "tags": [
+    "zombie",
+    "rotten_flesh",
+    "baby_zombie"
+   ]
+  },
+  {
+   "title": "Skeleton behavior and combat",
+   "text": "Skeletons have 20 HP and shoot within 15 blocks with line of sight: arrows do 2-4 / 3-5 / 4-8 HP, every 3 s on Easy/Normal and every 2 s on Hard. They back away if you get within 4 blocks. Strategy: hold a shield while closing in, or break line of sight behind a block or corner and ambush when they come close. They burn in sunlight (not under cover, in water or with a helmet), flee wolves, and drop 0-2 bone and 0-2 arrow.",
+   "tags": [
+    "skeleton",
+    "bone",
+    "arrow",
+    "shield"
+   ]
+  },
+  {
+   "title": "Creeper: fuse and distances",
+   "text": "Creepers have 20 HP, follow players within 16 blocks (14 if sneaking) and are nearly silent. Within 3 blocks with line of sight they start a 30-tick (1.5 s) fuse. It cancels if you get about 7 blocks away, break line of sight, knock the creeper back, or kill it. Maximum blast damage is 22.5 / 43 / 64.5 HP (charged: 43.5 / 85 / 127.5), so it can kill an unarmored player on Normal.",
+   "tags": [
+    "creeper",
+    "explosion",
+    "fuse",
+    "gunpowder"
+   ]
+  },
+  {
+   "title": "Creeper: how to fight or avoid",
+   "text": "Attack with a knockback hit (such as a sprint hit), back away, wait for the attack to recharge, and repeat, or shoot it with a bow from range. If it is hissing and you cannot kill or knock it back, raise a shield facing it (blocks the blast fully for you) or retreat more than 7 blocks. Cats and ocelots repel creepers within 6 blocks. Creepers drop 0-2 gunpowder; avoid fighting them beside your builds or chests.",
+   "tags": [
+    "creeper",
+    "sprint_hit",
+    "bow",
+    "cat",
+    "shield"
+   ]
+  },
+  {
+   "title": "Spiders",
+   "text": "Spiders have 16 HP, hit for 2 / 2 / 3 HP and spawn at block light 0; in light above 11 they are neutral unless provoked. They are 1.4 wide and 0.9 tall, so they cannot pass a 1-wide gap but can fit under low openings. They climb walls but not the underside of overhangs, so add a 1-block overhang to walls or fight from a 1-wide doorway. Drops are 0-2 string, plus spider_eye (about 33%) on player kills.",
+   "tags": [
+    "spider",
+    "string",
+    "spider_eye",
+    "wall"
+   ]
+  },
+  {
+   "title": "Endermen: triggers and avoidance",
+   "text": "Endermen have 40 HP and hit for 4.5 / 7 / 10.5 HP. They are neutral until attacked, or until you look at the head or eyes for 5 ticks within 64 blocks, or they see an endermite. A bot should never aim its view at an enderman's head unless it intends to fight; wearing a carved_pumpkin prevents gaze provocation. They do not burn in daylight, and water or rain deals them 1 HP and makes them teleport.",
+   "tags": [
+    "enderman",
+    "carved_pumpkin",
+    "water",
+    "gaze"
+   ]
+  },
+  {
+   "title": "Endermen: safe killing",
+   "text": "Endermen are 2.9 blocks tall, so stand under a roof 2 blocks high (they cannot enter) and hit their legs with a sword. This is standard technique inferred from their height, and their reach spans their whole hitbox, so stay well inside the shelter rather than at its edge. Arrows are dodged, so use melee. A boat stops one from teleporting, and a water bucket or water underfoot is an emergency escape. They drop 0-1 ender_pearl (50%), up to 0-4 with Looting III.",
+   "tags": [
+    "enderman",
+    "ender_pearl",
+    "roof",
+    "boat"
+   ]
+  },
+  {
+   "title": "Witches",
+   "text": "Witches have 26 HP and throw splash potions within 10 blocks about every 3 s: slowness at 8-10 blocks, poison if you have 8 HP or more, sometimes weakness within 3 blocks, otherwise harming (up to 4 / 6 / 9 HP). They drink healing and other potions (about 1.6 s, not attacking meanwhile). Shields do not stop potion effects, so either rush with a sword and kill fast, or use a bow from beyond 10 blocks, or leave. They always drop 4-8 redstone and may drop glowstone_dust, gunpowder, sugar, spider_eye, glass_bottle or stick.",
+   "tags": [
+    "witch",
+    "potion",
+    "redstone",
+    "bow"
+   ]
+  },
+  {
+   "title": "Drowned",
+   "text": "Drowned have 20 HP and 2 armor, hit for 2.5 / 3 / 4.5 HP, and spawn in dark water in oceans, rivers and dripstone cave aquifers (ocean spawns only below y=58). About 6.25% hold a trident, thrown every 1.5 s up to 20 blocks for 5 / 8 / 12 HP. At night they attack and come ashore, so avoid night swimming and shorelines, and block tridents with a shield. A trident drops 8.5% of the time from a holder (11.5% with Looting III); other drops are rotten_flesh and sometimes copper_ingot.",
+   "tags": [
+    "drowned",
+    "trident",
+    "copper_ingot",
+    "water"
+   ]
+  },
+  {
+   "title": "Phantoms",
+   "text": "Phantoms appear only if you have not slept or died for 72000 ticks (3 in-game days), at night or in thunderstorms, when you are above y=62 with open sky (leaves block spawning, glass does not). They spawn 20-34 blocks above you, have 20 HP and bite for 2 / 2 / 3 HP. Best avoidance is sleeping in a bed, or staying under a solid roof or underground. Otherwise hit them when they swoop or use a bow; they burn in sunlight, fear cats, and drop 0-1 phantom_membrane.",
+   "tags": [
+    "phantom",
+    "insomnia",
+    "bed",
+    "phantom_membrane"
+   ]
+  },
+  {
+   "title": "Bot threat priority and night routine",
+   "text": "This is a practical strategy drawn from the mob facts above. Keep distance from creepers first (7+ blocks if hissing), shield against skeletons and tridents, melee zombies and spiders, and don't look at endermen. At low health, retreat into a lit, enclosed shelter or pillar up (spiders can climb a pillar and skeletons can still shoot you). At dusk, sleep if possible; otherwise stay in a torch-lit, roofed shelter until daylight burns zombies and skeletons (creepers and spiders remain).",
+   "tags": [
+    "strategy",
+    "priority",
+    "night",
+    "shelter"
+   ]
+  }
+ ]
+}

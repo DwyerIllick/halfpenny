@@ -1,0 +1,141 @@
+{
+ "topic": "Mineflayer bot pitfalls",
+ "notes": [
+  {
+   "title": "Stuck watchdog and recovery ladder",
+   "text": "Don't rely only on pathfinder events: path_reset reports reasons such as stuck, no_scaffolding_blocks and place_error, but an issue report shows a hang near an unbreakable block that may fire no event. Suggested heuristic (not a sourced rule): if the position moves less than 1 block in about 5 s while a goal is active, call bot.pathfinder.setGoal(null) and bot.clearControlStates(). Then back up or strafe, jump forward, inspect the blocks at feet and head, dig or pillar as needed, and set a new, shorter goal. After 2-3 failures, pick a different target instead of retrying forever.",
+   "tags": [
+    "mineflayer",
+    "pathfinder",
+    "stuck",
+    "path_reset",
+    "watchdog",
+    "setControlState"
+   ]
+  },
+  {
+   "title": "Known pathfinder and physics pitfalls",
+   "text": "These come from GitHub search summaries of user reports and pull requests, whose fix status was not confirmed. The README warns that canOpenDoors is buggy, and a gate click can lead to no_scaffolding_blocks then stuck. Bots can hang when pillaring out of 1-deep water, or when enclosed by leaves, and one 1.21+ report says jumping and climbing stay broken after knockback. Breaking long trips into short legs and driving forward+jump by hand are reported workarounds.",
+   "tags": [
+    "mineflayer",
+    "canOpenDoors",
+    "water",
+    "leaves",
+    "knockback",
+    "bug"
+   ]
+  },
+  {
+   "title": "Player size and jump limits",
+   "text": "The Java player is 0.6 wide and 1.8 tall, 1.5 tall when sneaking and 0.6 tall when swimming or crawling. Jump height is about 1.2522 blocks, so a 1-block step can be jumped but a 1.5-block barrier or 2-block wall cannot. Block reach in survival is 4.5 blocks. A walking path therefore needs 2 blocks of headroom.",
+   "tags": [
+    "player",
+    "jump",
+    "hitbox",
+    "reach"
+   ]
+  },
+  {
+   "title": "Getting out of holes",
+   "text": "In a hole 2 or more deep, jumping alone fails. Pillar up: look straight down, jump, and place a solid block (dirt, cobblestone) under your feet near the top of the jump, repeating until you can step out. With no blocks, dig a staircase: clear headroom, then mine forward-and-up one step at a time. Keep spare blocks in inventory, and avoid digging straight up because gravel, sand, water or lava can fall or flow onto you.",
+   "tags": [
+    "hole",
+    "pillar",
+    "dirt",
+    "cobblestone",
+    "staircase",
+    "escape"
+   ]
+  },
+  {
+   "title": "Water: currents, air and climbing out",
+   "text": "Hold jump to swim up; players otherwise sink slowly, and water currents push at about 1.39 blocks/s. Air lasts 15 s (+15 s per Respiration level), then drowning deals 2 HP per second. To get out, surface, then hold jump+forward toward a bank at water level. If the bank is too high, place a block or dig a step into the shore, and override the pathfinder with manual controls if it stalls.",
+   "tags": [
+    "water",
+    "swim",
+    "drowning",
+    "jump",
+    "current"
+   ]
+  },
+  {
+   "title": "Mining while in water or airborne",
+   "text": "With the head underwater and no Aqua Affinity, breaking takes 5 times longer. Not standing on the ground adds another 5 times penalty, so mining while floating is 25 times slower. Stand on the bottom or place a block to stand on before digging, and surface for air first. A long dig timeout is needed if the bot mines while submerged.",
+   "tags": [
+    "water",
+    "digging",
+    "aqua_affinity",
+    "timeout"
+   ]
+  },
+  {
+   "title": "Leaves as obstacles",
+   "text": "Leaves are solid blocks you can't walk through, with hardness 0.2, so even a bare hand breaks one in well under a second (about 0.3 s by the mining formula). If enclosed in a tree canopy, dig the leaf blocks at head and feet level; no tool is required, though shears or a hoe are faster. Shears or Silk Touch are needed to collect the block itself; otherwise there are chances of saplings, sticks and, from oak and dark oak, apples. Make sure the pathfinder setup is allowed to dig them.",
+   "tags": [
+    "oak_leaves",
+    "leaves",
+    "shears",
+    "hoe",
+    "canDig"
+   ]
+  },
+  {
+   "title": "Fences, walls and fence gates",
+   "text": "Fences and closed fence gates look 1 block tall but collide as 1.5 blocks, so a normal jump (about 1.25) can't clear them. To cross, open a gate by right-clicking it (bot.activateBlock), go around, break a section, or place a block beside it and jump over from that block. A carpet on top of a fence also lets a player jump over it. An open gate has no collision; wooden fences are 4 planks + 2 sticks = 3 fences and break fastest with an axe.",
+   "tags": [
+    "oak_fence",
+    "oak_fence_gate",
+    "wall",
+    "activateBlock",
+    "carpet"
+   ]
+  },
+  {
+   "title": "Doors",
+   "text": "Wooden and copper doors open by hand or redstone, while iron_door opens only by redstone, so find its button, lever or pressure plate. A door is only 3/16 block thick, and an opened door's panel still occupies one side of the block. Because pathfinder door handling is unreliable, a practical method is to stop the pathfinder near the door, check the open block state, call bot.activateBlock on it, walk through the centre of the block, then resume.",
+   "tags": [
+    "oak_door",
+    "iron_door",
+    "copper_door",
+    "activateBlock",
+    "canOpenDoors"
+   ]
+  },
+  {
+   "title": "Scaffolding and ladders",
+   "text": "Scaffolding is 6 bamboo + 1 string = 6; climb with jump, descend with sneak, and movement is slowed inside it. It breaks instantly, breaking the bottom block brings down the column above, and it extends at most 6 blocks horizontally from support. Ladders are 7 sticks = 3 and go on solid side faces; climb by holding jump or pushing into them, and sneak to hold position. If a bot hangs on either, set jump or sneak explicitly to finish going up or down, then repath.",
+   "tags": [
+    "scaffolding",
+    "ladder",
+    "bamboo",
+    "string",
+    "stick",
+    "climb"
+   ]
+  },
+  {
+   "title": "Cobweb and powder snow traps",
+   "text": "Cobweb cuts walking to about 25% speed and severely reduces jumping; break it with a sword or shears (about 0.4 s) rather than by hand (about 20 s). A sword drops string and shears drop the cobweb. In powder_snow you sink and take freezing damage; break the snow blocks around you or scoop them with a bucket. Leather boots let you walk on and climb it (jump up, sneak down), and any leather armor piece prevents freezing.",
+   "tags": [
+    "cobweb",
+    "powder_snow",
+    "sword",
+    "shears",
+    "leather_boots",
+    "bucket"
+   ]
+  },
+  {
+   "title": "Check blocks at head and feet first",
+   "text": "Practical routine when movement fails: read bot.blockAt at the feet, head, the block above and the four neighbours at both levels. If a solid block is at head height (fallen sand or gravel, or bad positioning), dig it immediately to avoid suffocation. If standing on the edge of a fence, door or corner, step back to the centre of a clear block before repathing. Never dig through a wall without checking for lava or water behind it.",
+   "tags": [
+    "blockAt",
+    "suffocation",
+    "gravel",
+    "sand",
+    "lava",
+    "diagnosis"
+   ]
+  }
+ ]
+}

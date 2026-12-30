@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Eat/drink the given item.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "item_name": {
+        "description": "The name of the item to consume.",
+        "type": "string",
+        "format": "item_name"
+      }
+    },
+    "required": [
+      "item_name"
+    ]
+  },
+  "preconditions": [],
+  "effects": "",
+  "examples": [
+    "eat some bread",
+    "eat something"
+  ],
+  "success_check": null,
+  "calls": [
+    "!consume"
+  ],
+  "stationary": true,
+  "timeout_s": 30,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "consume",
+  "command": "!consume"
+}

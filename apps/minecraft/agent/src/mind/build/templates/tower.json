@@ -1,0 +1,178 @@
+{
+  "name": "lookout tower",
+  "description": "5x5 cobblestone tower 12 blocks tall with arrow-slit windows and a crenellated roof (no way up inside yet).",
+  "palette": {
+    "floor": "cobblestone",
+    "wall": "cobblestone",
+    "frame": "stone_bricks",
+    "roof": "cobblestone",
+    "door": "oak_door"
+  },
+  "parts": [
+    {
+      "op": "floor",
+      "mat": "floor",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        4,
+        0,
+        4
+      ]
+    },
+    {
+      "op": "walls",
+      "mat": "wall",
+      "corners": "frame",
+      "from": [
+        0,
+        1,
+        0
+      ],
+      "to": [
+        4,
+        11,
+        4
+      ]
+    },
+    {
+      "op": "door",
+      "mat": "door",
+      "at": [
+        2,
+        1,
+        4
+      ],
+      "facing": "south"
+    },
+    {
+      "op": "window",
+      "mat": "air",
+      "at": [
+        2,
+        5,
+        0
+      ],
+      "size": [
+        1,
+        2
+      ]
+    },
+    {
+      "op": "window",
+      "mat": "air",
+      "at": [
+        0,
+        8,
+        2
+      ],
+      "size": [
+        1,
+        2
+      ],
+      "along": "z"
+    },
+    {
+      "op": "window",
+      "mat": "air",
+      "at": [
+        4,
+        8,
+        2
+      ],
+      "size": [
+        1,
+        2
+      ],
+      "along": "z"
+    },
+    {
+      "op": "roof",
+      "style": "flat",
+      "mat": "roof",
+      "from": [
+        0,
+        12,
+        0
+      ],
+      "to": [
+        4,
+        12,
+        4
+      ]
+    },
+    {
+      "op": "walls",
+      "mat": "wall",
+      "from": [
+        0,
+        13,
+        0
+      ],
+      "to": [
+        4,
+        13,
+        4
+      ]
+    },
+    {
+      "op": "fill",
+      "mat": "air",
+      "from": [
+        1,
+        13,
+        0
+      ],
+      "to": [
+        1,
+        13,
+        0
+      ]
+    },
+    {
+      "op": "fill",
+      "mat": "air",
+      "from": [
+        3,
+        13,
+        0
+      ],
+      "to": [
+        3,
+        13,
+        0
+      ]
+    },
+    {
+      "op": "fill",
+      "mat": "air",
+      "from": [
+        1,
+        13,
+        4
+      ],
+      "to": [
+        1,
+        13,
+        4
+      ]
+    },
+    {
+      "op": "fill",
+      "mat": "air",
+      "from": [
+        3,
+        13,
+        4
+      ],
+      "to": [
+        3,
+        13,
+        4
+      ]
+    }
+  ]
+}

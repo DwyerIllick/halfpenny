@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Stay in the current location. You still defend yourself and avoid danger, which ends the stay, and you pick up items dropped near you. It is not a way to rest or heal.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "seconds": {
+        "description": "The number of seconds to stay. -1 for forever.",
+        "type": "integer",
+        "minimum": -1
+      },
+      "strict": {
+        "description": "Stay no matter what: pauses all modes, so you will not defend yourself, avoid danger or pick anything up. Only somewhere safe.",
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "seconds"
+    ]
+  },
+  "preconditions": [],
+  "effects": "",
+  "examples": [
+    "stay here",
+    "wait here for a minute"
+  ],
+  "success_check": null,
+  "calls": [
+    "!stay"
+  ],
+  "stationary": true,
+  "timeout_s": null,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "stay",
+  "command": "!stay"
+}

@@ -1,0 +1,219 @@
+{
+  "name": "two-story house",
+  "description": "9x9 two-story house with an inside staircase, glass windows on both floors and a flat roof.",
+  "palette": {
+    "floor": "oak_planks",
+    "wall": "stone_bricks",
+    "frame": "oak_log",
+    "roof": "oak_planks",
+    "window": "glass_pane",
+    "door": "oak_door",
+    "stairs": "oak_planks"
+  },
+  "parts": [
+    {
+      "op": "floor",
+      "mat": "floor",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        8,
+        0,
+        8
+      ]
+    },
+    {
+      "op": "walls",
+      "mat": "wall",
+      "corners": "frame",
+      "from": [
+        0,
+        1,
+        0
+      ],
+      "to": [
+        8,
+        7,
+        8
+      ]
+    },
+    {
+      "op": "floor",
+      "mat": "floor",
+      "from": [
+        1,
+        4,
+        1
+      ],
+      "to": [
+        7,
+        4,
+        7
+      ]
+    },
+    {
+      "op": "fill",
+      "mat": "stairs",
+      "from": [
+        1,
+        1,
+        2
+      ],
+      "to": [
+        1,
+        1,
+        2
+      ]
+    },
+    {
+      "op": "fill",
+      "mat": "stairs",
+      "from": [
+        1,
+        1,
+        3
+      ],
+      "to": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "op": "fill",
+      "mat": "stairs",
+      "from": [
+        1,
+        1,
+        4
+      ],
+      "to": [
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "op": "clear",
+      "from": [
+        1,
+        4,
+        2
+      ],
+      "to": [
+        1,
+        4,
+        4
+      ]
+    },
+    {
+      "op": "door",
+      "mat": "door",
+      "at": [
+        4,
+        1,
+        8
+      ],
+      "facing": "south"
+    },
+    {
+      "op": "window",
+      "mat": "window",
+      "at": [
+        2,
+        2,
+        8
+      ],
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "op": "window",
+      "mat": "window",
+      "at": [
+        6,
+        2,
+        8
+      ],
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "op": "window",
+      "mat": "window",
+      "at": [
+        3,
+        6,
+        8
+      ],
+      "size": [
+        3,
+        1
+      ]
+    },
+    {
+      "op": "window",
+      "mat": "window",
+      "at": [
+        8,
+        2,
+        3
+      ],
+      "size": [
+        3,
+        1
+      ],
+      "along": "z"
+    },
+    {
+      "op": "window",
+      "mat": "window",
+      "at": [
+        8,
+        6,
+        3
+      ],
+      "size": [
+        3,
+        1
+      ],
+      "along": "z"
+    },
+    {
+      "op": "window",
+      "mat": "window",
+      "at": [
+        0,
+        6,
+        3
+      ],
+      "size": [
+        3,
+        1
+      ],
+      "along": "z"
+    },
+    {
+      "op": "roof",
+      "style": "flat",
+      "mat": "roof",
+      "from": [
+        0,
+        8,
+        0
+      ],
+      "to": [
+        8,
+        8,
+        8
+      ]
+    }
+  ]
+}

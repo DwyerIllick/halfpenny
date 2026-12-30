@@ -1,0 +1,101 @@
+{
+  "name": "plant_wheat_plot",
+  "version": 1,
+  "kind": "synth",
+  "description": "Make or finish a hydrated square wheat plot of any odd size from 3x3 to 9x9 on flat dirt or grass near the bot: one water source in a hole in the middle, the surrounding cells tilled with a hoe and sown with wheat right away, torches around the edge, and the location saved under a chosen name (the bot's spot beside the water). It can first break grass for seeds, fill an empty bucket from a nearby water pool and obtain a hoe. A half-finished plot is completed, and a finished plot found nearby can be checked, lit and saved again.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "size": {
+        "type": "integer",
+        "description": "Side length of the square plot, 3 to 9 (even values are rounded up). The water goes in the middle, so size 5 gives 24 crops and size 9 gives 80.",
+        "default": 5
+      },
+      "search_radius": {
+        "type": "integer",
+        "description": "How far from the bot to look for a flat spot or an existing plot (4 to 32).",
+        "default": 16
+      },
+      "torches": {
+        "type": "integer",
+        "description": "Most torches to place just outside the plot (0 to 8, 0 for none). More are fetched only if some crops would stay unlit and none are left.",
+        "default": 4
+      },
+      "place_name": {
+        "type": "string",
+        "description": "Name under which the plot location is remembered.",
+        "default": "wheat_farm"
+      },
+      "min_fill": {
+        "type": "number",
+        "description": "Fraction of the plot's cells (0.1 to 1) that should hold wheat. With fewer seeds than that, a new plot needs only as many crops as there are seeds.",
+        "default": 0.7
+      },
+      "gather_seeds": {
+        "type": "boolean",
+        "description": "Break nearby grass and ferns for wheat seeds when there are too few and no plot can be used as is.",
+        "default": true
+      },
+      "supply_radius": {
+        "type": "integer",
+        "description": "How far to look for grass to break and for a water pool to fill an empty bucket (8 to 64).",
+        "default": 32
+      },
+      "hoe": {
+        "type": "string",
+        "description": "Hoe to obtain if the bot carries none. Any carried hoe is used first.",
+        "default": "wooden_hoe"
+      }
+    },
+    "required": []
+  },
+  "preconditions": [
+    {
+      "note": "For a new plot: a water bucket (or an empty bucket and a water pool nearby), and wheat seeds or grass to break for them. A hoe is obtained if missing."
+    },
+    {
+      "note": "Flat dirt or grass ground within the search radius."
+    }
+  ],
+  "effects": "Digs a one-block hole and fills it with water, turns up to size*size-1 surrounding blocks into farmland planted with wheat, places torches around the edge and saves the plot location. May break grass for seeds, fill an empty bucket and obtain a hoe or torches.",
+  "examples": [
+    "plant a wheat farm here",
+    "make a 5x5 wheat plot with water in the middle",
+    "start a big 9x9 wheat field called home_farm",
+    "finish the wheat plot and light it up",
+    "sow my wheat seeds next to water, no torches"
+  ],
+  "success_check": {
+    "all": [
+      {
+        "has_item": {
+          "item": "bucket",
+          "min": 1
+        }
+      },
+      {
+        "not": {
+          "has_item": {
+            "item": "wheat_seeds",
+            "min": 9
+          }
+        }
+      }
+    ]
+  },
+  "calls": [
+    "skills.goToPosition",
+    "skills.wait",
+    "skills.craftRecipe",
+    "skills.pickupNearbyItems",
+    "lib.obtain_item",
+    "lib.remember_place"
+  ],
+  "stationary": false,
+  "timeout_s": 420,
+  "status": "active",
+  "enabled": true,
+  "created_by": "starter",
+  "author": "Halfpenny",
+  "origin": "Included with the app"
+}

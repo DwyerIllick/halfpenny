@@ -1,0 +1,98 @@
+{
+  "name": "place_bed_and_set_spawn",
+  "version": 1,
+  "kind": "synth",
+  "description": "Place a carried bed of any color on flat, safe ground with 2 blocks of headroom near a player (or the bot's current spot), right-click it to set the respawn point (works by day) and confirm the 'Respawn point set' message. If the bed can be slept in now, it can also sleep. Remembers the spot beside the bed under a chosen name. Refuses outside the Overworld, because beds explode in the Nether and End. Leaves the bed in place.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "bed": {
+        "type": "string",
+        "description": "Bed item to place, e.g. white_bed or red_bed. '*_bed' uses any carried bed.",
+        "default": "*_bed"
+      },
+      "player": {
+        "type": "string",
+        "description": "Player to place the bed near. Empty means the requester. Falls back to the bot's position if that player is not visible or is too far away.",
+        "default": ""
+      },
+      "radius": {
+        "type": "integer",
+        "description": "How far horizontally from the center to look for a bed spot (2-16).",
+        "default": 6
+      },
+      "vertical_range": {
+        "type": "integer",
+        "description": "How far above and below the center to look for a bed spot (0-8).",
+        "default": 3
+      },
+      "player_range": {
+        "type": "integer",
+        "description": "Farthest the player may be from the bot for the bed to go near them.",
+        "default": 48
+      },
+      "hazard_radius": {
+        "type": "integer",
+        "description": "Reject bed spots with lava within this many blocks horizontally (1-6).",
+        "default": 3
+      },
+      "max_attempts": {
+        "type": "integer",
+        "description": "Most bed spots to try before giving up (1-30).",
+        "default": 8
+      },
+      "sleep": {
+        "type": "boolean",
+        "description": "Stay in bed if the bed can be slept in now. False gets up at once after setting the spawn.",
+        "default": true
+      },
+      "max_sleep_seconds": {
+        "type": "integer",
+        "description": "Longest time to stay in bed waiting for morning before getting up (0-120).",
+        "default": 30
+      },
+      "place_name": {
+        "type": "string",
+        "description": "Name under which the spot beside the bed is remembered.",
+        "default": "bed"
+      }
+    },
+    "required": []
+  },
+  "preconditions": [
+    {
+      "note": "A matching bed is in the inventory."
+    },
+    {
+      "note": "The bot is in the Overworld."
+    },
+    {
+      "note": "There is flat solid ground with room for the 2-block bed and a standing spot behind it."
+    }
+  ],
+  "effects": "Places one carried bed in the world, sets the bot's respawn point to it, may sleep through the night, and remembers the spot beside the bed.",
+  "examples": [
+    "place your bed and set your spawn",
+    "put the red bed down next to me and set your respawn point",
+    "set your spawn point with the bed",
+    "place a bed next to Alex and sleep in it",
+    "set up a bed here but don't sleep, and remember it as camp"
+  ],
+  "success_check": {
+    "lacks_item": {
+      "item": "${bed}"
+    }
+  },
+  "calls": [
+    "skills.goToGoal",
+    "skills.wait",
+    "lib.remember_place"
+  ],
+  "stationary": false,
+  "timeout_s": 180,
+  "status": "active",
+  "enabled": true,
+  "created_by": "starter",
+  "author": "Halfpenny",
+  "origin": "Included with the app"
+}

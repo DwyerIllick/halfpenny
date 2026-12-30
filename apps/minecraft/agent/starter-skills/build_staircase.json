@@ -1,0 +1,100 @@
+{
+  "name": "build_staircase",
+  "version": 1,
+  "kind": "synth",
+  "description": "Build a solid staircase of any placeable block, with a chosen start position, direction, height and width. Step i (from 0) is a column i+1 blocks tall at start + i*direction, filled upward from the start y. Extra width extends to the right of the climb direction. Cells already holding the block are skipped, so an unfinished staircase can be completed. Plants and common natural terrain in the way are cleared; any other block or a player in the area stops the build.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "block": {
+        "type": "string",
+        "description": "block id to build with",
+        "default": "cobblestone"
+      },
+      "x": {
+        "type": "integer",
+        "description": "x of the first (lowest) step"
+      },
+      "y": {
+        "type": "integer",
+        "description": "feet-level y of the first step (one above the ground block)"
+      },
+      "z": {
+        "type": "integer",
+        "description": "z of the first step"
+      },
+      "direction": {
+        "type": "string",
+        "enum": [
+          "north",
+          "south",
+          "east",
+          "west"
+        ],
+        "description": "direction the stairs climb",
+        "default": "south"
+      },
+      "steps": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "number of steps, which is also the final height",
+        "default": 4
+      },
+      "width": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "stair width, extending to the right of the climb direction",
+        "default": 1
+      }
+    },
+    "required": [
+      "x",
+      "y",
+      "z"
+    ]
+  },
+  "preconditions": [
+    {
+      "note": "width * steps * (steps+1) / 2 of the building block in inventory or collectable nearby, unless in creative or cheat mode."
+    },
+    {
+      "note": "No player standing inside the staircase area."
+    },
+    {
+      "note": "A suitable pickaxe if stone or other hard terrain must be cleared."
+    },
+    {
+      "note": "The first step rests on or beside a solid block."
+    }
+  ],
+  "effects": "Places blocks to form a solid staircase and may clear plants or natural terrain in its cells. Uses the building block from inventory, collecting more first if short.",
+  "examples": [
+    "build a 4 step cobblestone staircase going south",
+    "make dirt stairs 6 high heading east, starting next to me",
+    "build a stone brick staircase 3 wide with 5 steps",
+    "put a solid oak plank stairway here climbing north",
+    "finish that half-built staircase"
+  ],
+  "success_check": {
+    "block_at": {
+      "x": "${x}",
+      "y": "${y}",
+      "z": "${z}",
+      "block": "${block}"
+    }
+  },
+  "calls": [
+    "skills.placeBlock",
+    "skills.breakBlockAt",
+    "skills.collectBlock",
+    "skills.goToGoal",
+    "skills.wait"
+  ],
+  "stationary": false,
+  "timeout_s": 600,
+  "status": "active",
+  "enabled": true,
+  "created_by": "starter",
+  "author": "Halfpenny",
+  "origin": "Included with the app"
+}

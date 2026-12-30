@@ -1,0 +1,68 @@
+{
+  "name": "make_infinite_water_source",
+  "version": 1,
+  "kind": "synth",
+  "description": "Make a never-ending 2x2 water source near a player (or the bot). Digs a hole one block deep in flat dirt-like ground, pours water from buckets into two diagonally opposite corners, fills the requested number of buckets from it and verifies that all four cells are still water sources. Reuses a hole or pool already started, so it can also just refill buckets from a finished pool.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "player": {
+        "type": "string",
+        "description": "Player to build near. Empty means the requester, or the bot's position if the requester is not visible.",
+        "default": ""
+      },
+      "search_radius": {
+        "type": "integer",
+        "description": "How far from that point to look for an existing pool or a flat spot.",
+        "default": 12,
+        "minimum": 3,
+        "maximum": 32
+      },
+      "water_buckets": {
+        "type": "integer",
+        "description": "How many filled water buckets to hold at the end. The bot must already carry at least this many buckets, empty or full.",
+        "default": 2,
+        "minimum": 1,
+        "maximum": 16
+      }
+    },
+    "required": []
+  },
+  "preconditions": [
+    {
+      "note": "2 water buckets to make a new pool (1 if one of the two poured corners already holds a source, none if the pool is complete)"
+    },
+    {
+      "note": "At least water_buckets buckets in the inventory, counting empty and full ones"
+    },
+    {
+      "note": "A flat patch of dirt or grass with a solid rim and floor nearby; water cannot be placed in the Nether"
+    }
+  ],
+  "effects": "Digs a 2x2 hole one block deep (unless one exists), clears grass and flowers around it, fills it with water source blocks and fills buckets from it.",
+  "examples": [
+    "make an infinite water source",
+    "dig a 2x2 water pool that never runs out",
+    "build an endless water supply near Alex",
+    "set up infinite water and fill 4 buckets from it",
+    "refill my water buckets from an infinite source"
+  ],
+  "success_check": {
+    "has_item": {
+      "item": "water_bucket",
+      "min": "${water_buckets}"
+    }
+  },
+  "calls": [
+    "skills.breakBlockAt",
+    "skills.goToGoal",
+    "skills.wait"
+  ],
+  "stationary": false,
+  "timeout_s": 300,
+  "status": "active",
+  "enabled": true,
+  "created_by": "starter",
+  "author": "Halfpenny",
+  "origin": "Included with the app"
+}

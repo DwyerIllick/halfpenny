@@ -1,0 +1,150 @@
+{
+ "topic": "Enchanting and anvils",
+ "notes": [
+  {
+   "title": "Enchanting table: craft and use",
+   "text": "enchanting_table = 1 book (top middle), then diamond, obsidian, diamond (middle row), then 3 obsidian (bottom row): 2 diamond + 4 obsidian + 1 book. The top, middle and bottom offers consume 1, 2 and 3 levels plus 1, 2 and 3 lapis_lazuli. The level shown on an offer is only the minimum you must have, so the 30 offer needs level 30 but takes just 3 levels and 3 lapis. Mending, Frost Walker and the curses do not come from the table.",
+   "tags": [
+    "enchanting_table",
+    "obsidian",
+    "diamond",
+    "book",
+    "lapis_lazuli"
+   ]
+  },
+  {
+   "title": "Bookshelf setup for level 30",
+   "text": "15 bookshelves give the maximum (level 30 bottom offer), and extra ones are ignored. Each must be 2 blocks out from the table horizontally (the 5x5 perimeter), at table height or 1 higher, with the block between left as air; a torch there blocks the bonus. A practical build is the 16-position 5x5 ring at table level with one left open as the doorway, giving exactly 15.",
+   "tags": [
+    "bookshelf",
+    "enchanting_table",
+    "level 30"
+   ]
+  },
+  {
+   "title": "Books, paper, bookshelves",
+   "text": "book = 3 paper + 1 leather (shapeless). bookshelf = 6 planks (top and bottom rows) + 3 book (middle row). 15 shelves plus the table need 46 books: 138 paper and 46 leather, plus 90 planks (paper is 3 sugar_cane to 3 paper, so farm sugar cane and cows early). Breaking a bookshelf without Silk Touch drops 3 books, so village libraries are a good source.",
+   "tags": [
+    "book",
+    "paper",
+    "leather",
+    "bookshelf",
+    "sugar_cane"
+   ]
+  },
+  {
+   "title": "Lapis: where to mine",
+   "text": "lapis_ore and deepslate_lapis_ore generate from y=-64 to 64. The exposed-capable batch spans y=-32 to 32 and peaks near y=0, while a second, evenly spread batch is buried (never touches air), so branch mine around y=0 rather than relying on caves. It needs a stone_pickaxe or better, drops 4-9 lapis_lazuli (up to 36 with Fortune III) and gives 2-5 XP.",
+   "tags": [
+    "lapis_ore",
+    "deepslate_lapis_ore",
+    "y-level",
+    "mining"
+   ]
+  },
+  {
+   "title": "XP levels and farming",
+   "text": "XP to the next level is 2L+7 for levels 0-15, 5L-38 for 16-30, and 9L-158 above that. Level 0 to 30 is 1395 points, but 27 to 30 is only 306, so enchant at 30 and re-earn those 3 levels. Sources: coal ore 0-2, redstone 1-5, lapis and nether quartz 2-5, diamond and emerald ore 3-7, spawner 15-43, plus mob kills. Smelting gives 1 per diamond ore or raw gold and 0.7 per raw iron or raw copper, collected when taken from the furnace.",
+   "tags": [
+    "xp",
+    "levels",
+    "furnace"
+   ]
+  },
+  {
+   "title": "Table strategy and rerolling offers",
+   "text": "Table offers change only after you enchant something. If all offers are bad, spend 1 level and 1 lapis on the top offer for a spare item or book to reroll. Enchant diamond gear or plain books at level 30, and move good book enchantments onto gear with an anvil.",
+   "tags": [
+    "enchanting_table",
+    "reroll",
+    "strategy"
+   ]
+  },
+  {
+   "title": "Best enchants: tools",
+   "text": "Pickaxe, shovel, axe and hoe: Efficiency V, Unbreaking III, Mending, plus either Fortune III or Silk Touch (incompatible with each other). Keep a Fortune III pickaxe for diamond, lapis, coal and redstone ore, and a Silk Touch one for blocks such as bookshelves and ender chests. Fishing rod: Luck of the Sea III, Lure III, Unbreaking III, Mending. Shears, shield, flint_and_steel and elytra benefit from Unbreaking and Mending.",
+   "tags": [
+    "pickaxe",
+    "efficiency",
+    "fortune",
+    "silk_touch",
+    "unbreaking",
+    "fishing_rod"
+   ]
+  },
+  {
+   "title": "Best enchants: armor",
+   "text": "On all pieces use Protection IV (4% per level, so 16% per piece and 64% for a full set), Unbreaking III and Mending. Helmet: add Respiration III and Aqua Affinity. Boots: add Feather Falling IV and Depth Strider III (or Frost Walker, not both). Leggings: add Swift Sneak III (ancient city loot). Protection, Fire, Blast and Projectile Protection are mutually exclusive on one piece.",
+   "tags": [
+    "protection",
+    "helmet",
+    "boots",
+    "leggings",
+    "armor"
+   ]
+  },
+  {
+   "title": "Best enchants: weapons",
+   "text": "Sword: Sharpness V, Looting III, Unbreaking III, Mending, Sweeping Edge III, optionally Fire Aspect II (it also ignites targets, and Knockback can push mobs out of reach). Smite and Bane of Arthropods are incompatible with Sharpness. Bow: Power V, Unbreaking III, and Infinity or Mending (not both). Crossbow: Quick Charge III with Multishot or Piercing IV. Trident: Loyalty III and/or Channeling, or Riptide III (which excludes both), plus Impaling V. Mace: one of Density V or Breach IV, plus Wind Burst III.",
+   "tags": [
+    "sword",
+    "bow",
+    "crossbow",
+    "trident",
+    "mace",
+    "sharpness",
+    "looting"
+   ]
+  },
+  {
+   "title": "Mending: how it works and where to get it",
+   "text": "Mending is treasure only: fishing, structure chest loot, or librarian trades, never the enchanting table. Each XP point absorbed from an orb restores 2 durability to a damaged Mending item held in either hand or worn, chosen at random if several qualify; leftover XP goes to your levels. To repair a tool, hold it while collecting XP from mining, mob kills or furnace output.",
+   "tags": [
+    "mending",
+    "xp",
+    "repair",
+    "enchanted_book"
+   ]
+  },
+  {
+   "title": "Librarian rerolling for Mending",
+   "text": "lectern = 4 wooden slabs + 1 bookshelf; an unemployed villager claims it and becomes a librarian. Before ever trading with it, check the book offer, and if it is not the one you want, break and replace the lectern to reroll. Trading once locks the offers. A Mending book costs 10-38 emeralds plus 1 book (before discounts). Librarians sell enchanted books at novice through expert levels; this assumes the experimental Villager Trade Rebalance is off.",
+   "tags": [
+    "librarian",
+    "lectern",
+    "villager",
+    "mending",
+    "emerald"
+   ]
+  },
+  {
+   "title": "Anvil: craft and durability",
+   "text": "anvil = 3 iron_block (top row) + 1 iron_ingot (center) + 3 iron_ingot (bottom row), 31 ingots in total. Each use has a 12% chance to damage it one stage (anvil, chipped_anvil, damaged_anvil, destroyed), about 25 uses on average. It falls like sand, so place it on a solid block.",
+   "tags": [
+    "anvil",
+    "iron_block",
+    "iron_ingot"
+   ]
+  },
+  {
+   "title": "Anvil costs and Too Expensive",
+   "text": "In survival, any operation costing 40 or more levels is refused. Prior work penalty runs 0, 1, 3, 7, 15, 31 by number of earlier uses, both inputs' penalties are charged, and the result keeps the higher one plus a step. Combine books in pairs (balanced tree), then apply to the item in as few operations as possible; the item to keep goes on the left and the cheaper enchantments or book on the right. Material repair restores 25% max durability per unit (e.g. 1 diamond), so add Mending early instead of repeatedly repairing.",
+   "tags": [
+    "anvil",
+    "too expensive",
+    "prior work",
+    "repair"
+   ]
+  },
+  {
+   "title": "Grindstone",
+   "text": "grindstone = 2 stick + 1 stone_slab (top row: stick, slab, stick) + 2 planks below the sticks. It removes all non-curse enchantments, refunds 50-100% of their minimum XP value, and resets the prior work penalty. Use it to strip bad enchants from loot or cheap table rolls for XP. Combining two same-type items on it adds their durability plus 5% of max, but removes enchantments.",
+   "tags": [
+    "grindstone",
+    "disenchant",
+    "xp",
+    "repair"
+   ]
+  }
+ ]
+}

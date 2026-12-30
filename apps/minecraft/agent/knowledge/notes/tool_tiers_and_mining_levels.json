@@ -1,0 +1,149 @@
+{
+ "topic": "Tool tiers and mining levels",
+ "notes": [
+  {
+   "title": "Tool tiers, speed and durability (1.21.6)",
+   "text": "Speed multiplier and durability: wooden 2 / 59, stone 4 / 131, iron 6 / 250, diamond 8 / 1561, netherite 9 / 2031, golden 12 / 32. Golden pickaxes are fast but harvest only what a wooden one can. Copper tools do not exist in 1.21.6 (added in 1.21.9), so never plan a copper pickaxe. Normal progression is wooden_pickaxe -> stone_pickaxe -> iron_pickaxe -> diamond_pickaxe.",
+   "tags": [
+    "wooden_pickaxe",
+    "stone_pickaxe",
+    "iron_pickaxe",
+    "diamond_pickaxe",
+    "netherite_pickaxe",
+    "golden_pickaxe",
+    "durability",
+    "tier"
+   ]
+  },
+  {
+   "title": "Tool recipes",
+   "text": "Pickaxe: 3 material + 2 stick. Axe: 3 material + 2 stick. Shovel: 1 material + 2 stick. Hoe: 2 material + 2 stick. Sword: 2 material + 1 stick. Material is any planks, cobblestone/cobbled_deepslate/blackstone (stone tier), iron_ingot, gold_ingot or diamond; netherite gear is a smithing upgrade of diamond gear with netherite_upgrade_smithing_template + netherite_ingot.",
+   "tags": [
+    "crafting",
+    "pickaxe",
+    "axe",
+    "shovel",
+    "hoe",
+    "sword",
+    "stick",
+    "cobblestone"
+   ]
+  },
+  {
+   "title": "Wooden pickaxe: what it can harvest",
+   "text": "Any pickaxe, including wooden or golden, gets drops from stone, cobblestone, deepslate and coal_ore. By hand these drop nothing. Mining stone takes 7.5 s by hand, 1.15 s with wood, 0.6 s with stone, 0.4 s with iron and 0.3 s with diamond. Make a wooden pickaxe, mine 3 cobblestone, and upgrade to stone at once.",
+   "tags": [
+    "wooden_pickaxe",
+    "stone",
+    "cobblestone",
+    "deepslate",
+    "coal_ore"
+   ]
+  },
+  {
+   "title": "Blocks needing a stone pickaxe or better",
+   "text": "iron_ore, copper_ore, lapis_ore and their deepslate_ variants need at least a stone_pickaxe. So do iron_block, raw_iron_block, copper_block, raw_copper_block, lapis_block, cut copper blocks and lightning_rod. A wooden or golden pickaxe breaks them but drops nothing, so never mine these with one.",
+   "tags": [
+    "stone_pickaxe",
+    "iron_ore",
+    "copper_ore",
+    "lapis_ore",
+    "needs_stone_tool"
+   ]
+  },
+  {
+   "title": "Blocks needing an iron pickaxe or better",
+   "text": "diamond_ore, emerald_ore, gold_ore, redstone_ore and their deepslate_ variants need an iron, diamond or netherite pickaxe. So do diamond_block, emerald_block, gold_block and raw_gold_block. Diamond ore takes 0.75 s with iron and 0.6 s with diamond; a stone pickaxe takes 3.75 s and drops nothing.",
+   "tags": [
+    "iron_pickaxe",
+    "diamond_ore",
+    "gold_ore",
+    "redstone_ore",
+    "emerald_ore",
+    "needs_iron_tool"
+   ]
+  },
+  {
+   "title": "Blocks needing a diamond pickaxe",
+   "text": "obsidian, crying_obsidian, ancient_debris, netherite_block and respawn_anchor need a diamond or netherite pickaxe. Obsidian (hardness 50) takes about 9.4 s with diamond and 8.35 s with netherite. An iron pickaxe spends 41.7 s on it and gets nothing.",
+   "tags": [
+    "diamond_pickaxe",
+    "obsidian",
+    "ancient_debris",
+    "crying_obsidian",
+    "needs_diamond_tool"
+   ]
+  },
+  {
+   "title": "Axe and shovel targets",
+   "text": "Use an axe on logs, wood, planks, bamboo blocks, nether stems, wooden doors/fences/stairs/slabs, chest, barrel, crafting_table, pumpkin and melon. Use a shovel on dirt, grass_block, sand, gravel, clay and snow. Snow drops snowballs only when dug with a shovel. These blocks can mostly be gathered by hand if no tool is available, only more slowly.",
+   "tags": [
+    "axe",
+    "shovel",
+    "oak_log",
+    "dirt",
+    "sand",
+    "gravel",
+    "clay",
+    "snow"
+   ]
+  },
+  {
+   "title": "Hoe blocks and leaves",
+   "text": "Hoes are the efficient tool for leaves, hay_block, moss_block, sponge, wet_sponge, sculk blocks, nether_wart_block, warped_wart_block, shroomlight, target and dried_kelp_block. Leaves (hardness 0.2) take 0.3 s by hand, so hand-breaking is fine for saplings, sticks and apples. Drop chances are 5% sapling (2.5% jungle), 2% sticks and 0.5% apple (oak and dark oak only). The leaf block itself drops only with shears or Silk Touch.",
+   "tags": [
+    "hoe",
+    "leaves",
+    "oak_leaves",
+    "sapling",
+    "apple",
+    "hay_block",
+    "moss_block",
+    "sculk"
+   ]
+  },
+  {
+   "title": "Shears",
+   "text": "shears = 2 iron_ingot (placed diagonally), durability 238. They break leaves in 0.05 s and wool in 0.25 s (1.2 s by hand), and collect leaves, cobweb, short_grass, ferns, vines, dead_bush, seagrass and glow_lichen as items. Using them on a sheep gives 1-3 wool without killing it, and the wool regrows after the sheep eats grass. Shearing a full bee nest or beehive gives 3 honeycomb; put a campfire underneath first or the bees attack.",
+   "tags": [
+    "shears",
+    "iron_ingot",
+    "wool",
+    "sheep",
+    "leaves",
+    "cobweb",
+    "honeycomb"
+   ]
+  },
+  {
+   "title": "Sword on blocks",
+   "text": "Cobweb takes 20 s by hand but 0.4 s with a sword (drops string) or shears (drops the cobweb). Swords are also somewhat faster on leaves, pumpkins, melons, vines and cocoa, and very good on bamboo. A sword loses 2 durability per non-instant block broken, so don't use it for general mining.",
+   "tags": [
+    "sword",
+    "cobweb",
+    "string",
+    "bamboo"
+   ]
+  },
+  {
+   "title": "Durability costs",
+   "text": "A pickaxe, axe, shovel or hoe loses 1 per block broken, and 0 for instant-break blocks such as short grass or crops. Hitting a mob costs 2 for pickaxe, axe and shovel, and 1 for sword and hoe, so fight with a sword. Tilling, path-making and log stripping cost 1. Combining two damaged tools of the same kind in the crafting grid adds their remaining durability plus 5% of maximum, but removes enchantments other than curses.",
+   "tags": [
+    "durability",
+    "repair",
+    "combat",
+    "sword"
+   ]
+  },
+  {
+   "title": "Break time and penalties",
+   "text": "Break time in seconds is about hardness x 1.5 / tool speed if the tool can harvest the block, or hardness x 5 / speed if it cannot, rounded up to whole ticks. Mining with the head underwater (without Aqua Affinity) is 5x slower, and being off the ground is another 5x (25x when floating). Stand on solid ground to mine. Hardness values: dirt/sand 0.5, stone 1.5, cobblestone and logs 2, deepslate and ores 3, deepslate ores 4.5, obsidian 50.",
+   "tags": [
+    "mining_speed",
+    "hardness",
+    "underwater",
+    "breaking"
+   ]
+  }
+ ]
+}

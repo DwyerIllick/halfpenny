@@ -1,0 +1,13 @@
+diff --git a/node_modules/minecraft-data/minecraft-data/data/pc/1.21.11/protocol.json b/node_modules/minecraft-data/minecraft-data/data/pc/1.21.11/protocol.json
+index 7d01512..b97cc82 100644
+--- a/node_modules/minecraft-data/minecraft-data/data/pc/1.21.11/protocol.json
++++ b/node_modules/minecraft-data/minecraft-data/data/pc/1.21.11/protocol.json
+@@ -10377,7 +10377,7 @@
+             },
+             {
+               "name": "checksum",
+-              "type": "i8"
++              "type": "u8"
+             }
+           ]
+         ],

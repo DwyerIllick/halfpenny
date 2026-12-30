@@ -1,0 +1,132 @@
+{
+ "topic": "Wood and trees",
+ "notes": [
+  {
+   "title": "Log types and planks",
+   "text": "Overworld logs in 1.21.6 are oak_log, spruce_log, birch_log, jungle_log, acacia_log, dark_oak_log, mangrove_log, cherry_log and pale_oak_log. Nether crimson_stem and warped_stem are not flammable and cannot be used as fuel. 1 log, stem, wood or stripped variant gives 4 matching planks (e.g. oak_planks), and 1 bamboo_block gives only 2 bamboo_planks. 2 planks give 4 sticks and 4 planks give 1 crafting_table, so 3 logs (12 planks) cover a table, sticks and a wooden pickaxe (3 planks + 2 sticks) with planks to spare.",
+   "tags": [
+    "oak_log",
+    "spruce_log",
+    "birch_log",
+    "planks",
+    "stick",
+    "crafting_table"
+   ]
+  },
+  {
+   "title": "Chopping speed and tool choice",
+   "text": "Logs have hardness 2. Computed break times are about 3 s by hand, 1.5 s with a wooden axe, 0.75 s stone, 0.5 s iron and 0.4 s diamond. Logs always drop by hand, so punch the first few, then make a stone_axe (3 cobblestone + 2 sticks) for bulk harvesting. Cut the whole trunk including branches, because logs left behind keep nearby leaves from decaying.",
+   "tags": [
+    "axe",
+    "stone_axe",
+    "mining",
+    "harvest"
+   ]
+  },
+  {
+   "title": "Stripped logs and wood blocks",
+   "text": "Using (right-clicking) an axe on a log, stem, wood or hyphae turns it into the stripped_ version (e.g. stripped_oak_log), and this cannot be reversed. Stripped logs still give 4 planks and can be smelted into charcoal. 4 logs in a 2x2 give 3 wood blocks (oak_wood), and stripped logs likewise give stripped wood. Stripping is mainly for building and hanging signs, so a survival bot should not strip logs without a reason, as it only costs axe durability.",
+   "tags": [
+    "stripped_oak_log",
+    "oak_wood",
+    "axe",
+    "stripping"
+   ]
+  },
+  {
+   "title": "Wood as fuel and charcoal",
+   "text": "Smelting any overworld log, wood or stripped variant gives 1 charcoal, but planks and nether stems cannot be smelted into it. A log used as fuel smelts 1.5 items (15 s), while charcoal smelts 8 items (80 s). 1 charcoal + 1 stick gives 4 torches. Turning 1 log into 4 planks first gives 6 smelts of fuel instead of 1.5, so burn planks rather than raw logs.",
+   "tags": [
+    "charcoal",
+    "torch",
+    "furnace",
+    "fuel"
+   ]
+  },
+  {
+   "title": "Leaf decay",
+   "text": "In Java, leaves decay on random ticks when they are more than 6 blocks (taxicab distance through leaves) from any log or wood block. Player-placed leaves never decay. After felling every log, wait nearby for the canopy to decay and collect the saplings, sticks and apples. Breaking leaves with a hoe speeds this up, while shears or Silk Touch collect the leaf block and give no saplings.",
+   "tags": [
+    "leaves",
+    "leaf_decay",
+    "hoe",
+    "shears"
+   ]
+  },
+  {
+   "title": "Leaf drop rates",
+   "text": "Sapling drop chance is 5% per leaf block, except jungle leaves at 2.5%. All leaves drop 1-2 sticks with a 2% chance. Only oak_leaves and dark_oak_leaves drop apple, at 0.5%. Fortune I/II/III raises sapling chance to 6.25%/8.33%/10% (jungle 2.78%/3.125%/4.17%), and mangrove uses propagules from hanging growth on its leaves instead of ordinary saplings.",
+   "tags": [
+    "sapling",
+    "apple",
+    "stick",
+    "fortune",
+    "oak_leaves"
+   ]
+  },
+  {
+   "title": "Planting and growth rules",
+   "text": "Plant saplings on grass_block, dirt and other dirt variants (not dirt_path) or moss_block. The block above the sapling needs light level 9 or higher to grow naturally, so place torches for night or underground farming. Saplings pass through two growth stages on random ticks. Each bone_meal has a 45% chance to advance a stage, and 1 bone gives 3 bone_meal (1 bone_block gives 9).",
+   "tags": [
+    "oak_sapling",
+    "bone_meal",
+    "light",
+    "torch"
+   ]
+  },
+  {
+   "title": "Small tree space requirements",
+   "text": "Blocks of open space needed, counting the sapling's own block: oak 5 (small form), birch 7, acacia 7, jungle 6, spruce 8, cherry about 9. Birch, acacia and jungle need 5x5 clearance in the top layers, and spruce and cherry need a 5x5 column, though the base needs no side clearance. Large \"fancy\" oaks can grow much taller with branches when there is headroom. Acacia has bent, branching trunks and is awkward for a bot to harvest.",
+   "tags": [
+    "birch_sapling",
+    "spruce_sapling",
+    "acacia_sapling",
+    "cherry_sapling",
+    "space"
+   ]
+  },
+  {
+   "title": "2x2 trees",
+   "text": "dark_oak_sapling and pale_oak_sapling only grow when four are planted in a 2x2 square, and bone meal on a lone one is wasted. spruce_sapling and jungle_sapling can grow as singles or as a 2x2 giant. Mega spruce needs about 15 blocks of height and mega jungle about 12, and both can reach about 30. Mega spruce also turns nearby grass and dirt into podzol, and giant trees are hard to harvest without climbing or pillaring.",
+   "tags": [
+    "dark_oak_sapling",
+    "pale_oak_sapling",
+    "spruce_sapling",
+    "jungle_sapling",
+    "2x2"
+   ]
+  },
+  {
+   "title": "Where to find trees",
+   "text": "birch_log: birch forest, old growth birch forest (trunks up to 13), forest, flower forest, dark forest. acacia_log: savanna variants. dark_oak_log: dark forest. jungle_log: jungle, sparse jungle and bamboo jungle. cherry_log: cherry grove; mangrove_log: mangrove swamp; pale_oak_log: pale garden, where some trees contain a creaking heart.",
+   "tags": [
+    "biome",
+    "birch",
+    "acacia",
+    "dark_oak",
+    "cherry",
+    "mangrove",
+    "pale_oak"
+   ]
+  },
+  {
+   "title": "Efficient manual tree farm",
+   "text": "Birch is the easiest farm tree for a bot: a single straight trunk 5-7 tall with no large forms; oak is an alternative that also gives apples but sometimes grows branched. Plant in a grid with about 4 blocks between saplings (3 empty blocks) and a torch beside each group, leaving the space above open. To stop tall fancy oaks, put a ceiling so there are about 9 blocks of growth space. Loop: chop each trunk bottom to top, collect drops after decay, replant at once, and use bone_meal if waiting.",
+   "tags": [
+    "tree_farm",
+    "birch_sapling",
+    "oak_sapling",
+    "strategy"
+   ]
+  },
+  {
+   "title": "Mangrove propagules",
+   "text": "mangrove_propagule can be planted on dirt variants, mud, clay or moss_block, even underwater, and needs at least 6 empty blocks above. Only fully grown (age 4) hanging propagules drop when broken, and a hanging one never grows into a tree. Bone meal on mangrove_leaves with air below creates a new hanging propagule. The roots and irregular shape make mangroves a poor choice for farming.",
+   "tags": [
+    "mangrove_propagule",
+    "mangrove_log",
+    "bone_meal"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Trade with a specified villager.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "villager": {
+        "description": "The villager, by the id the entities command lists. Object with exactly one field: player | entity_type | entity_id | block_type | block_loc ([x,y,z]).",
+        "type": "object",
+        "format": "target"
+      },
+      "index": {
+        "description": "The index of the trade you want executed (1-indexed).",
+        "type": "integer",
+        "minimum": 1
+      },
+      "num": {
+        "description": "How many times that trade should be executed.",
+        "type": "integer",
+        "minimum": 1,
+        "default": 1
+      }
+    },
+    "required": [
+      "villager",
+      "index"
+    ]
+  },
+  "preconditions": [],
+  "effects": "",
+  "examples": [],
+  "success_check": null,
+  "calls": [
+    "!tradeWithVillager"
+  ],
+  "stationary": false,
+  "timeout_s": null,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "trade_with_villager",
+  "command": "!tradeWithVillager"
+}

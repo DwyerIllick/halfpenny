@@ -1,0 +1,141 @@
+{
+ "topic": "Beds, spawn points and sleeping rules, respawn anchors, what happens to items on death and how long they last",
+ "notes": [
+  {
+   "title": "Bed: recipe and getting wool",
+   "text": "A bed (e.g. white_bed, red_bed) is crafted at a crafting table from 3 wool of one color in a row above 3 planks (any planks). Shearing an adult sheep with shears gives 1-3 wool; killing an unsheared sheep gives only 1. 4 string crafts 1 white_wool. Beds can also be taken from village houses or igloos, and break by hand into themselves, so carry one with you.",
+   "tags": [
+    "white_bed",
+    "red_bed",
+    "white_wool",
+    "oak_planks",
+    "shears",
+    "string",
+    "crafting"
+   ]
+  },
+  {
+   "title": "When you can sleep",
+   "text": "You can sleep when sky light is 11 or lower: clear weather about ticks 12523-23477, rain about 12002-23998, and at any time during a thunderstorm. You must be within 3 blocks of the bed. Once enough players are in bed, time skips to morning after 100 ticks (5 s). In 1.21.6 the gamerule playersSleepingPercentage defaults to 100.",
+   "tags": [
+    "sleep",
+    "night",
+    "thunderstorm",
+    "playersSleepingPercentage",
+    "bed"
+   ]
+  },
+  {
+   "title": "Monsters block sleep",
+   "text": "Hostile mobs within 8 blocks horizontally and 5 blocks vertically of the bed head give \"You may not rest now; there are monsters nearby\". Before sleeping, kill them or wall off and light the area, including spaces behind walls and under the floor inside that box. Taking damage wakes you. Retry after the area is clear.",
+   "tags": [
+    "bed",
+    "monsters",
+    "sleep",
+    "shelter"
+   ]
+  },
+  {
+   "title": "Setting the bed spawn point",
+   "text": "Entering a bed, or right-clicking it during the day, sets your spawn (chat: \"Respawn point set\"). So place and click a bed as soon as you have one, even in daytime. Don't assume a refused attempt (monsters nearby) set it unless that message appeared. Breaking or obstructing the bed means you respawn at world spawn, so leave the bed in place and keep free, safe 2-high space next to it.",
+   "tags": [
+    "bed",
+    "spawn point",
+    "respawn",
+    "obstructed"
+   ]
+  },
+  {
+   "title": "World spawn and respawn fallback",
+   "text": "With no valid bed or anchor you respawn at world spawn, and the game says \"You have no home bed or respawn anchor, or it was obstructed\". In 1.21.6 the gamerule is spawnRadius (default 10), giving a 21x21 area around world spawn. It was renamed respawn_radius only in 1.21.11. A bot should record its world spawn, bed and death coordinates itself.",
+   "tags": [
+    "world spawn",
+    "spawnRadius",
+    "respawn"
+   ]
+  },
+  {
+   "title": "Beds explode in Nether and End",
+   "text": "Using a bed in the Nether or End makes it explode with power 5 (TNT is 4) and set fires. Never try to sleep or set spawn there with a bed. Deliberate bed blasting (for ancient_debris or the Ender Dragon) needs cover, a safe distance or a shield.",
+   "tags": [
+    "bed",
+    "explosion",
+    "nether",
+    "end",
+    "ancient_debris"
+   ]
+  },
+  {
+   "title": "Phantoms and insomnia",
+   "text": "Phantoms can spawn once Time Since Last Rest reaches 72000 ticks (3 days), at night or in thunderstorms, when you are above y=62 with open sky above. Entering a bed or dying resets the timer. Sleep at least once every 3 days, or stay under a roof or below sea level at night. The 1.21.6 gamerule doInsomnia disables them.",
+   "tags": [
+    "phantom",
+    "insomnia",
+    "doInsomnia",
+    "sleep"
+   ]
+  },
+  {
+   "title": "Respawn anchor: recipe and charging",
+   "text": "respawn_anchor = 6 crying_obsidian (top and bottom rows) + 3 glowstone (middle row). Charge it by using a glowstone block (not glowstone_dust) on it, up to 4 charges. Light level is 0, 3, 7, 11 or 15 for 0-4 charges, and comparator output is 0, 3, 7, 11 or 15. Crying obsidian is found at ruined portals.",
+   "tags": [
+    "respawn_anchor",
+    "crying_obsidian",
+    "glowstone",
+    "nether"
+   ]
+  },
+  {
+   "title": "Respawn anchor: use and danger",
+   "text": "It sets spawn only in the Nether and needs at least 1 charge. Each respawn uses 1 charge, and with 0 charges, a destroyed anchor or an obstructed area you go to world spawn (it does not fall back to your old bed). Using a charged anchor to set spawn in the Overworld or End makes it explode (power 5, with fire). Keep it charged and in a sheltered spot.",
+   "tags": [
+    "respawn_anchor",
+    "nether",
+    "explosion",
+    "spawn point"
+   ]
+  },
+  {
+   "title": "What you lose on death",
+   "text": "With keepInventory false (the default), your inventory scatters where you died, and items with Curse of Vanishing are destroyed. Your level resets to 0 and drops only level x 7 XP points, capped at 100. All status effects are removed on respawn, even with keepInventory on.",
+   "tags": [
+    "death",
+    "keepInventory",
+    "experience",
+    "curse of vanishing"
+   ]
+  },
+  {
+   "title": "Dropped item despawn timer",
+   "text": "Dropped items despawn after 6000 ticks (5 minutes), counted only while their chunk is loaded and entity-ticking; the timer pauses when unloaded. After death, go straight back with spare food, blocks and a basic weapon if the trip is safe. If you die far from your respawn point, the items wait until you get close enough to load them, then the remaining time runs.",
+   "tags": [
+    "death",
+    "despawn",
+    "item recovery",
+    "chunks"
+   ]
+  },
+  {
+   "title": "What destroys dropped items",
+   "text": "Lava, fire, cactus and explosions destroy dropped items; netherite items survive lava and float on it, and nether_star survives explosions. Items below y=-128 in the Overworld (y=-64 in Nether and End) are deleted. Magma blocks and campfires don't damage them, and items float up in water. After a lava death assume non-netherite gear is gone, and after a creeper or cactus death expect some losses.",
+   "tags": [
+    "item entity",
+    "lava",
+    "netherite",
+    "void",
+    "cactus",
+    "recovery"
+   ]
+  },
+  {
+   "title": "Recovery compass",
+   "text": "recovery_compass = 1 compass surrounded by 8 echo_shard (from Ancient City loot). Held in the same dimension as your last death, it points to the death spot; otherwise it spins randomly. Early game this is unavailable, so a bot should log x, y, z and dimension at death.",
+   "tags": [
+    "recovery_compass",
+    "echo_shard",
+    "compass",
+    "death location"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Discard items from the inventory.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "description": "The items to discard and how many of each, like {\"dirt\": 64, \"rotten_flesh\": 3}. Object of item name -> count, e.g. {\"oak_planks\": 4}.",
+        "type": "object",
+        "format": "item_counts"
+      }
+    },
+    "required": [
+      "items"
+    ]
+  },
+  "preconditions": [],
+  "effects": "",
+  "examples": [
+    "drop the dirt",
+    "throw away the rotten flesh"
+  ],
+  "success_check": null,
+  "calls": [
+    "!discard"
+  ],
+  "stationary": true,
+  "timeout_s": 30,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "discard",
+  "command": "!discard"
+}

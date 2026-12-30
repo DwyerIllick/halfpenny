@@ -1,0 +1,154 @@
+{
+ "topic": "Navigation and exploration",
+ "notes": [
+  {
+   "title": "Coordinates and heading",
+   "text": "+X is east, -X is west, +Z is south, -Z is north, and Y is height (overworld -64 to 320, sea level about 63). Java yaw in degrees: 0 = south (+Z), 90 = west (-X), ±180 = north (-Z), -90 = east (+X). To face a target, use yaw = atan2(-dx, dz) in degrees, where dx and dz are target minus current position; bot libraries may use a different yaw convention, so convert if needed. F3 shows the XYZ of your feet and facing, unless reduced debug info is on.",
+   "tags": [
+    "coordinates",
+    "xyz",
+    "yaw",
+    "f3",
+    "heading"
+   ]
+  },
+  {
+   "title": "Getting home: record waypoints",
+   "text": "A bot should save the X, Y, Z and dimension of its bed, base, nether portals, mine entrances, villages and death points as soon as it sees them, then walk back using dx and dz. Horizontal distance is sqrt(dx²+dz²). /locate structure and /locate biome need permission level 2 (cheats or operator), so don't rely on them in survival. A compass points to world spawn, not to your bed.",
+   "tags": [
+    "home",
+    "waypoints",
+    "navigation",
+    "death",
+    "locate"
+   ]
+  },
+  {
+   "title": "Bed and respawn point",
+   "text": "A bed is crafted from 3 wool of one color and 3 planks. Right-clicking a bed, even during the day, sets your respawn point there. If the bed is missing or obstructed when you die, you respawn at world spawn and the bed spawn is cleared. Never use a bed in the Nether or End: it explodes with power 5 and starts fires.",
+   "tags": [
+    "white_bed",
+    "spawnpoint",
+    "respawn",
+    "home"
+   ]
+  },
+  {
+   "title": "Compass and world spawn",
+   "text": "compass = 4 iron_ingot in a plus shape around 1 redstone. It points to the Overworld world spawn and spins randomly in the Nether and End. Without a bed, you respawn near world spawn (by default in a 21×21 area), so follow a compass to get back to the starting area. World spawn is not necessarily at X=0, Z=0.",
+   "tags": [
+    "compass",
+    "iron_ingot",
+    "redstone",
+    "world_spawn"
+   ]
+  },
+  {
+   "title": "Lodestone compass for a fixed home",
+   "text": "In 1.21.6, lodestone = 8 chiseled_stone_bricks around 1 iron_ingot (no netherite since 1.21.5). Using a compass on a lodestone makes it point to that lodestone's X/Z, and it works in the Nether or End if the lodestone is in that same dimension. In a different dimension it spins, and it also loses its target if the lodestone is broken.",
+   "tags": [
+    "lodestone",
+    "chiseled_stone_bricks",
+    "compass",
+    "nether"
+   ]
+  },
+  {
+   "title": "Recovery compass and 1.21.6 locator bar",
+   "text": "recovery_compass = 8 echo_shard (Ancient City loot) around 1 compass; while held, it points to your last death location if you are in that dimension. This is late-game, so normally a bot should just log its death coordinates. The locator bar, new in 1.21.6, shows the direction of other players in place of the XP bar, not structures or your base. Sneaking or wearing a carved_pumpkin or mob head hides you, and the locatorBar gamerule turns it off.",
+   "tags": [
+    "recovery_compass",
+    "echo_shard",
+    "locator_bar",
+    "locatorBar",
+    "death"
+   ]
+  },
+  {
+   "title": "Maps",
+   "text": "map = 8 paper around 1 compass (3 sugar_cane makes 3 paper); a held map shows your position marker. Zoom levels 0 to 4 cover 128, 256, 512, 1024 and 2048 blocks square. Each zoom costs 8 paper in a crafting table or 1 paper in a cartography_table, and a glass_pane at the cartography table locks a map. Maps snap to a fixed grid, so a new map is not centered on you.",
+   "tags": [
+    "map",
+    "filled_map",
+    "paper",
+    "cartography_table",
+    "glass_pane"
+   ]
+  },
+  {
+   "title": "Finding villages",
+   "text": "Villages generate only in plains, meadow, desert, savanna, taiga and snowy plains. There is at most one placement attempt per 34×34-chunk (544×544-block) region, with 8 chunks minimum separation, so search those biomes in sweeps a few hundred blocks apart, scanning for paths, houses, bells, hay bales and villagers. About half of Java worlds have a village within 500 blocks of spawn. About 2% of villages are abandoned, with zombie villagers, cobwebs and no doors or torches.",
+   "tags": [
+    "village",
+    "villager",
+    "plains",
+    "desert",
+    "savanna",
+    "taiga",
+    "snowy_plains",
+    "meadow"
+   ]
+  },
+  {
+   "title": "Cartographer explorer maps",
+   "text": "A villager using a cartography_table is a cartographer; it buys 24 paper for 1 emerald and sells an empty map for 7 emeralds. At apprentice level it can sell village maps (8 emeralds + compass), and at journeyman an ocean monument map (13 emeralds + compass) or trial chambers map (12 emeralds + compass). The woodland mansion map is a master trade (14 emeralds + compass). Prices are base values, and which maps are offered can depend on the villager's biome type and trade choice.",
+   "tags": [
+    "cartographer",
+    "explorer_map",
+    "emerald",
+    "cartography_table",
+    "woodland_mansion",
+    "ocean_monument"
+   ]
+  },
+  {
+   "title": "Surface structures by biome",
+   "text": "Desert pyramid: desert. Jungle temple: jungle or bamboo jungle. Swamp hut: swamp. Igloo: snowy plains, snowy taiga or snowy slopes. Woodland mansion: dark forest or pale garden (very rare, 80-chunk spacing). Pillager outpost: plains, desert, savanna, taiga, snowy plains, grove, meadow, cherry grove, snowy slopes or mountain peaks. Ruined portals appear in most overworld biomes (not deep dark) and in the Nether.",
+   "tags": [
+    "desert_pyramid",
+    "jungle_pyramid",
+    "swamp_hut",
+    "igloo",
+    "mansion",
+    "pillager_outpost",
+    "ruined_portal"
+   ]
+  },
+  {
+   "title": "Water and underground structures",
+   "text": "Shipwrecks are in oceans and on beaches, ocean ruins in oceans, ocean monuments in deep oceans, and buried treasure on beaches and snowy beaches. Ancient cities are only in the deep dark. Trial chambers and mineshafts can be under any overworld biome except deep dark. Trail ruins are in taiga, snowy taiga, old growth taigas, old growth birch forest and jungle.",
+   "tags": [
+    "shipwreck",
+    "buried_treasure",
+    "ocean_monument",
+    "ancient_city",
+    "trial_chambers",
+    "mineshaft",
+    "trail_ruins"
+   ]
+  },
+  {
+   "title": "Finding strongholds",
+   "text": "eye_of_ender = 1 ender_pearl + 1 blaze_powder. Thrown in the Overworld, it flies about 12 blocks toward the nearest stronghold, then drops or shatters (20% shatter chance); when it goes downward, you are close and should dig. Throw from two spots well apart, preferably sideways to the first bearing, and intersect the lines to save eyes. The first ring has 3 strongholds 1280 to 2816 blocks from 0,0, and the second has 6 at 4352 to 5888.",
+   "tags": [
+    "eye_of_ender",
+    "ender_pearl",
+    "blaze_powder",
+    "stronghold",
+    "end_portal"
+   ]
+  },
+  {
+   "title": "Nether travel and portals",
+   "text": "Nether X/Z = floor(Overworld X/Z ÷ 8); Overworld = Nether × 8; Y is not scaled. In Java, an arriving portal links to the nearest existing portal within a 128-block radius in the Overworld or 16 blocks in the Nether. A frame is at least 4×5 obsidian outer size, and corners are optional (10 obsidian minimum). Save the coordinates of both sides; Nether fortresses can be in any Nether biome, and bastions in any except basalt deltas.",
+   "tags": [
+    "nether_portal",
+    "obsidian",
+    "nether",
+    "fortress",
+    "bastion_remnant",
+    "coordinates"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+{ "name": "halfpenny-second-look", "productName": "Halfpenny Second Look", "version": "0.3.0", "private": true, "type": "module", "description": "Ask anything. Get a quick answer right away, and a researched one below it.", "author": "Halfpenny", "license": "MIT", "main": "dist/main.mjs",
+  "scripts": { "build": "node build.mjs", "start": "node build.mjs && electron .", "package:mac": "node build.mjs && electron-builder --mac --arm64 --config builder.json", "package:win": "node build.mjs && electron-builder --win --x64 --config builder.json" } }

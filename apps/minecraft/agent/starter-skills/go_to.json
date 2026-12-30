@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Go to a target: a player, the nearest entity or block of a type, one entity by its id, or the block at a position.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "target": {
+        "description": "Where to go: a player, the nearest entity or block of a type, one entity by its id, or the block at a position. Object with exactly one field: player | entity_type | entity_id | block_type | block_loc ([x,y,z]).",
+        "type": "object",
+        "format": "target"
+      },
+      "closeness": {
+        "description": "How close to get to it.",
+        "type": "number",
+        "minimum": 0,
+        "default": 3
+      },
+      "search_range": {
+        "description": "How far to look for the nearest entity or block of a type.",
+        "type": "number",
+        "minimum": 10,
+        "maximum": 512,
+        "default": 64
+      }
+    },
+    "required": [
+      "target"
+    ]
+  },
+  "preconditions": [],
+  "effects": "",
+  "examples": [
+    "go to Alex",
+    "walk to the nearest oak log",
+    "go to 100 64 -20"
+  ],
+  "success_check": null,
+  "calls": [
+    "!goTo"
+  ],
+  "stationary": false,
+  "timeout_s": 300,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "go_to",
+  "command": "!goTo"
+}

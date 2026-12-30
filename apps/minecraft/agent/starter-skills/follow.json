@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Follow a player or an entity for a number of seconds. Being interrupted ends it, when you defend yourself for one: give the command again to go on following.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "target": {
+        "description": "Who or what to follow: a player, the nearest entity of a type, or one entity by its id. Object with exactly one field: player | entity_type | entity_id | block_type | block_loc ([x,y,z]).",
+        "type": "object",
+        "format": "target"
+      },
+      "seconds": {
+        "description": "The number of seconds to follow for. -1 for until interrupted.",
+        "type": "integer",
+        "minimum": -1
+      },
+      "follow_dist": {
+        "description": "The distance to follow from.",
+        "type": "number",
+        "minimum": 0,
+        "default": 4
+      }
+    },
+    "required": [
+      "target",
+      "seconds"
+    ]
+  },
+  "preconditions": [],
+  "effects": "",
+  "examples": [],
+  "success_check": null,
+  "calls": [
+    "!follow"
+  ],
+  "stationary": false,
+  "timeout_s": null,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "follow",
+  "command": "!follow"
+}

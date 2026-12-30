@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Remember a fact or preference about a player, like their favorite block.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "player": {
+        "type": "string",
+        "description": "Player name."
+      },
+      "note": {
+        "type": "string",
+        "description": "The fact to remember."
+      }
+    },
+    "required": [
+      "player",
+      "note"
+    ]
+  },
+  "preconditions": [],
+  "effects": "",
+  "examples": [
+    "remember that I like spruce",
+    "Alex hates creepers, remember that"
+  ],
+  "success_check": null,
+  "calls": [],
+  "stationary": true,
+  "timeout_s": 10,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "note_player",
+  "impl": "note_player"
+}

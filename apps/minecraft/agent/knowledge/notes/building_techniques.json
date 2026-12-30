@@ -1,0 +1,134 @@
+{
+ "topic": "Building techniques",
+ "notes": [
+  {
+   "title": "Pillaring up (nerd-pole)",
+   "text": "Look straight down, jump, and place a block in the space you just left, then repeat. Use dirt, cobblestone or planks, never sand or gravel, which fall. A height of 10-12 blocks usually escapes ground mobs, 16 is safer against skeletons and 20-30 is safer still. Spiders can climb the pillar, so add a lip around the top (sneak to the edge and place blocks outward). Count blocks placed so you know the height for the way down.",
+   "tags": [
+    "pillar",
+    "cobblestone",
+    "dirt",
+    "night",
+    "safety"
+   ]
+  },
+  {
+   "title": "Getting down and fall damage",
+   "text": "Fall damage is about (blocks fallen - 3) HP, so up to 3 blocks is free and a fall of 23 blocks kills a full-health (20 HP) unarmored player. The safest descent is to break the block under your feet one at a time, after checking that there is no cave or lava below. Water, powder snow, cobweb, slime block, ladders, vines and scaffolding (sneaking on a stack at least 2 high) negate fall damage. Hay bales and honey blocks cut it to 20%.",
+   "tags": [
+    "fall_damage",
+    "water_bucket",
+    "hay_block",
+    "descend"
+   ]
+  },
+  {
+   "title": "Sneak bridging (Java)",
+   "text": "Sneaking stops you walking off any drop greater than 0.6 blocks and moves you at about 1.3 m/s. Stand on the end block, sneak backward to the lip, look down at the side face of the block you stand on, place, then back onto the new block and repeat. Keep sneak held the whole time; you can still fall if you jump or the block under you is destroyed. Simple forward-walking bridging is Bedrock only. Carry more blocks than the gap length, and over lava use non-flammable blocks such as cobblestone, not planks.",
+   "tags": [
+    "bridging",
+    "sneak",
+    "cobblestone",
+    "void",
+    "lava"
+   ]
+  },
+  {
+   "title": "Scaffolding",
+   "text": "6 bamboo + 1 string = 6 scaffolding (bamboo in the left and right columns, string in the top middle). Jump to climb and sneak to descend. It reaches at most 6 blocks horizontally from a supported column, and pieces beyond that fall. Breaking the bottom block collapses everything above and drops it as items, which makes cleanup fast. It breaks instantly by hand and mobs cannot spawn on it.",
+   "tags": [
+    "scaffolding",
+    "bamboo",
+    "string",
+    "tall_builds"
+   ]
+  },
+  {
+   "title": "Ladders",
+   "text": "7 sticks = 3 ladders. They attach only to the side of a full solid block, not to the top or bottom. Climbing is about 2.35 blocks/s and descending at most about 3 blocks/s. Falling into a ladder's space prevents damage, but landing on its narrow top edge does not. A ladder up one wall is a cheap permanent access route for roof work and mine shafts.",
+   "tags": [
+    "ladder",
+    "stick",
+    "access"
+   ]
+  },
+  {
+   "title": "Foundation and floor plan",
+   "text": "Design rule of thumb: clear and level the site, then lay the outline and floor before walls, using a sturdy contrasting base such as cobblestone or stone_bricks. Make the footprint an L, a T, or a main room plus a smaller wing (for example 7x9 plus 5x5) rather than a single square. Odd wall widths give a centered door and a single-block roof ridge. Walls 4 blocks high leave room for windows and lighting. On slopes, extend the stone base down to the ground so nothing floats.",
+   "tags": [
+    "foundation",
+    "cobblestone",
+    "stone_bricks",
+    "footprint",
+    "design"
+   ]
+  },
+  {
+   "title": "Avoiding the box: depth",
+   "text": "Design rule of thumb: put log pillars (oak_log, spruce_log) at corners and every 3-5 blocks, and set the wall infill 1 block behind them. Recess windows or add bay windows, frame the door with stairs or logs, and add trapdoor shutters beside windows. Lay horizontal logs as beams between floors and add a small porch with fence posts. Decide shape first, then palette, then depth, roof and decoration.",
+   "tags": [
+    "depth",
+    "oak_log",
+    "spruce_log",
+    "trapdoor",
+    "fence",
+    "windows"
+   ]
+  },
+  {
+   "title": "Stairs and slabs mechanics",
+   "text": "Stairs: 6 blocks in a staircase shape = 4 stairs; slabs: 3 blocks in a row = 6 slabs. A stonecutter gives 1 stair or 2 slabs per stone-type block (not wood), which is cheaper for stairs. Clicking a block's top or the lower half of its side places a stair upright; clicking its underside or the upper half of a side places it upside down, and slabs use the same halves for bottom or top. Stairs placed at right angles automatically form inner and outer corners.",
+   "tags": [
+    "oak_stairs",
+    "oak_slab",
+    "stonecutter",
+    "cobblestone_stairs"
+   ]
+  },
+  {
+   "title": "Roof styles",
+   "text": "Gable: run rows of stairs up from the two long walls, rising 1 and moving inward 1 per row, cap the ridge with slabs, and fill the triangular end walls. Hip: do the same on all four sides, letting stair corners form automatically. A shallow roof alternates bottom and top slabs to rise half a block per step, and a flat roof with a slab or stair rim suits desert or modern builds. Overhang the walls by 1 block and add upside-down stairs under the eaves; make the roof darker than the walls (for example spruce_stairs or dark_oak_stairs).",
+   "tags": [
+    "roof",
+    "gable",
+    "hip",
+    "spruce_stairs",
+    "dark_oak_stairs",
+    "overhang"
+   ]
+  },
+  {
+   "title": "Palettes that look good",
+   "text": "Use 3-5 blocks: roughly 50% main wall, 30% secondary frame or roof and 20% accent. Early-game rustic: cobblestone base, oak_planks walls, spruce_log frame, spruce_stairs roof. Stone cottage: stone_bricks base, stripped_oak_log frame, white_wool or white_concrete infill, dark_oak roof. Desert: smooth_sandstone and cut_sandstone with acacia or dark_oak trim. Blend a few shades of one color and add one contrasting accent.",
+   "tags": [
+    "palette",
+    "oak_planks",
+    "spruce_log",
+    "stripped_oak_log",
+    "stone_bricks",
+    "smooth_sandstone"
+   ]
+  },
+  {
+   "title": "Detail block recipes",
+   "text": "Use an axe on a log to make a stripped log (irreversible). Wooden trapdoors give 2 per craft from matching planks (6 planks). 6 glass = 16 glass_pane, which goes much further than full glass blocks and adds window depth. Gather all palette materials, plus some spare, before starting so a wall is not left half finished.",
+   "tags": [
+    "stripped_oak_log",
+    "oak_trapdoor",
+    "glass_pane",
+    "materials"
+   ]
+  },
+  {
+   "title": "Spawn-proofing the build",
+   "text": "In the Java Overworld, hostile mobs need block light 0 to spawn (and low sky light), so any block light above 0 on a spot prevents spawning there. Place torches or lanterns inside, on the porch and on flat or large roofs. Mobs need a full solid top surface: glass, leaves, scaffolding and trapdoors block spawns, but top slabs and upside-down stairs are spawnable. Bottom slabs lack a full top face, so they work for spawn-proof flat roofs and paths.",
+   "tags": [
+    "torch",
+    "lantern",
+    "light_level",
+    "bottom_slab",
+    "mob_spawning"
+   ]
+  }
+ ]
+}

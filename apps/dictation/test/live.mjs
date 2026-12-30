@@ -1,0 +1,13 @@
+// Two real runs on the owner's Claude plan, through the packaged app: one dictation and one change to selected text.
+// Usage: live.mjs <pictures folder> <folder with speech models> <folder with test audio>
+import { dockEnv, packaged } from "../../../scripts/testing.mjs";
+import { _electron } from "playwright-core"; import { execFileSync } from "node:child_process"; import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import path from "node:path";
+const [, , out, models, audio] = process.argv, dir = mkdtempSync(path.join(tmpdir(), "suite-live-")), m = "ggml-large-v3-turbo-q5_0.bin"; mkdirSync(path.join(dir, "models")); copyFileSync(path.join(models, m), path.join(dir, "models", m));
+const app = await _electron.launch({ executablePath: packaged("dictation", "Halfpenny Dictation"), env: dockEnv({ SUITE_QUIET: "force", SUITE_DATA_DIR: dir }) });
+setTimeout(() => { console.log("TIMED OUT"); app.process().kill(); process.exit(9); }, 60_000).unref();
+await app.firstWindow(); let p; for (let i = 0; i < 100 && !p; i++) { p = app.windows().find((w) => w.url().endsWith("app/")); await new Promise((r) => setTimeout(r, 50)); } p.on("pageerror", (e) => console.log("PAGE ERROR", e.message));
+const D = (f, a) => app.evaluate((_e, [f, a]) => globalThis.dictation[f](a), [f, a]), order = path.join(dir, "order.wav"); execFileSync("say", ["-v", "Samantha", "-o", order, "--data-format=LEI16@22050", "Make this shorter and turn it into a question."]);
+await p.getByRole("button", { name: "Use Claude" }).click(); await D("allow", { mic: "granted", keys: true, watching: true }); await D("front", { name: "Notes", bundle: "com.apple.Notes", pid: 1, title: "" }); await D("select", "I wanted to find out if there is any possibility that you might be free at some point on Thursday afternoon to have a talk about the budget.");
+await p.waitForFunction(() => suite.status().then((s) => s.ready), null, { timeout: 30000 });
+for (const [key, file] of [["dictate", path.join(audio, "h-2.noisy.wav")], ["command", order]]) { await D("feed", file); const t = Date.now(); await D("key", { key, down: true, t }); await p.waitForTimeout(1800); await D("key", { key, down: false, t: t + 1800 }); const t0 = Date.now(); while (await p.evaluate(() => suite.status().then((s) => s.listening))) await p.waitForTimeout(20); const [last] = await p.evaluate(() => suite.history("")), e = await p.evaluate((id) => suite.entry(id), last?.id); console.log(key, Date.now() - t0, "ms", e); }
+await p.waitForTimeout(300); console.log("shown:", await p.locator(".count").innerText()); await p.screenshot({ path: path.join(out, "live.png") }); await app.close(); rmSync(dir, { recursive: true, force: true }); process.exit(0);

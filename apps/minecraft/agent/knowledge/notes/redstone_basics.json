@@ -1,0 +1,139 @@
+{
+ "topic": "Redstone basics",
+ "notes": [
+  {
+   "title": "Redstone ore: where and how to mine",
+   "text": "redstone_ore and deepslate_redstone_ore generate from y=-64 to y=15 and are more common toward the bottom (an extra batch covers y=-63 to -32). Mine with an iron_pickaxe or better; each ore drops 4-5 redstone (Fortune III: up to 8), and Silk Touch drops the ore block instead. Strategy: collect it while mining deep for diamonds. 9 redstone craft into 1 redstone_block.",
+   "tags": [
+    "redstone",
+    "redstone_ore",
+    "deepslate_redstone_ore",
+    "iron_pickaxe",
+    "mining",
+    "y-level"
+   ]
+  },
+  {
+   "title": "Redstone dust wiring",
+   "text": "Place redstone (dust) on top of blocks to make redstone_wire. The signal starts at up to 15 and loses 1 per block of wire, so it travels at most 15 blocks before needing a repeater. Wire powers the block it sits on and any block it points at. It pops off as an item if its support is removed, water or lava flows into it, or a piston pushes into it.",
+   "tags": [
+    "redstone",
+    "redstone_wire",
+    "signal strength",
+    "wiring"
+   ]
+  },
+  {
+   "title": "Lever and buttons",
+   "text": "lever = 1 stick + 1 cobblestone, and stays on or off (power 15). A button is 1 plank (oak_button etc.) or 1 stone / polished_blackstone (stone_button, polished_blackstone_button). Wooden buttons stay on 30 game ticks (1.5 s); stone and blackstone buttons stay on 20 game ticks (1 s). Both lever and button strongly power the block they are attached to and activate adjacent doors, pistons and lamps, so one can sit on a solid wall block to drive something next to or behind that block.",
+   "tags": [
+    "lever",
+    "oak_button",
+    "stone_button",
+    "stick",
+    "cobblestone",
+    "switch"
+   ]
+  },
+  {
+   "title": "Pressure plates",
+   "text": "Wooden plates (e.g. oak_pressure_plate) take 2 matching planks, stone_pressure_plate takes 2 stone, light_weighted_pressure_plate takes 2 gold_ingot, and heavy_weighted_pressure_plate takes 2 iron_ingot. Plates strongly power the block beneath and weakly power direct neighbors. Non-weighted plates recheck every 20 game ticks before turning off, weighted ones every 10. The light weighted plate outputs a signal equal to the number of entities on it (max 15).",
+   "tags": [
+    "oak_pressure_plate",
+    "stone_pressure_plate",
+    "light_weighted_pressure_plate",
+    "heavy_weighted_pressure_plate"
+   ]
+  },
+  {
+   "title": "Redstone torch (inverter)",
+   "text": "redstone_torch = 1 redstone above 1 stick. It outputs 15, strongly powers the block directly above it, and turns OFF when the block it is attached to is powered (a NOT gate). Switching takes 2 game ticks. Toggling it more than 8 times within 60 game ticks burns it out temporarily, so do not build rapid torch clocks.",
+   "tags": [
+    "redstone_torch",
+    "inverter",
+    "NOT gate",
+    "stick"
+   ]
+  },
+  {
+   "title": "Repeater",
+   "text": "repeater recipe: bottom row 3 stone; middle row redstone_torch, redstone, redstone_torch. It outputs 15 from the front when powered from the back and only passes signal one way. Right-clicking cycles the delay through 2, 4, 6 and 8 game ticks (0.1-0.4 s). A powered repeater or comparator feeding its side locks its output. For long lines, place a repeater at least every 15 blocks of dust, facing the direction of travel.",
+   "tags": [
+    "repeater",
+    "stone",
+    "redstone_torch",
+    "delay",
+    "signal boost"
+   ]
+  },
+  {
+   "title": "Pistons and sticky pistons",
+   "text": "piston: top row 3 planks; middle cobblestone, iron_ingot, cobblestone; bottom cobblestone, redstone, cobblestone. sticky_piston = 1 slime_ball above 1 piston. A piston pushes at most 12 blocks and cannot move obsidian, bedrock or block entities such as chests, furnaces and hoppers. It faces toward the player who places it, and can be powered from any side except the head; in Java it can also be powered by signals reaching the space one block above it (quasi-connectivity).",
+   "tags": [
+    "piston",
+    "sticky_piston",
+    "slime_ball",
+    "iron_ingot",
+    "push limit"
+   ]
+  },
+  {
+   "title": "Doors and redstone",
+   "text": "6 matching planks make 3 wooden doors, 6 iron_ingot make 3 iron_door, and 6 copper_ingot make 3 copper_door. Wooden and copper doors open by hand or by redstone; iron_door opens only with redstone. For an iron-door entrance, put a stone_button on the wall beside the door on each side, or a pressure plate in front on each side. A plate outside lets any entity that steps on it open the door, including mobs, so use buttons outside for safety.",
+   "tags": [
+    "iron_door",
+    "oak_door",
+    "copper_door",
+    "stone_button",
+    "pressure_plate",
+    "base security"
+   ]
+  },
+  {
+   "title": "Observer",
+   "text": "observer: top row 3 cobblestone; middle redstone, redstone, quartz (nether quartz); bottom 3 cobblestone. Its face watches the block directly in front, and a block-state change there (such as a plant growing) makes the back emit a 15-strength pulse lasting 2 game ticks. When placing it, the face points the way you are looking and the red-dot output points back toward you. It needs a Nether trip for quartz.",
+   "tags": [
+    "observer",
+    "quartz",
+    "cobblestone",
+    "redstone",
+    "detector"
+   ]
+  },
+  {
+   "title": "Automatic sugar cane module",
+   "text": "Plant sugar_cane on dirt, sand, grass_block or mud that directly touches water on a side. Put a piston facing the cane at the level of the second cane block, and an observer on top of the piston facing the cane at the third-block level. Put a solid block behind the observer's output and redstone dust on a support behind the piston, under that block. When cane reaches height 3, the piston breaks it and the bottom block stays to regrow; collect with water flow or a hopper. Cane grows about 1 block per 18 minutes on average, needs no light, and cannot be bone-mealed in Java.",
+   "tags": [
+    "sugar_cane",
+    "piston",
+    "observer",
+    "automatic farm",
+    "paper"
+   ]
+  },
+  {
+   "title": "Crop field layout",
+   "text": "Water hydrates farmland up to 4 blocks away horizontally, at the same level or one above, so one central water source covers a 9x9 area (80 farmland). Crops need light level 9 or more at the crop block, so add torches to keep them growing underground or at night indoors and to block mob spawns. Hydrated farmland grows crops faster than dry farmland (base speed 4 vs 2).",
+   "tags": [
+    "farmland",
+    "water_bucket",
+    "wheat",
+    "torch",
+    "light level",
+    "farm"
+   ]
+  },
+  {
+   "title": "Water-flush crop harvesting",
+   "text": "Flowing water over a mature field breaks the crops into items and leaves the farmland intact. A dispenser holding a water_bucket, placed at the high end and triggered by a button, releases the water; trigger it again to pick the water back up, then collect drops at the low end and replant. Harvest only when crops are mature. This does not work for melons or pumpkins.",
+   "tags": [
+    "dispenser",
+    "water_bucket",
+    "button",
+    "harvest",
+    "wheat",
+    "semi-automatic farm"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,142 @@
+{
+ "topic": "Villagers and trading",
+ "notes": [
+  {
+   "title": "Job site block to profession",
+   "text": "blast_furnace=armorer, smoker=butcher, cartography_table=cartographer, brewing_stand=cleric, composter=farmer, barrel=fisherman, fletching_table=fletcher, cauldron=leatherworker, lectern=librarian, stonecutter=mason, loom=shepherd, smithing_table=toolsmith, grindstone=weaponsmith. An unemployed adult searches 48 blocks for an unclaimed site and must get within 2 blocks of it; nitwits (green robe) and babies can't work. A villager you have never traded with loses the job if its block is broken, so break and replace the block to reroll offers. One trade locks profession and offers permanently.",
+   "tags": [
+    "villager",
+    "profession",
+    "job_site",
+    "lectern",
+    "composter",
+    "reroll"
+   ]
+  },
+  {
+   "title": "Job block recipes",
+   "text": "composter: 7 wooden slabs; lectern: 4 wooden slabs + 1 bookshelf; barrel: 6 planks + 2 wooden slabs; fletching_table: 2 flint + 4 planks; smithing_table: 2 iron_ingot + 4 planks; grindstone: 2 stick + 1 stone_slab + 2 planks; loom: 2 string + 2 planks; cartography_table: 2 paper + 4 planks. smoker: 4 logs + 1 furnace; blast_furnace: 5 iron_ingot + 1 furnace + 3 smooth_stone; stonecutter: 1 iron_ingot + 3 stone; cauldron: 7 iron_ingot; brewing_stand: 1 blaze_rod + 3 cobblestone/cobbled_deepslate/blackstone. The cheapest to make early are composter, barrel and fletching_table.",
+   "tags": [
+    "crafting",
+    "job_site",
+    "composter",
+    "barrel",
+    "fletching_table",
+    "smoker",
+    "blast_furnace"
+   ]
+  },
+  {
+   "title": "Best early ways to earn emeralds",
+   "text": "Novice sells, items per 1 emerald: fletcher 32 stick; farmer 20 wheat, 26 potato, 22 carrot or 15 beetroot; librarian or cartographer 24 paper; armorer, toolsmith, weaponsmith or fisherman coal (armorer 15; fisherman 10); butcher 14 raw chicken, 7 raw porkchop or 4 raw rabbit; cleric 32 rotten_flesh; shepherd 18 wool; mason 10 clay_ball; leatherworker 6 leather; fisherman 20 string. Fletcher sticks are the easiest bot loop because they only need wood: 2 planks give 4 sticks, so 1 log gives 8 sticks and 4 logs give 1 emerald. Use several fletchers, since each offer has limited stock (16 uses for sticks).",
+   "tags": [
+    "emerald",
+    "trading",
+    "fletcher",
+    "stick",
+    "farmer",
+    "librarian"
+   ]
+  },
+  {
+   "title": "Higher-level emerald sales",
+   "text": "Apprentice, per 1 emerald: armorer 4 iron_ingot, cleric 3 gold_ingot, mason 20 stone, farmer 6 pumpkin, butcher 15 coal, fletcher or leatherworker 26 flint, librarian 4 book, cartographer 11 glass_pane. Later levels: fletcher 14 string (journeyman) and 24 feather (expert), farmer 4 melon (journeyman), mason 16 granite/andesite/diorite (journeyman), butcher 10 dried_kelp_block (expert) or 10 sweet_berries (master). Armorer journeyman buys 1 lava_bucket or 1 diamond for 1 emerald. Iron from golem kills and crop farms make good renewable income.",
+   "tags": [
+    "emerald",
+    "iron_ingot",
+    "apprentice",
+    "stone",
+    "pumpkin",
+    "melon"
+   ]
+  },
+  {
+   "title": "Useful things to buy",
+   "text": "Farmer: 1 emerald gives 6 bread (novice); 3 emeralds give 3 golden_carrot (master). Fletcher novice: 1 emerald gives 16 arrow; 10 gravel + 1 emerald gives 10 flint. Armorer novice: iron_helmet 5, chestplate 9, leggings 7, boots 4 emeralds (base prices); cleric: 5 emeralds for 1 ender_pearl (expert); librarian: bookshelf 9 (novice), enchanted book 5-64 emeralds + 1 book. Armorer, toolsmith and weaponsmith upper levels sell enchanted diamond gear.",
+   "tags": [
+    "buy",
+    "bread",
+    "arrow",
+    "ender_pearl",
+    "enchanted_book",
+    "mending",
+    "iron_armor"
+   ]
+  },
+  {
+   "title": "Levels, stock and restocking",
+   "text": "Villager XP thresholds: apprentice 10, journeyman 70, expert 150, master 250; each level adds up to 2 offers (max 10). Each offer has limited uses and locks with a red X when exhausted. It restocks up to 2 times per day, only when the villager can reach and work at its job block, so keep the block adjacent and trade during the day. Buying an offer heavily raises its price through demand.",
+   "tags": [
+    "restock",
+    "xp",
+    "level",
+    "demand",
+    "stock"
+   ]
+  },
+  {
+   "title": "Breeding villagers",
+   "text": "Each villager needs 12 food points to be willing: 3 bread, 12 carrot, 12 potato or 12 beetroot; throw the items to them. There must also be an unclaimed bed with 2 empty blocks above it for the baby; no job block is needed. After breeding there is a 5-minute cooldown. Trap or wall in villagers with beds and job blocks to keep a safe trading hall away from zombies.",
+   "tags": [
+    "breeding",
+    "bread",
+    "bed",
+    "trading_hall"
+   ]
+  },
+  {
+   "title": "Getting a zombie villager",
+   "text": "Normal zombie spawns are replaced by a zombie_villager 5% of the time (20% in old growth pine taiga). Every igloo with a basement holds a caged zombie villager and a cleric, plus a brewing stand with a splash potion of weakness, which is an easy first cure. When a zombie kills a villager it converts with chance 0% on Easy, 50% on Normal and 100% on Hard. A zombie villager that is converting won't despawn from distance, but Peaceful removes it.",
+   "tags": [
+    "zombie_villager",
+    "igloo",
+    "spawn",
+    "infection"
+   ]
+  },
+  {
+   "title": "Curing a zombie villager",
+   "text": "Hit it with splash_potion of weakness, then use a plain golden_apple on it (1 apple surrounded by 8 gold_ingot); it shakes and cures after 3600-6000 ticks (3-5 minutes). The potion is water_bottle + fermented_spider_eye in a brewing_stand (blaze_powder fuel), then add gunpowder. Before curing, box it in under a roof so it can't burn, wander or attack other villagers. Iron bars and beds nearby speed the cure only slightly (about 4% on average).",
+   "tags": [
+    "cure",
+    "golden_apple",
+    "weakness",
+    "fermented_spider_eye",
+    "gunpowder",
+    "zombie_villager"
+   ]
+  },
+  {
+   "title": "Curing discount and Hero of the Village",
+   "text": "Curing gives a permanent large discount from that villager (smaller for nearby ones), and only the first cure of a villager counts. By wiki gossip values, reputation is about 125, which cuts about 6 emeralds from offers with price multiplier 0.05 and about 25 from multiplier 0.2 offers (minimum price 1); part of this decays over time. Hero of the Village gives 30% off at level I, up to 55% at level V. Never hit villagers, because it raises prices and can turn golems hostile.",
+   "tags": [
+    "discount",
+    "reputation",
+    "cure",
+    "hero_of_the_village",
+    "price"
+   ]
+  },
+  {
+   "title": "Iron golem: build and combat",
+   "text": "Place 4 iron_block (36 iron_ingot) in a T, then place carved_pumpkin or jack_o_lantern LAST on the top center; the spaces beside the bottom block and beside the head must be air. It has 100 HP, deals 7.5-21.5 damage on Normal (11.25-32.25 Hard), and player-built golems never attack the player. Each iron_ingot used on a damaged golem restores 25 HP. It drops 3-5 iron_ingot and 0-2 poppy, unaffected by Looting.",
+   "tags": [
+    "iron_golem",
+    "iron_block",
+    "carved_pumpkin",
+    "defense",
+    "repair"
+   ]
+  },
+  {
+   "title": "Village golem spawning and hostility",
+   "text": "Villagers that have slept in the last 20 minutes can summon golems when 5 or more are gossiping, or 3 or more are panicking (e.g. seeing a zombie), provided no golem was detected within 16 blocks recently and there is a valid spawn spot. An iron farm uses this with villagers, beds and a zombie to scare them. Naturally spawned golems attack a player who hits them, or whose village popularity is -15 or lower or reputation is -100 or lower. Don't attack villagers or golems while standing in a village.",
+   "tags": [
+    "iron_golem",
+    "iron_farm",
+    "spawning",
+    "popularity"
+   ]
+  }
+ ]
+}

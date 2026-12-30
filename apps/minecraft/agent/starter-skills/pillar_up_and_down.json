@@ -1,0 +1,81 @@
+{
+  "name": "pillar_up_and_down",
+  "version": 1,
+  "kind": "synth",
+  "description": "Nerd-pole straight up to any height from 1 to 64 by jumping and placing a full, non-falling block underfoot, then come back down without ever digging straight down and collect the blocks. On the way down one spare block is placed beside the pillar as a step, the bot alternates between step and pillar, and it only digs blocks beside or diagonally below. It finds a nearby spot with room for both, practices the way down from 2 blocks up before climbing higher than 3, and first takes down a leftover or half-dismantled pillar of the same block that it is standing on.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "height": {
+        "type": "integer",
+        "description": "How many blocks to pillar up (1-64).",
+        "default": 8
+      },
+      "block": {
+        "type": "string",
+        "description": "Exact name of a full, non-falling block in the inventory that drops itself, e.g. cobblestone, dirt or oak_planks.",
+        "default": "cobblestone"
+      },
+      "pause_seconds": {
+        "type": "number",
+        "description": "Seconds to stay at the top before coming down (0-30).",
+        "default": 1
+      },
+      "search_radius": {
+        "type": "integer",
+        "description": "How far to look for a spot with clear headroom (0-16).",
+        "default": 6
+      }
+    },
+    "required": []
+  },
+  "preconditions": [
+    {
+      "note": "Carry at least height + 1 of the chosen block (the extra one is the step on the way down), counting any left in a pillar the bot is standing on."
+    },
+    {
+      "note": "Blocks that need a tool to drop (such as cobblestone) require a suitable pickaxe in the inventory."
+    },
+    {
+      "note": "Two adjacent columns with height + 2 blocks of clear air and solid ground within search_radius."
+    },
+    {
+      "note": "Health of at least 10."
+    }
+  ],
+  "effects": "Temporarily builds a one-wide pillar with a side step, then removes them and recovers the blocks. Plants in the two used cells may be broken. A leftover pillar under the bot is taken down first.",
+  "examples": [
+    "pillar up 8 blocks and come back down",
+    "nerd pole up 10 with cobblestone then get back down safely",
+    "tower up 12 blocks using dirt, then come down and pick the blocks up",
+    "go up high on a pillar and take a look, stay 10 seconds, then come down",
+    "get down off this pillar and then do a short 3 block one"
+  ],
+  "success_check": {
+    "all": [
+      {
+        "health_above": {
+          "min": 9
+        }
+      },
+      {
+        "has_item": {
+          "item": "${block}",
+          "min": "${height}"
+        }
+      }
+    ]
+  },
+  "calls": [
+    "skills.goToGoal",
+    "skills.pickupNearbyItems",
+    "world.getInventoryCounts"
+  ],
+  "stationary": false,
+  "timeout_s": 300,
+  "status": "active",
+  "enabled": true,
+  "created_by": "starter",
+  "author": "Halfpenny",
+  "origin": "Included with the app"
+}

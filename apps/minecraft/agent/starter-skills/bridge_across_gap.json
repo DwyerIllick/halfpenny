@@ -1,0 +1,81 @@
+{
+  "name": "bridge_across_gap",
+  "version": 1,
+  "kind": "synth",
+  "description": "Build a one-block-wide walkway over water, lava, a ravine or a drop by sneak bridging, with any full non-falling block. Looks for a gap (liquid, or a drop of at least min_gap_depth) in the chosen direction or the nearest in any direction, travels further that way if a chosen direction has none in view, walks to its edge without digging or placing, then with sneak held backs up to the lip, places a block against the side face of the current one, steps onto it and repeats until the far side or the requested length is reached. Checks the block supply first, refuses flammable blocks over lava, and fails without building if no suitable gap is found.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "direction": {
+        "type": "string",
+        "description": "Way to bridge: north, south, east, west, or auto (the nearest gap in any of the four).",
+        "default": "auto"
+      },
+      "length": {
+        "type": "integer",
+        "description": "Maximum walkway length in blocks, counted from the edge of the gap (1-64).",
+        "default": 16
+      },
+      "block": {
+        "type": "string",
+        "description": "Full, non-falling block from the inventory to build with.",
+        "default": "cobblestone"
+      },
+      "stop_at_far_side": {
+        "type": "boolean",
+        "description": "Stop early once solid ground is reached on the other side. Set false to keep going for the full length.",
+        "default": true
+      },
+      "min_gap_depth": {
+        "type": "integer",
+        "description": "How deep a dry drop must be to count as a gap worth bridging (2-32). Water or lava within that depth always counts.",
+        "default": 2
+      },
+      "scan_distance": {
+        "type": "integer",
+        "description": "How far ahead to look for the edge of a gap from where the bot is (8-96).",
+        "default": 48
+      },
+      "scan_width": {
+        "type": "integer",
+        "description": "How far to each side of the line ahead to look for an edge (0-48).",
+        "default": 24
+      },
+      "explore_distance": {
+        "type": "integer",
+        "description": "How far to travel in the chosen direction looking for a gap when none is in view (0-256, 0 to stay close). Not used with auto.",
+        "default": 96
+      }
+    },
+    "required": []
+  },
+  "preconditions": [
+    {
+      "note": "Carry enough of the building block for every gap cell on the route."
+    },
+    {
+      "note": "There must be water, lava or a deep enough drop within scan_distance, or within about explore_distance plus scan_distance in a chosen direction."
+    }
+  ],
+  "effects": "Walks to the edge of a gap, places a line of the chosen block at floor level across it and leaves the bot at the end of the walkway. The blocks stay in the world.",
+  "examples": [
+    "bridge across this ravine",
+    "build a walkway 8 blocks east",
+    "sneak bridge over the water with cobblestone",
+    "make a bridge over the lava to the north",
+    "put a 20 block dirt bridge out over the drop"
+  ],
+  "success_check": {
+    "moved": {
+      "min": 1
+    }
+  },
+  "calls": [],
+  "stationary": false,
+  "timeout_s": 300,
+  "status": "active",
+  "enabled": true,
+  "created_by": "starter",
+  "author": "Halfpenny",
+  "origin": "Included with the app"
+}

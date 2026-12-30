@@ -1,0 +1,131 @@
+{
+  "name": "chop_trees_and_replant",
+  "version": 1,
+  "kind": "synth",
+  "description": "Fell whole natural trees of any overworld log type, cutting every reachable log so the leaves decay (pillaring up for high logs and removing the pillar afterwards), collect the logs, saplings and other leaf drops, and replant a sapling where each trunk stood. Stops starting new trees once the requested number of logs has been gained. Only touches log clusters that have natural leaves and no adjoining planks, doors or glass, to leave log buildings alone.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "log_type": {
+        "type": "string",
+        "description": "Log block to harvest, e.g. oak_log, birch_log, spruce_log, mangrove_log.",
+        "default": "oak_log"
+      },
+      "count": {
+        "type": "integer",
+        "description": "Number of logs to gain.",
+        "default": 12
+      },
+      "replant": {
+        "type": "boolean",
+        "description": "Replant a sapling where each trunk stood.",
+        "default": true
+      },
+      "sapling": {
+        "type": "string",
+        "description": "Sapling to collect and replant. Leave empty to match log_type.",
+        "default": ""
+      },
+      "search_radius": {
+        "type": "integer",
+        "description": "How far to look for trees, in blocks.",
+        "default": 48
+      },
+      "decay_wait": {
+        "type": "integer",
+        "description": "Longest time in seconds to wait by each felled tree for leaves to decay and drop saplings (up to 300).",
+        "default": 60
+      },
+      "min_decay_wait": {
+        "type": "integer",
+        "description": "Seconds to wait by each felled tree before moving on when enough saplings are already held.",
+        "default": 20
+      },
+      "collect_radius": {
+        "type": "integer",
+        "description": "How far from the stump to pick up drops, in blocks.",
+        "default": 10
+      },
+      "extra_drops": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Items to pick up besides the logs and saplings.",
+        "default": [
+          "apple",
+          "stick"
+        ]
+      },
+      "pillar_blocks": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Blocks to pillar up with, in order of preference. The harvested logs are the fallback.",
+        "default": [
+          "dirt",
+          "cobblestone"
+        ]
+      },
+      "max_pillar_height": {
+        "type": "integer",
+        "description": "Tallest pillar to build to reach high logs. 0 disables pillaring.",
+        "default": 20
+      },
+      "max_attempts": {
+        "type": "integer",
+        "description": "Most trees to try before giving up.",
+        "default": 30
+      },
+      "time_limit": {
+        "type": "integer",
+        "description": "Seconds after which no new tree is started (up to 540).",
+        "default": 520
+      }
+    },
+    "required": [
+      "log_type",
+      "count"
+    ]
+  },
+  "preconditions": [
+    {
+      "note": "Natural trees of the log type are within the search radius."
+    },
+    {
+      "note": "Free inventory space; an axe speeds up cutting."
+    },
+    {
+      "note": "Trees that need a 2x2 of saplings to grow (dark oak, pale oak) are replanted only where the trunk stood, which may not be enough for them to regrow."
+    }
+  ],
+  "effects": "Removes whole trees, adds logs and leaf drops to the inventory, and plants saplings on the stumps when saplings are available.",
+  "examples": [
+    "chop down some trees and replant them",
+    "get me 12 oak logs and plant saplings after",
+    "harvest 30 birch logs sustainably",
+    "cut down spruce trees for 64 logs, don't replant",
+    "fell whole trees and replant the stumps"
+  ],
+  "success_check": {
+    "inventory_delta": {
+      "item": "${log_type}",
+      "min": "${count}"
+    }
+  },
+  "calls": [
+    "skills.goToGoal",
+    "skills.placeBlock",
+    "skills.wait",
+    "world.getNearestBlocks",
+    "world.getInventoryCounts"
+  ],
+  "stationary": false,
+  "timeout_s": 600,
+  "status": "active",
+  "enabled": true,
+  "created_by": "starter",
+  "author": "Halfpenny",
+  "origin": "Included with the app"
+}

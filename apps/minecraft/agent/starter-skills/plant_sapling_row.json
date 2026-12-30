@@ -1,0 +1,103 @@
+{
+  "name": "plant_sapling_row",
+  "version": 1,
+  "kind": "synth",
+  "description": "Plant a straight, evenly spaced row of any sapling from the inventory, starting at a given position and heading north, south, east or west. Follows uneven ground within a set height range, can clear grass-like plants, and skips cells that already hold the sapling. Never digs solid terrain or plants where a player stands. Fails with a list of any cells it could not plant.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "sapling": {
+        "type": "string",
+        "description": "Sapling item name, e.g. oak_sapling, birch_sapling, mangrove_propagule",
+        "default": "oak_sapling"
+      },
+      "x": {
+        "type": "integer",
+        "description": "X of the first cell"
+      },
+      "y": {
+        "type": "integer",
+        "description": "Y where the first sapling goes (the block above the ground)"
+      },
+      "z": {
+        "type": "integer",
+        "description": "Z of the first cell"
+      },
+      "direction": {
+        "type": "string",
+        "enum": [
+          "north",
+          "south",
+          "east",
+          "west"
+        ],
+        "description": "Direction the row runs from the first cell",
+        "default": "south"
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 128,
+        "description": "Number of saplings in the row",
+        "default": 4
+      },
+      "spacing": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Blocks from one sapling to the next (1 = touching)",
+        "default": 1
+      },
+      "vertical_range": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 8,
+        "description": "How far above or below y to look for ground in each cell",
+        "default": 2
+      },
+      "clear_plants": {
+        "type": "boolean",
+        "description": "Whether to remove short grass, ferns and similar plants that are in the way",
+        "default": true
+      }
+    },
+    "required": [
+      "x",
+      "y",
+      "z"
+    ]
+  },
+  "preconditions": [
+    {
+      "note": "The bot has enough of the sapling in its inventory for the empty cells."
+    },
+    {
+      "note": "Each cell has dirt, grass or similar soil within vertical_range of y."
+    }
+  ],
+  "effects": "Places saplings from the inventory in a straight line. When clear_plants is true, removes short grass, ferns, dead bushes, snow layers or leaf litter in those cells.",
+  "examples": [
+    "make a line of 6 birch saplings heading east, 3 blocks apart, starting where I am",
+    "plant a row of 8 spruce saplings along the path going north",
+    "finish my row of cherry saplings going west but don't remove any plants"
+  ],
+  "success_check": {
+    "block_at": {
+      "x": "${x}",
+      "y": "${y}",
+      "z": "${z}",
+      "block": "${sapling}"
+    }
+  },
+  "calls": [
+    "skills.placeBlock",
+    "skills.breakBlockAt",
+    "skills.wait"
+  ],
+  "stationary": false,
+  "timeout_s": 600,
+  "status": "active",
+  "enabled": true,
+  "created_by": "starter",
+  "author": "Halfpenny",
+  "origin": "Included with the app"
+}

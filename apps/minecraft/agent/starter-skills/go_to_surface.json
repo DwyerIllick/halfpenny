@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Moves the bot to the highest block above it (usually the surface).",
+  "params": {
+    "type": "object",
+    "properties": {},
+    "required": []
+  },
+  "preconditions": [],
+  "effects": "",
+  "examples": [
+    "go back up to the surface"
+  ],
+  "success_check": null,
+  "calls": [
+    "!goToSurface"
+  ],
+  "stationary": false,
+  "timeout_s": 300,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "go_to_surface",
+  "command": "!goToSurface"
+}

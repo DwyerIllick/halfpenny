@@ -1,0 +1,7 @@
+{ "appId": "app.halfpenny.dictation", "productName": "Halfpenny Dictation", "electronVersion": "45.8.2", "directories": { "output": "release", "buildResources": "build" }, "files": ["dist/**", "package.json", "LICENSES", "!node_modules/**"], "asar": true, "asarUnpack": ["dist/ui/**"],
+  "extraResources": [{ "from": "native/out", "to": "helper" }, { "from": "LICENSES", "to": "LICENSES" }],
+  "mac": { "category": "public.app-category.productivity", "target": ["dmg"], "identity": "-", "hardenedRuntime": false, "gatekeeperAssess": false, "icon": "build/icon.png", "artifactName": "Halfpenny-Dictation-${version}-${arch}.dmg", "binaries": ["Contents/Resources/helper/dictation-helper"], "minimumSystemVersion": "14.0",
+    "extendInfo": { "NSMicrophoneUsageDescription": "Halfpenny Dictation listens while you hold the dictation key, and turns your words into text on this Mac.", "NSCameraUsageDescription": null, "NSBluetoothAlwaysUsageDescription": null, "NSBluetoothPeripheralUsageDescription": null } },
+  "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png", "artifactName": "Halfpenny-Dictation-${version}-windows.exe" },
+  "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": false, "deleteAppDataOnUninstall": false, "differentialPackage": false },
+  "publish": null }

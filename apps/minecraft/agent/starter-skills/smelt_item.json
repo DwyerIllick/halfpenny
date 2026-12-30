@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Smelt the given item the given number of times, in the nearest furnace or the one given. Places a furnace you carry if there is none near.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "item_name": {
+        "description": "The name of the input item to smelt.",
+        "type": "string",
+        "format": "item_name"
+      },
+      "num": {
+        "description": "The number of times to smelt the item.",
+        "type": "integer",
+        "minimum": 1,
+        "default": 1
+      },
+      "furnace": {
+        "description": "Which furnace. The nearest furnace if left out. Object with exactly one field: player | entity_type | entity_id | block_type | block_loc ([x,y,z]).",
+        "type": "object",
+        "format": "target"
+      }
+    },
+    "required": [
+      "item_name"
+    ]
+  },
+  "preconditions": [
+    {
+      "note": "needs a furnace (placed or in inventory), fuel and the items"
+    }
+  ],
+  "effects": "Inventory gains the smelted items.",
+  "examples": [
+    "smelt 8 raw iron",
+    "cook the beef",
+    "smelt sand into glass"
+  ],
+  "success_check": null,
+  "calls": [
+    "!smeltItem"
+  ],
+  "stationary": true,
+  "timeout_s": 600,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "smelt_item",
+  "command": "!smeltItem"
+}

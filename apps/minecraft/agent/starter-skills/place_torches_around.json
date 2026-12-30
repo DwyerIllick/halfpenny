@@ -1,0 +1,84 @@
+{
+  "name": "place_torches_around",
+  "version": 1,
+  "kind": "synth",
+  "description": "Place torches from the inventory spread evenly on the ground around a center point, on a grid within a radius. The center is given coordinates, a named player, or the bot's own position. Follows uneven terrain, skips water, occupied cells and cells where a player stands, counts grid spots that already have a torch, and walks within reach of each spot without digging solid blocks to place. If it cannot walk to an area well above it, it may first climb to the surface. With fewer torches than grid points it spreads the ones it has.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "x": {
+        "type": "integer",
+        "description": "center x; omit to use the player's or bot's position"
+      },
+      "y": {
+        "type": "integer",
+        "description": "feet level at center; omit to use the player's or bot's position"
+      },
+      "z": {
+        "type": "integer",
+        "description": "center z; omit to use the player's or bot's position"
+      },
+      "player": {
+        "type": "string",
+        "description": "player to center on when coordinates are omitted; omit for the requester, else the bot"
+      },
+      "radius": {
+        "type": "integer",
+        "description": "horizontal radius to light (0-48)",
+        "default": 10
+      },
+      "spacing": {
+        "type": "integer",
+        "description": "grid spacing between torches (at least 2)",
+        "default": 6
+      },
+      "max_torches": {
+        "type": "integer",
+        "description": "most grid spots to use (1-64)",
+        "default": 16
+      },
+      "vertical_range": {
+        "type": "integer",
+        "description": "how far above and below the center height to look for ground (1-32)",
+        "default": 8
+      },
+      "torch": {
+        "type": "string",
+        "description": "torch item: torch, soul_torch, redstone_torch or copper_torch",
+        "default": "torch"
+      }
+    },
+    "required": []
+  },
+  "preconditions": [
+    {
+      "note": "Torches of the chosen type in the inventory (unless in creative mode)."
+    }
+  ],
+  "effects": "Torches are placed on the ground around the center and removed from the inventory. Grass-like plants in a chosen cell may be replaced.",
+  "examples": [
+    "light up the area around here with torches",
+    "place torches around me, every 6 blocks",
+    "spread some soul torches around Steve's house",
+    "torch up this spot so mobs don't spawn"
+  ],
+  "success_check": {
+    "inventory_delta": {
+      "item": "oak_sapling",
+      "min": 0
+    }
+  },
+  "calls": [
+    "skills.placeBlock",
+    "skills.goToSurface",
+    "skills.goToPosition",
+    "skills.wait"
+  ],
+  "stationary": false,
+  "timeout_s": 420,
+  "status": "active",
+  "enabled": true,
+  "created_by": "starter",
+  "author": "Halfpenny",
+  "origin": "Included with the app"
+}

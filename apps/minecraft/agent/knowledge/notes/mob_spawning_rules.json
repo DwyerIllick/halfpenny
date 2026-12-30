@@ -1,0 +1,152 @@
+{
+ "topic": "Mob spawning rules",
+ "notes": [
+  {
+   "title": "Hostile spawn light rule (Overworld)",
+   "text": "In Java 1.18+ (including 1.21.6), most Overworld monsters spawn naturally only at block light 0, with internal sky light also passing a random check against 0-7. Any block light of 1 or more stops them, but slimes (swamp or slime chunk) are exceptions. Under open sky, internal sky light is 15 at clear noon, 12 in rain, 10 in a thunderstorm and 4 at night, and thunderstorms let monsters spawn as if it were 5. So light bases with block light (torches), not daylight.",
+   "tags": [
+    "light_level",
+    "block_light",
+    "hostile_mobs",
+    "night",
+    "thunderstorm"
+   ]
+  },
+  {
+   "title": "Light source levels and reach",
+   "text": "Emission levels: torch 14, lantern 15, jack_o_lantern 15, glowstone 15, sea_lantern 15, lit campfire 15, soul_torch and soul_lantern 10, redstone_torch 7. Block light drops by 1 per block of taxicab distance (|dx|+|dy|+|dz|) through open space, so a torch keeps block light at 1 or more out to 13 blocks. Torch recipe: 1 coal or charcoal over 1 stick gives 4 torch.",
+   "tags": [
+    "torch",
+    "lantern",
+    "soul_torch",
+    "coal",
+    "charcoal",
+    "stick",
+    "light"
+   ]
+  },
+  {
+   "title": "Torch spacing on flat ground and tunnels",
+   "text": "On flat open ground, a square torch grid every 12 blocks is safe with margin, and 13 is the widest with no dark spot (calculated from the level-14 falloff). At 14 spacing the cell centre drops to light 0. In a straight 1-wide tunnel, one torch every 24 blocks is safe (the calculated limit is about 26-27). Walls, hills, ledges and height differences shorten the reach, so use tighter spacing (about 8) in caves and uneven terrain and check dark pockets.",
+   "tags": [
+    "torch",
+    "spawn_proofing",
+    "grid",
+    "spacing",
+    "mining"
+   ]
+  },
+  {
+   "title": "Where monsters can and cannot spawn",
+   "text": "Ground mobs need a full solid top surface below (top slabs, double slabs and upside-down stairs count) and non-full, fluid-free, redstone-free space above. No natural spawns occur on bottom slabs, carpet, glass, tinted glass, leaves (ocelots and parrots excepted), dirt_path, farmland, or snow with 2-7 layers. Spaces holding buttons, levers, pressure plates, redstone wire, repeaters, comparators or rails are also blocked, but string does not block spawns. Water stops most non-aquatic mobs.",
+   "tags": [
+    "spawn_proofing",
+    "slab",
+    "carpet",
+    "button",
+    "glass",
+    "leaves",
+    "rail"
+   ]
+  },
+  {
+   "title": "Spawn-proofing strategy for a base",
+   "text": "Torch the interior and a margin around the walls, including the roof, caves under the floor and unlit ledges. Where torches don't fit or slimes spawn, cover the floor with bottom slabs (3 planks give 6 slabs), carpet (2 wool give 3 carpet) or buttons (1 plank gives 1 button). Light does not stop slimes in slime chunks. Nether mobs tolerate block light well above 0 (up to 11 for some), so use non-spawnable blocks or walls there instead of relying on torches.",
+   "tags": [
+    "base",
+    "spawn_proofing",
+    "oak_slab",
+    "white_carpet",
+    "oak_button",
+    "nether"
+   ]
+  },
+  {
+   "title": "Distances, spawn cycle and mob cap",
+   "text": "Natural spawns need a spot more than 24 blocks from any player (and the world spawn point) and within 128 blocks. Monsters are attempted every tick, passive animals only every 400 ticks. The base monster cap is 70 (creature 10, ambient 15), scaled by loaded chunks as cap x chunks / 289. Within 24 blocks of a player nothing spawns naturally, but mobs can still walk in from outside, so light and wall beyond that.",
+   "tags": [
+    "mob_cap",
+    "spawn_distance",
+    "24_blocks",
+    "128_blocks"
+   ]
+  },
+  {
+   "title": "Despawning rules",
+   "text": "Hostile mobs vanish instantly when farther than 128 blocks from every player (fish 64). Between 32 and 128 blocks, after 30 seconds with no player within 32, each has a 1/800 chance per tick to despawn. Mobs that are name-tagged, riding a boat or minecart, or holding picked-up items are persistent and don't despawn. Moving more than 128 blocks away clears ordinary nearby hostiles.",
+   "tags": [
+    "despawn",
+    "name_tag",
+    "boat",
+    "persistence"
+   ]
+  },
+  {
+   "title": "Passive animal spawning",
+   "text": "Farm animals generally need grass_block below and light level 9 or higher. They are attempted only once every 400 ticks and have a low cap of 10, so killed animals replenish very slowly. Keep and breed a penned stock (cows and sheep with wheat, pigs with carrots, chickens with seeds) instead of waiting for respawns. Torches on grass don't prevent animals.",
+   "tags": [
+    "cow",
+    "sheep",
+    "pig",
+    "chicken",
+    "grass_block",
+    "breeding"
+   ]
+  },
+  {
+   "title": "Slime chunks",
+   "text": "About 1 in 10 chunks is a slime chunk, fixed by world seed and chunk coords (floor(x/16), floor(z/16)). There slimes spawn below Y=40 at any light level and in any weather. Java test: new Random(seed + (int)(cx*cx*0x4c1906) + (int)(cx*0x5ac0db) + (int)(cz*cz)*0x4307a7L + (int)(cz*0x5f24f) ^ 0x3ad8025fL).nextInt(10)==0, emulating 32-bit int overflow. Without the seed, a bot can record the chunk where it sees a slime below Y=40 outside a swamp.",
+   "tags": [
+    "slime",
+    "slime_chunk",
+    "seed",
+    "y40"
+   ]
+  },
+  {
+   "title": "Swamp slimes",
+   "text": "In swamp and mangrove_swamp, slimes spawn at Y=51 to 69 when light is at or below a random 0-7. The chance follows moon brightness: highest at full moon, none at new moon. Hunt them at night around a full moon in open, flat swamp.",
+   "tags": [
+    "slime",
+    "swamp",
+    "mangrove_swamp",
+    "moon",
+    "slime_ball"
+   ]
+  },
+  {
+   "title": "Slime combat, drops and farming",
+   "text": "Natural slimes are large, medium or small, with about 16, 4 and 1 HP. On Normal, large deals 4 damage, medium 2 and small 0; on Hard, large deals 6 and medium 3. Large and medium split into 2-4 smaller ones, and only small slimes drop slime_ball (0-2, more with Looting). For a farm, dig platforms below Y=40 in a slime chunk at least 3 blocks high, stand more than 24 blocks away, and light or slab nearby caves so other monsters don't fill the cap.",
+   "tags": [
+    "slime",
+    "slime_ball",
+    "combat",
+    "farm",
+    "looting"
+   ]
+  },
+  {
+   "title": "Monster spawners (dungeons)",
+   "text": "A spawner is active when a player is within about 16 blocks, spawns into a 9x3x9 volume, tries 4 mobs, then waits 200-799 ticks. It stops when 6 or more mobs of its type are nearby. For zombie, skeleton, spider and cave spider spawners, a torch on top and on the sides disables spawning; place them quickly on arrival. Blaze and silverfish spawners need light 12 to be blocked, so use a dense torch grid.",
+   "tags": [
+    "spawner",
+    "dungeon",
+    "zombie",
+    "skeleton",
+    "cave_spider",
+    "blaze",
+    "torch"
+   ]
+  },
+  {
+   "title": "Phantoms ignore torch spawn-proofing",
+   "text": "Phantoms spawn after 72000 ticks (3 in-game days) without sleeping or dying, at night or in thunderstorms, when the player is above Y=62 with open sky overhead. They appear 20-34 blocks above the player. Sleep in a bed at least every 3 days, or stay under a roof at night.",
+   "tags": [
+    "phantom",
+    "bed",
+    "sleep",
+    "night"
+   ]
+  }
+ ]
+}

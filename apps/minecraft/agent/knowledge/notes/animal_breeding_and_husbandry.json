@@ -1,0 +1,131 @@
+{
+ "topic": "Animal breeding and husbandry",
+ "notes": [
+  {
+   "title": "Breeding basics (cow, sheep, pig, chicken)",
+   "text": "Feed two adults of the same species their food (use the item on each) and they enter love mode, pathfind to each other (up to 8 blocks) and produce a baby, giving 1-7 XP. Parents have a 5-minute (6000-tick) cooldown. Babies grow up in 20 minutes, and each feeding of a baby cuts 10% of the remaining time. Babies drop no items or XP, so cull only adults and keep at least 2 as breeders.",
+   "tags": [
+    "breeding",
+    "cooldown",
+    "baby",
+    "xp"
+   ]
+  },
+  {
+   "title": "Breeding foods by animal",
+   "text": "cow, mooshroom, sheep, goat: wheat. pig: carrot, potato or beetroot (carrot_on_a_stick does not breed). chicken: wheat_seeds, beetroot_seeds, melon_seeds, pumpkin_seeds, torchflower_seeds or pitcher_pod. rabbit: carrot, golden_carrot or dandelion. tamed horse/donkey: golden_carrot, golden_apple or enchanted_golden_apple; tamed wolf (full health): meat; cat: cod or salmon.",
+   "tags": [
+    "wheat",
+    "carrot",
+    "potato",
+    "beetroot",
+    "wheat_seeds",
+    "breeding_food"
+   ]
+  },
+  {
+   "title": "Luring animals with held food",
+   "text": "Cows, sheep, pigs and chickens follow a player holding their food; the default tempt range is 10 blocks. To move animals into a pen, hold the food, walk slowly and stay within about 8-10 blocks, lead them through the gate to the far side, then go out and close the gate without letting them follow. Keep the food selected the whole time, because switching items stops them following.",
+   "tags": [
+    "tempt",
+    "lure",
+    "wheat",
+    "seeds",
+    "carrot",
+    "pen"
+   ]
+  },
+  {
+   "title": "Fences and fence gates",
+   "text": "4 planks + 2 sticks (rows: plank, stick, plank, twice) gives 3 fences of that wood; 4 sticks + 2 planks (stick, plank, stick, twice) gives 1 fence_gate. Fences and closed gates collide 1.5 blocks high, so cows, sheep, pigs and chickens cannot jump them. A 5x5 interior pen needs a 24-block ring (23 fences + 1 gate, i.e. 8 fence crafts = 32 planks + 16 sticks). Keep blocks animals could step up from away from the inside of the fence, and close the gate every time.",
+   "tags": [
+    "oak_fence",
+    "oak_fence_gate",
+    "pen",
+    "recipe"
+   ]
+  },
+  {
+   "title": "Lead recipe and use",
+   "text": "In 1.21.6 a lead is 5 string giving 2 leads (no slime_ball): string in top-left, top-middle, middle-left, center and bottom-right. Use it on an animal to drag it, then use on a fence to tie it with a leash knot; several animals can share one post. It snaps beyond 12 blocks, so walk steadily and wait if the animal gets stuck.",
+   "tags": [
+    "lead",
+    "string",
+    "leash",
+    "fence"
+   ]
+  },
+  {
+   "title": "1.21.6 leash mechanics",
+   "text": "Shears cut leads off an entity (costs durability), and punching or shearing a leash knot breaks all its connections. Using a fence or knot moves your leashed mobs onto it; if you have none to attach, you take back all the tied ones. Sneak-using a mob while holding leashed mobs attaches them to that mob. Firework boosting with an elytra breaks leads.",
+   "tags": [
+    "lead",
+    "shears",
+    "leash_knot"
+   ]
+  },
+  {
+   "title": "Chickens: eggs and hatching",
+   "text": "Adult chickens have 4 HP and lay an egg every 5-10 minutes (6000-12000 ticks) while their chunk is loaded. A thrown egg has a 1/8 chance to hatch a chick, with 1/32 of those hatches giving 4 chicks. To start a farm, collect eggs and throw them into a fenced pen instead of spending seeds.",
+   "tags": [
+    "chicken",
+    "egg",
+    "hatch",
+    "farm"
+   ]
+  },
+  {
+   "title": "Chickens: drops and seeds",
+   "text": "Adults drop 1 chicken (cooked_chicken if on fire), 0-2 feathers and 1-3 XP. Feed them wheat_seeds, which drop with a 12.5% chance from breaking short_grass, tall_grass, fern or large_fern; harvesting mature wheat also gives 1-4 seeds.",
+   "tags": [
+    "chicken",
+    "feather",
+    "wheat_seeds",
+    "short_grass"
+   ]
+  },
+  {
+   "title": "Cows: beef, leather, milk",
+   "text": "Cows have 10 HP and drop beef (cooked_beef if killed while burning), 0-2 leather and 1-3 XP. Use an empty bucket on an adult cow to get milk_bucket; this does not harm the cow. Breed with wheat, and kill only surplus adults.",
+   "tags": [
+    "cow",
+    "beef",
+    "leather",
+    "milk_bucket",
+    "wheat"
+   ]
+  },
+  {
+   "title": "Sheep: shearing beats killing",
+   "text": "Craft shears from 2 iron_ingot (placed diagonally); durability 238. Shearing an adult gives 1-3 wool without harm, and the wool regrows only after the sheep eats grass, so pen sheep on grass_block (grazing turns it to dirt, which can regrow grass from neighbors). Killing a sheep (8 HP) gives only 1 wool (none if sheared) plus 1-2 mutton. Three wool of one color + 3 planks makes a bed.",
+   "tags": [
+    "sheep",
+    "shears",
+    "wool",
+    "mutton",
+    "iron_ingot"
+   ]
+  },
+  {
+   "title": "Pigs: food and riding",
+   "text": "Pigs have 10 HP and drop 1-3 porkchop (cooked_porkchop if burning); they are the easiest to breed from root crops (carrot, potato, beetroot). Riding needs a saddle, and steering needs carrot_on_a_stick (fishing_rod diagonally above carrot; 25 durability, each boost costs 7).",
+   "tags": [
+    "pig",
+    "porkchop",
+    "saddle",
+    "carrot_on_a_stick"
+   ]
+  },
+  {
+   "title": "Starting a farm: practical order",
+   "text": "Build the pen first, then lure or leash at least 2 adults of a species in. Grow wheat for cows and sheep (planting needs light 8+, growth light 9+; hydrated farmland is faster), carrots or potatoes for pigs, and use seeds for chickens. Breed every 5 minutes or more, and avoid packing more than 24 entities into one block space, which causes cramming damage. Light the pen with torches to stop hostile mobs spawning inside.",
+   "tags": [
+    "farm",
+    "strategy",
+    "wheat",
+    "entity_cramming",
+    "torch"
+   ]
+  }
+ ]
+}

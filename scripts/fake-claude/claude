@@ -1,0 +1,23 @@
+#!/usr/bin/env node
+// Stands in for Claude Code in tests: streams long made-up answers quickly, and uses nobody's plan.
+// FAKE_WORDS, FAKE_MS (between pieces), FAKE_STEPS (searches first), FAKE_FAIL (limit | signed-out | crash | garbage | hang)
+const { env, argv } = process, say = (x) => process.stdout.write(`${JSON.stringify(x)}\n`), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+if (argv[2] === "auth") { console.log(JSON.stringify({ loggedIn: env.FAKE_FAIL !== "signed-out", authMethod: "claude.ai", subscriptionType: "pro" })); process.exit(0); }
+let input = ""; for await (const b of process.stdin) input += b;
+const inFile = argv.indexOf("--system-prompt-file"), system = inFile > 0 ? (await import("node:fs")).readFileSync(argv[inFile + 1], "utf8") : argv[argv.indexOf("--system-prompt") + 1] ?? "", asked = /<question>\n?([\s\S]*?)<\/question>/.exec(input)?.[1] ?? "", fail = env.FAKE_FAIL, reset = Math.floor(Date.now() / 1000) + 5400;
+say({ type: "rate_limit_event", rate_limit_info: { resetsAt: reset, unifiedWindows: { five_hour: { utilization: 0.4 }, seven_day: { utilization: 0.2 } } } });
+if (fail === "crash") { process.stderr.write("boom"); process.exit(3); }
+if (fail === "garbage") { process.stdout.write("not json\n{\"type\":\n"); process.exit(0); }
+if (fail === "hang") await wait(1e8);
+if (fail === "limit" || fail === "signed-out") { say({ type: "result", subtype: "success", is_error: true, result: fail === "limit" ? "You've hit your session limit" : "Not logged in · Please run /login" }); process.exit(1); }
+const end = (text) => { say({ type: "result", subtype: "success", is_error: false, result: text, session_id: "x", duration_ms: 1 }); };
+if (system.startsWith("You keep a reader's standing preferences")) { const now = /<preferences>\n([\s\S]*?)\n<\/preferences>/.exec(input)?.[1] ?? ""; await wait(200); end(JSON.stringify({ changed: true, preferences: `${now.trim()}\n- Use everyday words.`.trim(), note: "Answers will use everyday words from now on." })); process.exit(0); }
+if (system.includes("studies|app")) { await wait(50); end(JSON.stringify({ kind: /from now on|this app/i.test(asked) ? "app" : "studies", claim: asked.slice(0, 100), field: "other", queries: ["creatine memory"] })); process.exit(0); }
+const web = argv.includes("WebSearch,WebFetch"), low = argv[argv.indexOf("--effort") + 1] === "low";
+if (web) for (let i = 0; i < Number(env.FAKE_STEPS ?? 6) / (low ? 3 : 1); i++) { say({ type: "assistant", message: { content: [{ type: "tool_use", name: i % 2 ? "WebFetch" : "WebSearch", input: i % 2 ? { url: `https://example.org/${i}` } : { query: `made-up search ${i}` } }] } }); await wait(60); }
+const words = "the company reported **strong** results and investors [raised](https://example.org/1) their estimates of profits, which moved the price within minutes of the news".split(" ");
+let text = system.includes("[[look:yes]]") ? "[[look:yes]]\n" : ""; if (system.includes("[[remember]]") && /from now on|in the future/i.test(asked)) text += "[[remember]]\nI will use everyday words from now on, and you can see that under Personalization.\n\n";
+const piece = (s) => say({ type: "stream_event", event: { type: "content_block_delta", delta: { type: "text_delta", text: s } } }); if (text) piece(text);
+for (let i = 0; i < Number(env.FAKE_WORDS ?? 600); i++) { const s = `${i % 90 === 0 ? `\n\n## Part ${i / 90 + 1}\n\n` : i % 30 === 0 ? "\n\n- " : " "}${words[i % words.length]}`; text += s; piece(s); if (i % 4 === 0) await wait(Number(env.FAKE_MS ?? 8)); }
+if (system.includes('"verdict"')) { const s = `\n\`\`\`json\n${JSON.stringify({ verdict: "likely", summary: "Made up for a test.", causes: [], checked: ["x"] })}\n\`\`\``; text += s; piece(s); }
+end(text);

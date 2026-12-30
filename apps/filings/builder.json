@@ -1,0 +1,5 @@
+{ "appId": "app.halfpenny.filings", "productName": "Halfpenny Filings", "electronVersion": "45.8.2", "directories": { "output": "release", "buildResources": "build" }, "files": ["dist/**", "package.json", "LICENSES", "!node_modules/**"], "asar": true, "asarUnpack": ["dist/ui/**"],
+  "mac": { "category": "public.app-category.education", "target": ["dmg"], "identity": "-", "hardenedRuntime": false, "gatekeeperAssess": false, "icon": "build/icon.png", "artifactName": "Halfpenny-Filings-${version}-${arch}.dmg" },
+  "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png", "artifactName": "Halfpenny-Filings-${version}-windows.exe" },
+  "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": false, "deleteAppDataOnUninstall": false, "differentialPackage": false },
+  "publish": null }

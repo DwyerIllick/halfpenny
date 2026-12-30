@@ -1,0 +1,123 @@
+{
+ "topic": "Crafting basics",
+ "notes": [
+  {
+   "title": "Crafting grids and shape rules",
+   "text": "The inventory 2x2 grid makes planks, stick, crafting_table and torch. The furnace, chest, ladder, door, boat and bed need the 3x3 grid of a placed crafting_table. Shaped recipes can be shifted within the grid and mirrored horizontally. Bot strategy: get logs, make planks, make a crafting_table and keep it (or carry spare planks to make another).",
+   "tags": [
+    "crafting_table",
+    "2x2",
+    "3x3",
+    "crafting"
+   ]
+  },
+  {
+   "title": "Planks",
+   "text": "1 log, wood, stripped log or stripped wood (e.g. oak_log) gives 4 planks of the same type (oak_planks), and crimson or warped stems and hyphae also give 4. 1 bamboo_block (or stripped_bamboo_block) gives only 2 bamboo_planks. Overworld types are oak, spruce, birch, jungle, acacia, dark_oak, mangrove, cherry and pale_oak, plus bamboo. A useful start is 3-4 logs (12-16 planks) for a table, sticks and a wooden pickaxe.",
+   "tags": [
+    "oak_log",
+    "oak_planks",
+    "bamboo_planks",
+    "planks"
+   ]
+  },
+  {
+   "title": "Sticks",
+   "text": "2 planks stacked vertically give 4 stick. 2 bamboo stacked vertically give 1 stick. Craft sticks only as needed for tools, torches and ladders, since 2 planks burned directly smelt 3 items while the 4 sticks made from them smelt only 2.",
+   "tags": [
+    "stick",
+    "bamboo",
+    "planks"
+   ]
+  },
+  {
+   "title": "Crafting table and chest",
+   "text": "crafting_table: 4 planks filling a 2x2, giving 1. chest: 8 planks in a ring around an empty center of the 3x3, giving 1 with 27 slots; two adjacent chests form a 54-slot large chest. A chest will not open if a conductive (normal full) block is directly above it or a cat is sitting on it, though glass above is fine. Both can be broken by hand, with an axe fastest, and a broken chest drops itself and its contents.",
+   "tags": [
+    "crafting_table",
+    "chest",
+    "storage"
+   ]
+  },
+  {
+   "title": "Furnace",
+   "text": "furnace: 8 cobblestone, cobbled_deepslate or blackstone in a ring around an empty center of the 3x3. It must be mined with a pickaxe (wooden or better), otherwise it does not drop. Each item takes 200 ticks (10 s). A blast_furnace (ores) or smoker (food) takes 5 s per item and burns fuel twice as fast.",
+   "tags": [
+    "furnace",
+    "cobblestone",
+    "smelting",
+    "pickaxe"
+   ]
+  },
+  {
+   "title": "Fuel values and charcoal",
+   "text": "Items smelted per fuel: lava_bucket 100 (the bucket is returned), coal_block 80, blaze_rod 12, coal or charcoal 8, boat 6, log/planks/crafting_table/chest/ladder 1.5, wooden tool 1, stick/sapling/wool 0.5. Crimson and warped wood does not work as fuel. Smelting a log gives 1 charcoal, so with no coal, smelt logs using planks as fuel and then use the charcoal for torches and further smelting. Load fuel to match the input, because fuel keeps burning even if the input runs out.",
+   "tags": [
+    "fuel",
+    "charcoal",
+    "coal",
+    "smelting"
+   ]
+  },
+  {
+   "title": "Torches and mob-proofing",
+   "text": "1 coal or charcoal placed directly above 1 stick gives 4 torch (light level 14). In Java, most Overworld hostile mobs spawn only at block light 0 (with sky light 7 or less). Torch light drops by 1 per block of taxicab distance, so one torch prevents spawns out to 13 blocks. Torches go on the top or sides of solid blocks, and sand or gravel falling into a torch's space breaks into an item, which players use to clear gravel columns.",
+   "tags": [
+    "torch",
+    "coal",
+    "charcoal",
+    "light",
+    "spawning"
+   ]
+  },
+  {
+   "title": "Ladders",
+   "text": "7 stick in an H shape (left column full, center of middle row, right column full) give 3 ladder. Ladders attach to the side face of a full solid block, not the top or bottom. Climbing speed is about 2.35 blocks/s up and about 3 blocks/s down. Catching a ladder while falling prevents fall damage, and a ladder placed in a water source becomes waterlogged.",
+   "tags": [
+    "ladder",
+    "stick",
+    "climbing"
+   ]
+  },
+  {
+   "title": "Wooden doors",
+   "text": "6 planks of the same type, 2 columns wide by 3 high, give 3 doors (e.g. oak_door). Wooden doors open by hand, and villagers can open them too. On Hard difficulty some zombies can break closed wooden doors, and vindicators can break them on Normal and Hard. Use a door as a shelter entrance, but do not treat it as fully safe on Hard.",
+   "tags": [
+    "oak_door",
+    "shelter",
+    "zombie"
+   ]
+  },
+  {
+   "title": "Boats and chest boats",
+   "text": "5 planks of the same type in a U (row of 3 with 1 above each end) give 1 boat (e.g. oak_boat); 5 bamboo_planks give bamboo_raft, and crimson or warped planks cannot make boats. 1 chest plus 1 matching boat gives a chest boat (e.g. oak_chest_boat). Top speed in Java is about 8 blocks/s on water, 2 on land, 40 on ice or packed_ice and 72.7 on blue_ice. Carry a boat for crossing oceans and rivers.",
+   "tags": [
+    "oak_boat",
+    "oak_chest_boat",
+    "bamboo_raft",
+    "travel"
+   ]
+  },
+  {
+   "title": "Beds: recipe and sleeping",
+   "text": "A row of 3 wool of one color directly above a row of 3 planks gives 1 bed of that color (e.g. 3 white_wool gives white_bed). Sleep works at ticks about 12523-23477 in clear weather, 12002-23998 in rain, and any time in a thunderstorm. Monsters within 8 blocks horizontally and 5 vertically of the bed head block sleeping. Get 3 same-color wool early to skip nights.",
+   "tags": [
+    "white_bed",
+    "wool",
+    "sleep",
+    "night"
+   ]
+  },
+  {
+   "title": "Beds: spawn point and explosion danger",
+   "text": "Using a bed, even by day, sets the respawn point. If the bed is missing or obstructed when you die, you respawn at world spawn. Using a bed in the Nether or End makes it explode with power 5 (TNT is 4), so a bot must never try to sleep there.",
+   "tags": [
+    "bed",
+    "spawn_point",
+    "nether",
+    "end",
+    "explosion"
+   ]
+  }
+ ]
+}

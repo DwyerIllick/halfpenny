@@ -1,0 +1,145 @@
+{
+ "topic": "The End and dragon",
+ "notes": [
+  {
+   "title": "Eye of ender: crafting and supply",
+   "text": "ender_eye = 1 blaze_powder + 1 ender_pearl (shapeless); 1 blaze_rod crafts into 2 blaze_powder. Endermen drop 0-1 ender_pearl (50% chance without Looting; Looting III gives 0-4, average 2). Expert cleric villagers sell pearls for 5 emeralds, and piglin barter gives 2-4 pearls at about 2.13% per gold_ingot. Carry more than 12 eyes (about 15-20 is a sensible buffer), because throws can break them and the portal may need all 12.",
+   "tags": [
+    "ender_eye",
+    "blaze_powder",
+    "blaze_rod",
+    "ender_pearl",
+    "enderman"
+   ]
+  },
+  {
+   "title": "Finding a stronghold by throwing eyes",
+   "text": "Using ender_eye in the Overworld sends it about 12 blocks horizontally toward the nearest stronghold. After 2-3 seconds it drops (pick it up) or shatters (20% chance). It points to the northwest corner of the starting staircase's chunk (chunk-local x=0, z=0), and the staircase centre is at local 4,4. It rises while you are farther than 12 blocks horizontally and sinks when within 12, so follow it, rethrow periodically, and dig down where it sinks (never straight down into unknown space).",
+   "tags": [
+    "ender_eye",
+    "stronghold",
+    "navigation"
+   ]
+  },
+  {
+   "title": "Stronghold distances and contents",
+   "text": "Java has 128 strongholds in rings measured from the world origin: ring 1 has 3 at 1,280-2,816 blocks, ring 2 has 6 at 4,352-5,888, ring 3 has 10 at 7,424-8,960. So travel at least about 1,300 blocks from 0,0 before expecting one. Depth varies (mostly underground, sometimes under ocean), so there is no fixed y-level. The portal room is at least five rooms away from the starting staircase, has an iron bar door, and holds a silverfish spawner; infested stone bricks also release silverfish.",
+   "tags": [
+    "stronghold",
+    "silverfish",
+    "spawner"
+   ]
+  },
+  {
+   "title": "End portal activation",
+   "text": "The portal room has 12 end_portal_frame blocks in a 5x5 ring without corners (3 per side) around a 3x3 interior, above lava. Each frame has a 10% chance of already holding an eye (about 1.2 on average). Right-click every empty frame with ender_eye; the twelfth opens the portal. Break the silverfish spawner and secure the lava first. Entering is a commitment: you return through the exit portal after killing the dragon, or by dying, so bring all gear and set a bed spawn nearby beforehand.",
+   "tags": [
+    "end_portal_frame",
+    "ender_eye",
+    "stronghold",
+    "lava"
+   ]
+  },
+  {
+   "title": "Arrival in the End and gear list",
+   "text": "You arrive on a 5x5 obsidian platform centred at (100, 49, 0), facing west; it regenerates on each entry. It may be embedded in end stone (dig up) or out over the void (bridge toward 0,0 with blocks while sneaking). Bring diamond or netherite armor (Protection IV, Feather Falling IV), a sword, bow or crossbow with 2-3 stacks of arrows, a stack or more of blocks, food, golden apples, water_bucket, and ideally Slow Falling potions. A water bucket counters fall damage from the dragon's knockback in the End.",
+   "tags": [
+    "the_end",
+    "obsidian",
+    "water_bucket",
+    "gear"
+   ]
+  },
+  {
+   "title": "Endermen in the End",
+   "text": "Looking at an enderman's head or eyes within 64 blocks for 5 ticks provokes it, so keep the camera pointed at the ground or wear carved_pumpkin in the helmet slot (swap back to armor for the dragon fight). Water damages endermen 1 HP and makes them teleport away, so pour water at your feet if swarmed. They cannot teleport into a space with less than 3 blocks of headroom, so a 2-high roofed shelter is safe from them arriving inside.",
+   "tags": [
+    "enderman",
+    "carved_pumpkin",
+    "water_bucket"
+   ]
+  },
+  {
+   "title": "Step 1: destroy the end crystals",
+   "text": "There are 10 crystals on obsidian pillars, 2 of them inside iron_bars cages. A crystal heals the dragon 1 HP every 10 ticks when within 32 blocks, so destroy all of them first. Shoot them with arrows (aim slightly above); for caged ones, pillar up and break the bars, then hit the crystal from range. The explosion has power 6, so never punch one from adjacent without cover or a shield; destroying a crystal that is healing the dragon deals it 10 HP.",
+   "tags": [
+    "end_crystal",
+    "iron_bars",
+    "bow",
+    "ender_dragon"
+   ]
+  },
+  {
+   "title": "Step 2: dragon stats and damage",
+   "text": "The dragon has 200 HP. Melee hits deal 6/10/15 HP on Easy/Normal/Hard, wings 3.5-7.5, and breath clouds 3 HP per second that armor does not stop, so move out of purple clouds at once. Non-head hits are reduced by about 75%. Normally head hits bypass this, but in Java 1.21.4-26.2 (including 1.21.6) a bug (MC-308469) means head hits apparently give no full-damage bonus, so do not spend effort on head aim; this rests on the wiki and a third-party source, not patch notes.",
+   "tags": [
+    "ender_dragon",
+    "dragon_breath",
+    "damage"
+   ]
+  },
+  {
+   "title": "Step 2: attacking during perch",
+   "text": "The dragon periodically lands on the exit portal at 0,0; attack it with sword or axe then. While perched it is immune to arrows and tridents, so shoot only while it flies. It takes off after four breath attacks or after taking more than 50 HP while perched. Wait near the portal outside the breath cloud, hit repeatedly, and repeat each cycle.",
+   "tags": [
+    "ender_dragon",
+    "perch",
+    "sword",
+    "bow"
+   ]
+  },
+  {
+   "title": "Bed explosion option",
+   "text": "A bed used in the End explodes with power 5 (stronger than TNT's 4), sets fire, and can damage the perched dragon heavily. The method is to stand lower in the exit portal basin, place the bed near the dragon's head, put a solid block between you and the blast, then right-click the bed. It can kill the player, so use it only with full armor (Blast Protection helps) and high health. Damage per bed in 1.21.6 may be below wiki figures because of the head damage bug.",
+   "tags": [
+    "bed",
+    "explosion",
+    "ender_dragon"
+   ]
+  },
+  {
+   "title": "After the kill: XP, egg, exit, gateway",
+   "text": "The first kill drops 12,000 XP (re-summoned dragons give 500), puts a dragon_egg on the exit portal, and opens the exit portal home to your spawn point. An End gateway appears about 96 blocks from the centre at y=75 (up to 20, one per kill). To respawn the dragon, place 4 end_crystals on the exit portal, one on each side. end_crystal = 7 glass around 1 ender_eye in the middle, with 1 ghast_tear at bottom centre.",
+   "tags": [
+    "experience",
+    "dragon_egg",
+    "end_gateway",
+    "end_crystal",
+    "ghast_tear"
+   ]
+  },
+  {
+   "title": "Reaching End cities",
+   "text": "Throw an ender_pearl into the gateway block (bedrock surrounds it) to teleport roughly 768-1280 blocks out to the outer islands; use the return gateway to get back, so record its coordinates. Each pearl throw deals 5 HP fall damage and has a 1 second cooldown. End cities generate on the larger outer islands, often among chorus trees. Bring extra pearls, blocks, food and a way to break your fall.",
+   "tags": [
+    "end_gateway",
+    "ender_pearl",
+    "end_city",
+    "chorus"
+   ]
+  },
+  {
+   "title": "Shulkers and loot",
+   "text": "Shulkers have 30 HP, 20 armor points while closed and 0 while open, so attack when they open. Their bullets deal 4 HP on Normal (6 on Hard) and give Levitation for 10 seconds; fall damage afterwards is the main danger, so stay under ceilings or carry water. They drop shulker_shell at a 50% chance without Looting. End city chests can hold diamonds, emeralds, gold and iron ingots, and enchanted iron or diamond gear.",
+   "tags": [
+    "shulker",
+    "shulker_shell",
+    "levitation",
+    "end_city",
+    "loot"
+   ]
+  },
+  {
+   "title": "Elytra and rockets",
+   "text": "elytra is found in an item frame in the treasure room of an End ship (not every End city has one), guarded by a shulker, with two loot chests. Equip it in the chest slot and press jump while falling to glide. Durability is 432 (about 7 min 12 s), it stops working at 1 without breaking, and each phantom_membrane restores 108 in an anvil. firework_rocket = 1 paper + 1-3 gunpowder, yielding 3, with boost of about 1.5/2/2.5 s; use rockets without firework_star, which would damage you.",
+   "tags": [
+    "elytra",
+    "firework_rocket",
+    "paper",
+    "gunpowder",
+    "phantom_membrane",
+    "end_ship"
+   ]
+  }
+ ]
+}

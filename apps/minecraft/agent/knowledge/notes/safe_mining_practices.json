@@ -1,0 +1,137 @@
+{
+ "topic": "Safe mining practices",
+ "notes": [
+  {
+   "title": "Never dig straight down or straight up",
+   "text": "Do not break the block under your feet: it can open into a cave, ravine or lava. Do not break the block directly over your head without caution either, because lava, water, gravel or sand can come down on you. Descend by staircase, and before stepping forward check that the next floor block is solid and not next to lava or water.",
+   "tags": [
+    "safety",
+    "dig_down",
+    "lava",
+    "cave",
+    "ravine"
+   ]
+  },
+  {
+   "title": "Staircase mining pattern",
+   "text": "Dig a staircase that drops at most 1 block for every 1 block forward, clearing extra headroom above each step (the wiki advises 4 blocks high instead of 3) so you can walk and jump back up without bumping your head. Place a torch about every 5 blocks to light the route and mark the way home. Carry spare solid blocks such as cobblestone or cobbled_deepslate to plug lava, water or holes immediately.",
+   "tags": [
+    "staircase",
+    "torch",
+    "cobblestone",
+    "cobbled_deepslate",
+    "mining"
+   ]
+  },
+  {
+   "title": "Fall damage numbers",
+   "text": "A player takes no fall damage for falls of up to 3 blocks, then about 1 HP per extra block, so roughly 23 blocks kills an unarmored 20 HP player. Water of any depth cancels fall damage, and ladders and vines also stop it. Hay bales and honey blocks reduce it to 20%. Never walk off a ledge whose floor you cannot see; sneak at edges.",
+   "tags": [
+    "fall_damage",
+    "water",
+    "ladder",
+    "sneak",
+    "hay_block"
+   ]
+  },
+  {
+   "title": "Lava hazard: damage and behavior",
+   "text": "Lava deals 4 HP every half second, so a full-health unarmored player dies in a few seconds, and it sets you on fire for 15 seconds after contact. Dropped items are destroyed by lava, except netherite items. In the Overworld it spreads about 3 blocks horizontally, one block per 30 ticks (1.5 s), so there is time to block it off. To escape: move out, place water at your feet or use a solid block to cut off the flow, and keep moving away until the fire ends.",
+   "tags": [
+    "lava",
+    "fire",
+    "damage",
+    "netherite"
+   ]
+  },
+  {
+   "title": "Deep lava levels",
+   "text": "Caves and canyons between y=-55 and y=-63 are filled with lava, so any open space broken into there is very dangerous. Lava aquifers can also appear higher, below y=-10 and elsewhere below y=0, and lava lakes generate above y=0 too. When exploring or tunneling deep, keeping your floor at about y=-54 or higher keeps you above the flood lava. Treat every newly opened face as possible lava.",
+   "tags": [
+    "lava",
+    "y-54",
+    "y-55",
+    "deepslate",
+    "aquifer"
+   ]
+  },
+  {
+   "title": "Water bucket: craft and uses",
+   "text": "Craft a bucket from 3 iron_ingot in a V shape, then use it on a water source block to get water_bucket. Carry at least one water_bucket underground, ideally two. It puts out fire, stops lava, breaks a fall if placed on the landing spot just before impact, and makes a waterfall you can ride down or swim up. Scoop the source back up with the empty bucket; water cannot be placed in the Nether (it vanishes).",
+   "tags": [
+    "bucket",
+    "water_bucket",
+    "iron_ingot",
+    "mlg",
+    "nether"
+   ]
+  },
+  {
+   "title": "Water and lava mixing",
+   "text": "Water touching a lava source turns it into obsidian. Water meeting flowing lava makes cobblestone, and lava flowing down onto water makes stone. When converting a lava pool, pour water from a solid block above the edge and do not stand between the water and the lava. Obsidian only drops if mined with a diamond or netherite pickaxe (about 19 s with diamond), and lava may be under it, so check before mining the block you stand on.",
+   "tags": [
+    "obsidian",
+    "cobblestone",
+    "stone",
+    "water_bucket",
+    "diamond_pickaxe"
+   ]
+  },
+  {
+   "title": "Gravel and sand: falling blocks",
+   "text": "gravel and sand fall when the block under them is removed and can suffocate you at 1 HP per half second; dig the block at head height right away to escape. After mining under a column, wait for it to stop falling before stepping in. Torch trick: break the bottom block and immediately place a torch there, so falling blocks break into items on it. Gravel broken without Silk Touch drops flint 10% of the time (100% with Fortune III), and a shovel is its proper tool.",
+   "tags": [
+    "gravel",
+    "sand",
+    "suffocation",
+    "torch",
+    "flint",
+    "shovel"
+   ]
+  },
+  {
+   "title": "Torches and mob spawning",
+   "text": "One coal or charcoal above one stick yields 4 torch, light level 14. In 1.18+ most hostile mobs spawn only at block light 0 (with sky light 7 or lower), and block light falls by 1 per block of taxicab distance. Unobstructed torches therefore protect a wide area, but walls and corners block light, so place torches every several blocks along tunnels and in every side cavity. Bring plenty of coal and sticks to craft more underground.",
+   "tags": [
+    "torch",
+    "coal",
+    "charcoal",
+    "stick",
+    "light_level",
+    "spawning"
+   ]
+  },
+  {
+   "title": "Cave exploration hazards",
+   "text": "Cheese caves are large open caverns, spaghetti and noodle caves are narrow tunnels, and aquifers can create sudden underground lakes, waterfalls and lavafalls. Light as you go, move slowly so you do not miss unlit openings or drops, and avoid fighting beside ledges or lava. In the deep dark, do not trigger sculk_shrieker blocks, because repeated activation summons the Warden. Sneak or leave.",
+   "tags": [
+    "cave",
+    "aquifer",
+    "deep_dark",
+    "warden",
+    "sculk_shrieker"
+   ]
+  },
+  {
+   "title": "Dripstone hazards",
+   "text": "Breaking the block that supports a pointed_dripstone stalactite makes it fall and damage whatever is below, up to 40 HP; a helmet reduces this damage by a quarter. Falling onto an upward stalagmite greatly multiplies fall damage (about twice the fall distance). Do not mine ceilings holding stalactites while standing under them.",
+   "tags": [
+    "pointed_dripstone",
+    "stalactite",
+    "stalagmite",
+    "helmet"
+   ]
+  },
+  {
+   "title": "Pre-trip kit and item loss",
+   "text": "Before going deep, carry food, a spare pickaxe, torches, a stack of solid blocks, a water_bucket, a shield and armor. Leave valuables in a chest at the surface or base, and return to deposit diamonds and iron regularly, since lava destroys dropped items on death. Set a spawn point with a bed near the mine entrance, and record the entrance coordinates.",
+   "tags": [
+    "preparation",
+    "chest",
+    "bed",
+    "shield",
+    "water_bucket"
+   ]
+  }
+ ]
+}

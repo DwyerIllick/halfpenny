@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Get N of any item, working out the whole chain itself: gathers raw materials, makes the tools, crafting table and furnace it needs, crafts and smelts. Use this for any \"get/make/craft X\" request instead of separate collect/craft steps.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "item": {
+        "type": "string",
+        "description": "Minecraft item name, e.g. stone_pickaxe, oak_planks, iron_ingot, torch."
+      },
+      "count": {
+        "type": "integer",
+        "description": "How many to end up holding.",
+        "default": 1
+      }
+    },
+    "required": [
+      "item"
+    ]
+  },
+  "preconditions": [],
+  "effects": "",
+  "examples": [
+    "make a stone pickaxe",
+    "get me 16 torches",
+    "craft a furnace",
+    "get 10 iron ingots",
+    "i need a crafting table"
+  ],
+  "success_check": {
+    "has_item": {
+      "item": "${item}",
+      "min": "${count}"
+    }
+  },
+  "calls": [],
+  "stationary": false,
+  "timeout_s": 1200,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "obtain_item",
+  "impl": "obtain_item"
+}

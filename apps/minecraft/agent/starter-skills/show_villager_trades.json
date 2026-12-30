@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Show trades of a specified villager.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "villager": {
+        "description": "The villager, by the id the entities command lists. Object with exactly one field: player | entity_type | entity_id | block_type | block_loc ([x,y,z]).",
+        "type": "object",
+        "format": "target"
+      }
+    },
+    "required": [
+      "villager"
+    ]
+  },
+  "preconditions": [],
+  "effects": "",
+  "examples": [],
+  "success_check": null,
+  "calls": [
+    "!showVillagerTrades"
+  ],
+  "stationary": false,
+  "timeout_s": null,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "show_villager_trades",
+  "command": "!showVillagerTrades"
+}

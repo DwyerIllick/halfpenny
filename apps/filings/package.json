@@ -1,0 +1,2 @@
+{ "name": "halfpenny-filings", "productName": "Halfpenny Filings", "version": "0.3.0", "private": true, "type": "module", "description": "Read company reports, and ask what a passage means or what changed since last year.", "author": "Halfpenny", "license": "MIT", "main": "dist/main.mjs",
+  "scripts": { "build": "node build.mjs", "start": "node build.mjs && electron .", "package:mac": "node build.mjs && electron-builder --mac --arm64 --config builder.json", "package:win": "node build.mjs && electron-builder --win --x64 --config builder.json" } }

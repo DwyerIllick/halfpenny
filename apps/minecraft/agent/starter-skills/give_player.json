@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Give items to the given player.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "player_name": {
+        "description": "The name of the player to give the items to.",
+        "type": "string"
+      },
+      "items": {
+        "description": "The items to give and how many of each, like {\"stone\": 10, \"stick\": 2}. Object of item name -> count, e.g. {\"oak_planks\": 4}.",
+        "type": "object",
+        "format": "item_counts"
+      }
+    },
+    "required": [
+      "player_name",
+      "items"
+    ]
+  },
+  "preconditions": [],
+  "effects": "",
+  "examples": [
+    "give me 5 bread",
+    "hand over the iron"
+  ],
+  "success_check": null,
+  "calls": [
+    "!givePlayer"
+  ],
+  "stationary": false,
+  "timeout_s": 180,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "give_player",
+  "command": "!givePlayer"
+}

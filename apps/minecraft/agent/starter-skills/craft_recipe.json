@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Craft the given recipe a given number of times.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "recipe_name": {
+        "description": "The name of the output item to craft.",
+        "type": "string",
+        "format": "item_name"
+      },
+      "num": {
+        "description": "The number of times to craft the recipe. This is NOT the number of output items, as it may craft many more items depending on the recipe.",
+        "type": "integer",
+        "minimum": 1,
+        "default": 1
+      }
+    },
+    "required": [
+      "recipe_name"
+    ]
+  },
+  "preconditions": [
+    {
+      "note": "needs the ingredients; most recipes need a crafting table nearby or in inventory"
+    }
+  ],
+  "effects": "Inventory gains the crafted item.",
+  "examples": [
+    "craft a crafting table",
+    "make 4 sticks",
+    "craft a wooden pickaxe",
+    "make oak planks"
+  ],
+  "success_check": {
+    "inventory_delta": {
+      "item": "${recipe_name}",
+      "min": "${num}"
+    }
+  },
+  "calls": [
+    "!craftRecipe"
+  ],
+  "stationary": true,
+  "timeout_s": 120,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "craft_recipe",
+  "command": "!craftRecipe"
+}

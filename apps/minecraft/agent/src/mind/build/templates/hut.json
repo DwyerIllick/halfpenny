@@ -1,0 +1,13 @@
+{
+  "name": "small oak hut",
+  "description": "5x5 one-room hut with a flat roof, open windows and a door. Cheap: about 20 logs.",
+  "palette": { "floor": "oak_planks", "wall": "oak_planks", "frame": "oak_log", "roof": "oak_planks", "door": "oak_door" },
+  "parts": [
+    { "op": "floor", "mat": "floor", "from": [0, 0, 0], "to": [4, 0, 4] },
+    { "op": "walls", "mat": "wall", "corners": "frame", "from": [0, 1, 0], "to": [4, 3, 4] },
+    { "op": "window", "mat": "air", "at": [0, 2, 2] },
+    { "op": "window", "mat": "air", "at": [4, 2, 2] },
+    { "op": "door", "mat": "door", "at": [2, 1, 4], "facing": "south" },
+    { "op": "roof", "style": "flat", "mat": "roof", "from": [0, 4, 0], "to": [4, 4, 4] }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Design and build a structure (hut, cabin, house, tower, ...) near the requester, gathering missing materials itself (do not add gathering steps). Pass the player's own words as description; it picks the site, design and materials.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "description": {
+        "type": "string",
+        "description": "The player's own words for what to build, e.g. \"small cozy oak cabin\". Do not add your own specs."
+      },
+      "template": {
+        "type": "string",
+        "description": "Optional starter template: hut, cabin, two_story, tower, or a saved one."
+      }
+    },
+    "required": [
+      "description"
+    ]
+  },
+  "preconditions": [],
+  "effects": "",
+  "examples": [
+    "build a small oak hut",
+    "build me a house",
+    "make a cabin by the river",
+    "build a tower"
+  ],
+  "success_check": {
+    "blocks_match_blueprint": {
+      "min_ratio": 0.9
+    }
+  },
+  "calls": [],
+  "stationary": false,
+  "timeout_s": 3600,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "build_blueprint",
+  "impl": "build_blueprint"
+}

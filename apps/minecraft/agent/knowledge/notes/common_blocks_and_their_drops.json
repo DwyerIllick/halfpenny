@@ -1,0 +1,144 @@
+{
+ "topic": "Common blocks and their drops",
+ "notes": [
+  {
+   "title": "Stone gives cobblestone (pickaxe required)",
+   "text": "Mining stone with a wooden_pickaxe or better drops 1 cobblestone; breaking it without a pickaxe drops nothing. Silk Touch drops stone itself. Without Silk Touch, get stone by smelting cobblestone, and smelt stone again for smooth_stone. Make a wooden_pickaxe before trying to collect any stone.",
+   "tags": [
+    "stone",
+    "cobblestone",
+    "smooth_stone",
+    "wooden_pickaxe",
+    "silk_touch"
+   ]
+  },
+  {
+   "title": "Deepslate gives cobbled_deepslate",
+   "text": "Deepslate mined with a pickaxe (wooden or better) drops cobbled_deepslate; with Silk Touch it drops deepslate, and without a pickaxe it drops nothing. Stone transitions to deepslate between about Y=8 and Y=0, and below Y=0 deepslate replaces stone. It takes about twice as long to mine as stone, so gather bulk cobblestone above Y=8.",
+   "tags": [
+    "deepslate",
+    "cobbled_deepslate",
+    "y-level",
+    "pickaxe"
+   ]
+  },
+  {
+   "title": "Grass block gives dirt",
+   "text": "Breaking grass_block without Silk Touch drops 1 dirt; a shovel is fastest but no tool is required. Only Silk Touch gives the grass_block item. Grass spreads onto nearby dirt by random ticks when the source grass has light level 9 or higher above it and the block above the dirt lets light through and holds no water or lava.",
+   "tags": [
+    "grass_block",
+    "dirt",
+    "shovel",
+    "silk_touch",
+    "spreading"
+   ]
+  },
+  {
+   "title": "Short grass gives wheat_seeds",
+   "text": "Breaking short_grass has a 12.5% chance to drop 1 wheat_seeds, so expect about 8 plants per seed. Shears collect the short_grass item instead and give no seeds. To start a farm, break many grass plants by hand.",
+   "tags": [
+    "short_grass",
+    "tall_grass",
+    "wheat_seeds",
+    "shears",
+    "farming"
+   ]
+  },
+  {
+   "title": "Leaf drops: saplings, sticks, apples",
+   "text": "Without Fortune, leaves drop a sapling 5% of the time (jungle_leaves 2.5%) and 1-2 stick 2% of the time. oak_leaves and dark_oak_leaves also drop an apple 0.5% of the time (1 in 200). Fortune III raises these to 10% sapling, 3.33% stick and 0.833% apple. Shears or Silk Touch collect the leaf block itself; an apple restores 4 hunger points and 2.4 saturation.",
+   "tags": [
+    "oak_leaves",
+    "dark_oak_leaves",
+    "jungle_leaves",
+    "sapling",
+    "stick",
+    "apple",
+    "shears"
+   ]
+  },
+  {
+   "title": "Leaf decay after felling trees",
+   "text": "Natural leaves farther than 6 blocks (taxicab distance) from any log or wood block decay on random ticks, with the same drop chances as breaking them by hand. Player-placed leaves never decay, and burned leaves drop nothing. Strategy: cut all logs of a tree, then collect saplings and apples as the canopy decays, and replant a sapling.",
+   "tags": [
+    "leaves",
+    "decay",
+    "sapling",
+    "logs",
+    "tree_farming"
+   ]
+  },
+  {
+   "title": "Gravel and flint",
+   "text": "Gravel drops flint 10% of the time (Fortune I about 14%, II 25%, III 100%); otherwise it drops gravel. Silk Touch always drops gravel. To farm flint, place the dropped gravel and break it again with a shovel until it gives flint. Gravel is found in disks in shallow water, in underground blobs and along Nether lava seas; it falls when unsupported, so don't stand under it.",
+   "tags": [
+    "gravel",
+    "flint",
+    "shovel",
+    "fortune",
+    "gravity"
+   ]
+  },
+  {
+   "title": "Flint recipes",
+   "text": "1 flint + 1 stick + 1 feather = 4 arrow. 1 iron_ingot + 1 flint = 1 flint_and_steel. 2 flint + 4 planks = 1 fletching_table.",
+   "tags": [
+    "flint",
+    "arrow",
+    "flint_and_steel",
+    "fletching_table",
+    "crafting"
+   ]
+  },
+  {
+   "title": "Glass needs Silk Touch",
+   "text": "Breaking glass without Silk Touch drops nothing, and no tool type speeds it up, so place it carefully. Make glass by smelting sand or red_sand. 6 glass craft 16 glass_pane, and 1 glass surrounded by 4 amethyst_shard gives 2 tinted_glass.",
+   "tags": [
+    "glass",
+    "glass_pane",
+    "tinted_glass",
+    "sand",
+    "silk_touch",
+    "smelting"
+   ]
+  },
+  {
+   "title": "Ice and glowstone without Silk Touch",
+   "text": "Ice broken without Silk Touch drops nothing, and it leaves water if a solid block or fluid is directly beneath it (never in the Nether). Ice also melts next to block light above 11. Glowstone drops 2-4 glowstone_dust (Fortune capped at 4), and 4 dust in a 2x2 grid remake 1 glowstone; Silk Touch drops either block intact.",
+   "tags": [
+    "ice",
+    "water",
+    "glowstone",
+    "glowstone_dust",
+    "silk_touch"
+   ]
+  },
+  {
+   "title": "Clay, bookshelf and snow drops",
+   "text": "A clay block drops 4 clay_ball (Fortune has no effect); look for it underwater in rivers and lakes or in lush caves. A bookshelf drops 3 book, and is crafted from 6 planks + 3 book. Snow layers need a shovel to drop anything: 1 snowball per layer in Java. Silk Touch keeps the clay block, bookshelf or snow (with a Silk Touch shovel).",
+   "tags": [
+    "clay",
+    "clay_ball",
+    "bookshelf",
+    "book",
+    "snow",
+    "snowball",
+    "shovel"
+   ]
+  },
+  {
+   "title": "Ore drops and minimum pickaxe",
+   "text": "Wooden or better: coal_ore gives 1 coal. Stone or better: iron_ore gives 1 raw_iron, copper_ore 2-5 raw_copper, lapis_ore 4-9 lapis_lazuli. Iron or better: gold_ore gives 1 raw_gold, redstone_ore 4-5 redstone, diamond_ore 1 diamond, emerald_ore 1 emerald. Deepslate variants drop the same items, and a pickaxe below the required tier gets nothing, so check the tier before mining.",
+   "tags": [
+    "coal_ore",
+    "iron_ore",
+    "copper_ore",
+    "gold_ore",
+    "diamond_ore",
+    "redstone_ore",
+    "lapis_ore",
+    "pickaxe_tier"
+   ]
+  }
+ ]
+}

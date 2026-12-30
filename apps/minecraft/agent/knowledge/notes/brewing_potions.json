@@ -1,0 +1,150 @@
+{
+ "topic": "Brewing potions",
+ "notes": [
+  {
+   "title": "Brewing stand: craft and fuel",
+   "text": "brewing_stand = 1 blaze_rod (top middle) + a row of 3 cobblestone, cobbled_deepslate or blackstone below it. blaze_powder is the fuel: 1 powder fuels 20 brew operations, each up to 3 bottles (60 potions). Each operation takes 400 ticks (20 s). Mine the stand with a pickaxe for speed (it drops with any tool in Java); village churches, igloo basements and end ships also generate stands.",
+   "tags": [
+    "brewing_stand",
+    "blaze_powder",
+    "blaze_rod",
+    "fuel",
+    "recipe"
+   ]
+  },
+  {
+   "title": "Brewing stand slots and order of work",
+   "text": "Java slot numbers: 0-2 are the bottle slots, 3 is the ingredient, 4 is blaze_powder fuel. Put in up to 3 water bottles, brew nether_wart to get awkward, then brew the effect ingredient, then optional modifiers, one ingredient per 20 s step. Always fill all 3 bottle slots, since one ingredient serves all three. Hoppers can feed ingredients from above and fuel or bottles from the side, and extract from below.",
+   "tags": [
+    "brewing_stand",
+    "slots",
+    "hopper",
+    "brewing order"
+   ]
+  },
+  {
+   "title": "Glass bottles and water bottles",
+   "text": "3 glass gives 3 glass_bottle (smelt sand to get glass). Use a bottle on a water source, waterlogged block or water cauldron to get a water bottle (item potion with potion minecraft:water). A cauldron loses one third of its water per bottle. Water cannot be placed in the Nether, so fill bottles in the Overworld before going.",
+   "tags": [
+    "glass_bottle",
+    "potion",
+    "water bottle",
+    "cauldron"
+   ]
+  },
+  {
+   "title": "Finding a fortress and nether wart",
+   "text": "Fortresses generate in all Nether biomes; in Java each 432x432 region has about a 40% chance of one, so explore along the Nether and look for nether_bricks structures. nether_wart grows on soul_sand in fortress stair-side gardens, appears in fortress chests (stacks of 3-7), and grows in bastion housing units. Bring back nether_wart and soul_sand to farm it at home.",
+   "tags": [
+    "nether_wart",
+    "nether fortress",
+    "bastion",
+    "soul_sand"
+   ]
+  },
+  {
+   "title": "Farming nether wart",
+   "text": "nether_wart plants only on soul_sand (not soul_soil), works in any dimension, needs no light or water, and ignores bone meal. Ages are 0-3, averaging about 34 minutes to mature at default random tick speed. A mature (age 3) plant drops 2-4 wart (up to 7 with Fortune III); an immature one drops 1. Harvest only age 3 and replant one.",
+   "tags": [
+    "nether_wart",
+    "farming",
+    "soul_sand"
+   ]
+  },
+  {
+   "title": "Getting blaze rods",
+   "text": "Blazes (20 HP) come from spawners in Nether fortresses and spawn at light level 11 or lower. A player or tamed-wolf kill drops 0-1 blaze_rod (50% chance; Looting III averages 2.0). 1 blaze_rod crafts into 2 blaze_powder. Keep at least 1 rod for the brewing_stand, and more powder for fuel, Strength and eyes of ender.",
+   "tags": [
+    "blaze",
+    "blaze_rod",
+    "blaze_powder",
+    "spawner",
+    "looting"
+   ]
+  },
+  {
+   "title": "Fighting blazes",
+   "text": "On Normal, each small fireball does 5 HP and ignites for 5 s; melee does 6 HP. They charge about 3 s, fire 3 fireballs, then pause 5 s. Break line of sight behind a wall during the volley and hit them during the pause; a shield blocks the fireballs. Snowballs deal 3 HP each, and Fire Resistance stops the fire damage but not melee.",
+   "tags": [
+    "blaze",
+    "combat",
+    "snowball",
+    "shield",
+    "fire_resistance"
+   ]
+  },
+  {
+   "title": "Base potions and modifiers",
+   "text": "water + nether_wart = awkward, the base for nearly all effect potions. water + fermented_spider_eye = weakness (no wart needed). redstone on water gives mundane and glowstone_dust gives thick, both useless. Modifiers: redstone extends duration, glowstone_dust raises level (shorter), gunpowder makes splash_potion, then dragon_breath on a splash makes lingering_potion (duration 1/4).",
+   "tags": [
+    "awkward",
+    "nether_wart",
+    "redstone",
+    "glowstone_dust",
+    "gunpowder",
+    "dragon_breath"
+   ]
+  },
+  {
+   "title": "Survival potions from awkward",
+   "text": "magma_cream = Fire Resistance 3:00 (8:00 with redstone). glistering_melon_slice = Healing, instant 4 HP (8 HP with glowstone). ghast_tear = Regeneration 0:45 (long 1:30; II 0:22). blaze_powder = Strength +3 damage for 3:00 (II +6 for 1:30). sugar = Swiftness 3:00 (long 8:00; II 1:30).",
+   "tags": [
+    "fire_resistance",
+    "healing",
+    "regeneration",
+    "strength",
+    "swiftness",
+    "magma_cream",
+    "ghast_tear",
+    "sugar"
+   ]
+  },
+  {
+   "title": "Utility potions from awkward",
+   "text": "golden_carrot = Night Vision 3:00 (8:00). pufferfish = Water Breathing 3:00 (8:00). phantom_membrane = Slow Falling 1:30 (4:00). rabbit_foot = Leaping 3:00 (long 8:00; II 1:30). spider_eye = Poison 0:45. turtle_helmet = Turtle Master (Slowness IV + Resistance III, 0:20).",
+   "tags": [
+    "night_vision",
+    "water_breathing",
+    "slow_falling",
+    "leaping",
+    "poison",
+    "golden_carrot",
+    "pufferfish",
+    "phantom_membrane"
+   ]
+  },
+  {
+   "title": "Crafting the ingredients",
+   "text": "magma_cream = slime_ball + blaze_powder (or from medium/large magma cubes, 25% drop). golden_carrot = carrot surrounded by 8 gold_nugget. glistering_melon_slice = melon_slice surrounded by 8 gold_nugget. fermented_spider_eye = spider_eye + brown_mushroom + sugar.",
+   "tags": [
+    "magma_cream",
+    "golden_carrot",
+    "glistering_melon_slice",
+    "fermented_spider_eye",
+    "recipe"
+   ]
+  },
+  {
+   "title": "Corrupting with fermented spider eye",
+   "text": "Healing or Poison becomes Harming (6 HP instant; II 12 HP). Swiftness or Leaping becomes Slowness; level II versions cannot be corrupted this way. Night Vision becomes Invisibility. A water bottle becomes Weakness (1:30, 4:00 with redstone), and splash Weakness is used with a golden_apple to cure zombie villagers.",
+   "tags": [
+    "fermented_spider_eye",
+    "harming",
+    "slowness",
+    "invisibility",
+    "weakness"
+   ]
+  },
+  {
+   "title": "Using potions",
+   "text": "Drinking takes 32 ticks (1.6 s) by holding use, and returns a glass_bottle. Re-drinking an active effect resets its duration rather than stacking it. Drink Fire Resistance before lava or blaze work, and carry Healing II for emergencies. Poison cannot reduce health below 1 HP.",
+   "tags": [
+    "potion",
+    "drinking",
+    "fire_resistance",
+    "healing",
+    "strategy"
+   ]
+  }
+ ]
+}

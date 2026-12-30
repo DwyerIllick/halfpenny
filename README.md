@@ -1,0 +1,27 @@
+# The code of the Halfpenny apps
+
+This is the code the downloads on the [Halfpenny website](https://dwyerillick.github.io/halfpenny/) are built from. It is here so that anybody can check what the apps do.
+
+| Folder | App |
+|---|---|
+| [`apps/second-look`](apps/second-look) | Second Look |
+| [`apps/dictation`](apps/dictation) | Dictation |
+| [`apps/minecraft`](apps/minecraft) | Companion for Minecraft |
+| [`apps/filings`](apps/filings) | Filings |
+| [`apps/papers`](apps/papers) | Papers |
+
+## Where to look
+
+- `src/main.ts` in an app's folder is where it starts. It does everything that reaches outside the app's own window. `ui` is the window itself.
+- [`packages/engine`](packages/engine/src) finds and runs Claude Code, the program made by Anthropic that you sign in to yourself. The apps never see your login.
+- [`packages/desktop`](packages/desktop/src) and [`packages/shell-ui`](packages/shell-ui) are the window, the settings and the look that all apps share.
+
+- [`packages/research`](packages/research/src) holds instructions for Claude. Filings uses the ones for conversations. The rest belong to an app that isn't released yet, so only this part of it is here.
+
+## Building an app yourself
+
+You need Node 22. Run `npm install` here, and once more in `apps/minecraft/agent` for Companion. Then run `npm run package:mac` on a Mac or `npm run package:win` on Windows in the app's folder. The result appears in its `release` folder. It won't have the same SHA-256 code as the download, because the packaging adds dates and signatures.
+
+`npm test` runs the tests. A few need sample documents that belong to other people, which aren't included.
+
+The work of others that the apps contain is listed, with its licenses, in each app's `LICENSES` file.

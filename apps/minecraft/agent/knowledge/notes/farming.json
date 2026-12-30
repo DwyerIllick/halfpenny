@@ -1,0 +1,144 @@
+{
+ "topic": "Farming",
+ "notes": [
+  {
+   "title": "Making farmland and hydrating it",
+   "text": "Use a hoe (2 sticks + 2 planks/cobblestone-type/iron ingot etc.) on dirt, grass_block or dirt_path with nothing on top; coarse_dirt and rooted_dirt first turn into dirt, so till them twice. Water hydrates farmland up to 4 blocks away horizontally, diagonals included, at the same level or one block above the farmland. So one water source in the centre of a 9x9 plot hydrates all 80 surrounding blocks (rain also hydrates). Dry farmland with nothing planted reverts to dirt, so plant right after tilling.",
+   "tags": [
+    "farmland",
+    "wooden_hoe",
+    "stone_hoe",
+    "water_bucket",
+    "hydration"
+   ]
+  },
+  {
+   "title": "Trampling and field safety",
+   "text": "Jumping or falling onto farmland can turn it to dirt, with chance equal to fall height in blocks minus 0.5, and the crop pops off. A bot should walk, never jump or sprint-jump, across fields. Mobs can trample only when mobGriefing is true, so fence the farm. A solid path or covered water hole inside the field also helps avoid falls.",
+   "tags": [
+    "farmland",
+    "trampling",
+    "oak_fence",
+    "mobGriefing"
+   ]
+  },
+  {
+   "title": "Crop growth speed and light",
+   "text": "Wheat, carrots, potatoes and beetroot need light 8 or more to plant and 9 or more to grow, so put torches around the field for night or underground farming. Hydrated farmland is much faster than dry. Alternating rows of different crops (or rows separated by empty farmland) grow fastest: most crops mature in about 31 minutes mid-field, 41 at edges and 52 at corners. A solid single-crop field grows at about half speed, and chunks must be within simulation distance to grow.",
+   "tags": [
+    "wheat",
+    "carrots",
+    "potatoes",
+    "beetroots",
+    "light",
+    "torch",
+    "rows"
+   ]
+  },
+  {
+   "title": "Wheat and seeds",
+   "text": "wheat_seeds drop from short_grass, tall_grass and ferns with 12.5% chance, and villages have farms and chest seeds. Wheat has stages age 0-7; harvest only at age 7, which gives 1 wheat plus extra seeds (early breaking gives just 1 seed), then replant at once. bread = 3 wheat in a row (5 hunger, 6.0 saturation). Seeds breed chickens.",
+   "tags": [
+    "wheat_seeds",
+    "wheat",
+    "bread",
+    "short_grass"
+   ]
+  },
+  {
+   "title": "Carrots and potatoes",
+   "text": "Plant the item itself (carrot or potato) on farmland; get the first ones from village farms or as rare zombie/husk drops, and carrots also from pillager outpost or shipwreck chests. Mature crops (age 7) drop 2-5 (average about 3.7), and potatoes have a 2% chance of an extra poisonous_potato. A raw potato gives only 1 hunger, but smelted baked_potato gives 5 hunger and 6.0 saturation (0.35 XP each). A carrot gives 3 hunger and 3.6 saturation; golden_carrot = 8 gold_nugget around 1 carrot.",
+   "tags": [
+    "carrot",
+    "potato",
+    "baked_potato",
+    "poisonous_potato",
+    "golden_carrot"
+   ]
+  },
+  {
+   "title": "Beetroot",
+   "text": "beetroot_seeds come from village farms (mostly desert), dungeon, mineshaft and other chests, or wandering traders. Beetroot has only 4 stages (age 0-3); harvest at age 3 for beetroot plus seeds. Bone meal has only a 75% chance to add one stage, about 5.3 per crop, so don't waste bone meal here. beetroot_soup = 6 beetroot + 1 bowl (shapeless), giving 6 hunger and 7.2 saturation, and the bowl is returned.",
+   "tags": [
+    "beetroot_seeds",
+    "beetroot",
+    "beetroot_soup",
+    "bowl"
+   ]
+  },
+  {
+   "title": "Sugar cane",
+   "text": "Plant sugar_cane on grass_block, dirt types, sand, red_sand, mud or moss with water (or a waterlogged block or frosted_ice) directly beside the supporting block; diagonal does not count. It needs no light, grows to 3 tall, averages about 18 minutes per new block, and cannot be bone mealed in Java. Harvest by breaking the second block and leaving the base to regrow. 3 sugar_cane in a row = 3 paper, and 1 sugar_cane = 1 sugar.",
+   "tags": [
+    "sugar_cane",
+    "paper",
+    "sugar",
+    "water"
+   ]
+  },
+  {
+   "title": "Melons",
+   "text": "melon_seeds come from 1 melon_slice, dungeon/mineshaft chests or wandering traders; plant on farmland with light 9 or more. A mature stem puts a melon on a free horizontally adjacent dirt, grass_block, farmland, moss or mud block, so leave that space empty next to each stem. Harvest only the melon and keep the stem, which keeps producing. A melon drops 3-7 slices (Fortune max 9); each slice is 2 hunger and 1.2 saturation, and 9 slices craft back into a melon.",
+   "tags": [
+    "melon_seeds",
+    "melon",
+    "melon_slice",
+    "melon_stem"
+   ]
+  },
+  {
+   "title": "Pumpkins",
+   "text": "Wild pumpkin patches generate on grass in many biomes but are rare (1 in 300 chunks). 1 pumpkin = 4 pumpkin_seeds (carved pumpkins don't work), and shearing a placed pumpkin carves it and also drops 4 seeds. Plant the stem on farmland (light 9 or more) with a free adjacent dirt-type block, break only the pumpkin (an axe is fastest), and the stem makes more. pumpkin_pie = pumpkin + sugar + egg.",
+   "tags": [
+    "pumpkin",
+    "pumpkin_seeds",
+    "pumpkin_stem",
+    "pumpkin_pie",
+    "shears"
+   ]
+  },
+  {
+   "title": "Bone meal and composter",
+   "text": "1 bone = 3 bone_meal. One bone meal advances wheat, carrots, potatoes and melon/pumpkin stems 2-5 stages; it never creates the melon or pumpkin itself and does nothing to Java sugar cane. A composter is 7 wooden slabs, and fills 7 layers before yielding 1 bone_meal. Success chances: seeds 30%, sugar_cane and melon_slice 50%, wheat, carrot, potato, beetroot, pumpkin and melon 65%, bread and baked_potato 85%, so compost surplus seeds.",
+   "tags": [
+    "bone_meal",
+    "bone",
+    "composter",
+    "oak_slab"
+   ]
+  },
+  {
+   "title": "Farmer villagers farming",
+   "text": "An unemployed villager becomes a farmer by claiming a composter. Farmers harvest and replant wheat, carrots, potatoes and beetroot and use bone meal, but only when mobGriefing is true. They have 8 inventory slots, pick up wheat, seeds and bone meal, craft wheat into bread and compost surplus seeds. A player sharing a field with a farmer should expect it to harvest and collect the crops.",
+   "tags": [
+    "villager",
+    "farmer",
+    "composter",
+    "mobGriefing"
+   ]
+  },
+  {
+   "title": "Villager food sharing and breeding",
+   "text": "A villager needs 12 food points to be willing to breed: bread is 4 points, and carrot, potato or beetroot are 1 each, so 3 bread or 12 carrots works. Farmers with surplus throw food to other villagers, which makes a fenced farmer farm a self-feeding breeder, provided there are free beds. Raw wheat counts only after it is made into bread.",
+   "tags": [
+    "villager",
+    "breeding",
+    "bread",
+    "carrot",
+    "bed"
+   ]
+  },
+  {
+   "title": "Selling crops to farmers",
+   "text": "Java novice farmer buys 20 wheat, 26 potato, 22 carrot or 15 beetroot for 1 emerald (16 uses each) and sells 6 bread for 2 emeralds. Apprentice buys 6 pumpkin per emerald, and journeyman buys 4 melon blocks per emerald. Pumpkin and melon farms are therefore very efficient emerald sources; master level sells 3 golden_carrot for 3 emeralds.",
+   "tags": [
+    "farmer",
+    "emerald",
+    "trading",
+    "pumpkin",
+    "melon",
+    "golden_carrot"
+   ]
+  }
+ ]
+}

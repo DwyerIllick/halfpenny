@@ -1,0 +1,35 @@
+diff --git a/node_modules/minecraft-protocol/src/client/chat.js b/node_modules/minecraft-protocol/src/client/chat.js
+index 579aac0..86b7c02 100644
+--- a/node_modules/minecraft-protocol/src/client/chat.js
++++ b/node_modules/minecraft-protocol/src/client/chat.js
+@@ -419,7 +419,7 @@ module.exports = function (client, options) {
+           salt: options.salt,
+           argumentSignatures: canSign ? signaturesForCommand(command, options.timestamp, options.salt, options.preview, acknowledgements) : [],
+           messageCount: client._lastSeenMessages.pending,
+-          checksum: computeChatChecksum(client._lastSeenMessages), // 1.21.5+
++          checksum: computeChatChecksum(acknowledgements.map(signature => ({ signature }))), // 1.21.5+: same messages, same order as the acknowledged bitset (oldest first), as the server computes it
+           acknowledged
+         }
+         client.write((mcData.supportFeature('seperateSignedChatCommandPacket') && canSign) ? 'chat_command_signed' : 'chat_command', chatPacket)
+@@ -451,7 +451,7 @@ module.exports = function (client, options) {
+         salt: options.salt,
+         signature: (client.profileKeys && client._session) ? client.signMessage(message, options.timestamp, options.salt, undefined, acknowledgements) : undefined,
+         offset: client._lastSeenMessages.pending,
+-        checksum: computeChatChecksum(client._lastSeenMessages), // 1.21.5+
++        checksum: computeChatChecksum(acknowledgements.map(signature => ({ signature }))), // 1.21.5+: same messages, same order as the acknowledged bitset (oldest first), as the server computes it
+         acknowledged
+       })
+       client._lastSeenMessages.pending = 0
+diff --git a/node_modules/minecraft-protocol/src/client/encrypt.js b/node_modules/minecraft-protocol/src/client/encrypt.js
+index 63cc2bd..a4a7790 100644
+--- a/node_modules/minecraft-protocol/src/client/encrypt.js
++++ b/node_modules/minecraft-protocol/src/client/encrypt.js
+@@ -38,6 +38,8 @@ module.exports = function (client, options) {
+       }
+ 
+       function joinServerRequest (cb) {
++        // The app makes this request itself, so the process that plays never holds the account's token
++        if (options.joinServer) return options.joinServer({ serverId: packet.serverId, sharedSecret, publicKey: packet.publicKey }, cb)
+         yggdrasilServer.join(options.accessToken, client.session.selectedProfile.id,
+           packet.serverId, sharedSecret, packet.publicKey, cb)
+       }

@@ -1,0 +1,11 @@
+// Opens the packaged app as a new user would, with only the short PATH that Dock apps get. Checks the real Claude sign-in, then answers and reads a PDF with the stand-in. Costs nothing.
+import { dockEnv, packaged, withFake } from "../../../scripts/testing.mjs";
+import { _electron } from "playwright-core"; import { mkdtempSync } from "node:fs"; import { tmpdir } from "node:os"; import path from "node:path"; import { pdf } from "./pdf.mjs";
+setTimeout(() => { console.log("TIMED OUT"); process.exit(9); }, 80_000).unref();
+const out = process.argv[2], exe = packaged("second-look", "Halfpenny Second Look");
+const start = async (extra) => { const app = await _electron.launch({ executablePath: exe, env: dockEnv({ SUITE_QUIET: "force", SUITE_DATA_DIR: mkdtempSync(path.join(tmpdir(), "second-look-pack-")), ...extra }) }), p = await app.firstWindow(); p.on("pageerror", (e) => console.log("PAGE ERROR", e.message)); p.on("console", (m) => m.type() === "error" && console.log("CONSOLE", m.text())); await p.waitForSelector(".composer"); return [app, p]; };
+{ const [app, p] = await start({}); console.log("real Claude Code:", await p.evaluate(() => suite.claude())); console.log("window shown:", await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isVisible())); await app.close(); }
+{ const [app, p] = await start(withFake("apps/second-look/test/fake", dockEnv()));
+  await p.locator("input[type=file]").setInputFiles([{ name: "tides.pdf", mimeType: "application/pdf", buffer: Buffer.from(pdf(["High water at Dover is at 11:42"])) }]); await p.waitForSelector(".files li"); console.log("attached:", await p.locator(".files li").innerText());
+  await p.getByLabel("Your question", { exact: true }).fill("Why is the sea salty?"); await p.keyboard.press("Enter"); await p.waitForSelector(".sources"); console.log("sources:", await p.locator(".sources li").count()); await p.screenshot({ path: path.join(out, "packaged.png") }); await app.close(); }
+{ const [app, p] = await start({ FAKE_SIGNED_OUT: "1", ...withFake("apps/second-look/test/fake", dockEnv()) }); await p.waitForSelector(".notice"); await p.getByLabel("Your question", { exact: true }).fill("Hi"); console.log("signed out:", await p.locator(".notice p").innerText(), "| Send works:", await p.getByRole("button", { name: "Send" }).isEnabled()); await app.close(); }

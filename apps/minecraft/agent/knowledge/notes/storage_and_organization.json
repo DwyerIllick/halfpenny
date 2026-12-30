@@ -1,0 +1,144 @@
+{
+ "topic": "Storage and organization",
+ "notes": [
+  {
+   "title": "Chest: recipe and basics",
+   "text": "minecraft:chest is made from 8 planks in a ring on a crafting table (empty centre), which costs 2 logs since 1 log gives 4 planks. It has 27 slots. An axe breaks it fastest, though any tool works, and breaking it drops the chest and all its contents. A chest also works as furnace fuel (1.5 items smelted).",
+   "tags": [
+    "chest",
+    "oak_planks",
+    "recipe",
+    "storage",
+    "fuel"
+   ]
+  },
+  {
+   "title": "Double chests",
+   "text": "Two adjacent chests facing the same way merge into a large chest with 54 slots, using 16 planks in total. To keep two chests side by side but separate, sneak while placing the second, face it a different way, or alternate chest and trapped_chest (chest + tripwire_hook), which never merge with each other. Breaking one half drops only that half's items, and the other half stays as a single chest.",
+   "tags": [
+    "chest",
+    "large_chest",
+    "trapped_chest",
+    "54 slots",
+    "sneak"
+   ]
+  },
+  {
+   "title": "Chest opening rules",
+   "text": "A chest will not open if a full conductive (solid opaque) block is directly above it, or if a cat is sitting on it. Glass, stairs, bottom slabs and another chest above do not block it in Java. Hoppers can still move items in and out of a blocked chest. When placing storage underground, keep the block above each chest clear, or use barrels.",
+   "tags": [
+    "chest",
+    "blocked",
+    "cat",
+    "slab",
+    "glass"
+   ]
+  },
+  {
+   "title": "Barrel: compact storage",
+   "text": "minecraft:barrel is made from 6 planks and 2 wooden slabs: planks fill the left and right columns, with a slab in the top middle and bottom middle. It has 27 slots and always opens, even with a solid block above, but never merges into a double barrel. Three planks make 6 slabs, so one barrel needs 9 planks crafted and leaves 4 spare slabs. Use barrels for wall-to-wall or stacked storage in tight bases.",
+   "tags": [
+    "barrel",
+    "oak_slab",
+    "recipe",
+    "storage"
+   ]
+  },
+  {
+   "title": "Hopper: recipe and mechanics",
+   "text": "minecraft:hopper is made from 5 iron_ingot and 1 chest (ingots at top-left, top-right, middle-left, middle-right and bottom-middle, chest in the centre). It has 5 slots and moves 1 item every 8 game ticks (2.5 items/s). Its output points down or sideways, set at placement by the face you click; sneak to attach it to a chest or furnace. Mine it with a pickaxe (wooden or better), or the hopper itself does not drop.",
+   "tags": [
+    "hopper",
+    "iron_ingot",
+    "recipe",
+    "transfer rate",
+    "pickaxe"
+   ]
+  },
+  {
+   "title": "Hopper behaviour: pickup and locking",
+   "text": "A hopper pulls from the container above it and pushes into the container it points to. It also collects dropped item entities above it, although a full block or container above prevents collecting from that space. A redstone signal locks it so it neither pushes, pulls nor collects, but other hoppers and droppers can still put items into it.",
+   "tags": [
+    "hopper",
+    "redstone",
+    "locking",
+    "item collection"
+   ]
+  },
+  {
+   "title": "Auto-furnace with hoppers",
+   "text": "A hopper pointing down into a furnace's top fills the input slot. A hopper pointing into its side fills the fuel slot (fuel items only). A hopper under the furnace pulls out the smelted output, plus the empty bucket left by lava fuel. Put a chest on each input hopper and a chest at the output hopper's end so the bot can load it and leave.",
+   "tags": [
+    "hopper",
+    "furnace",
+    "automation",
+    "smelting"
+   ]
+  },
+  {
+   "title": "Shulker box: how to get and use",
+   "text": "minecraft:shulker_box is crafted from shulker_shell, chest, shulker_shell in a vertical column. Shulkers live in End cities (after beating the Ender Dragon), have 30 HP, and drop 1 shell 50% of the time (68.75% with Looting III); their bullets deal 4 damage on Normal and cause Levitation. The box has 27 slots, keeps its contents when broken, and does not stack. It cannot go inside another shulker box or a bundle.",
+   "tags": [
+    "shulker_box",
+    "shulker_shell",
+    "End city",
+    "looting",
+    "portable storage"
+   ]
+  },
+  {
+   "title": "Shulker box handling and ender chest",
+   "text": "A shulker box needs about half a block of clear space on its opening side, and pistons break it into its item form, contents kept. Dye it by crafting it with any dye; contents are kept. minecraft:ender_chest is 8 obsidian around 1 ender_eye, with 27 personal slots reachable from any ender chest. It drops itself only with Silk Touch, otherwise 8 obsidian, so mine it with a pickaxe.",
+   "tags": [
+    "shulker_box",
+    "ender_chest",
+    "obsidian",
+    "ender_eye",
+    "silk touch"
+   ]
+  },
+  {
+   "title": "Bundle for inventory space",
+   "text": "minecraft:bundle is crafted from 1 string and 1 leather (string above leather). It holds one stack's worth of mixed items: a 64-stack item uses 1/64 each, a 16-stack item uses 1/16, and a non-stackable fills it. It is useful for consolidating many small leftover stacks during mining or exploring.",
+   "tags": [
+    "bundle",
+    "leather",
+    "string",
+    "inventory"
+   ]
+  },
+  {
+   "title": "Comparator readings for storage",
+   "text": "A comparator reading a container outputs 0 if it is empty, otherwise floor(1 + 14 × average slot fullness), where fullness is count divided by max stack size. This works for chests, barrels, hoppers and shulker boxes, and can signal when storage is filling up. minecraft:comparator is 3 redstone_torch, 1 nether quartz and 3 stone (torch top-middle; torch, quartz, torch in the middle row; stone along the bottom).",
+   "tags": [
+    "comparator",
+    "signal strength",
+    "redstone",
+    "quartz"
+   ]
+  },
+  {
+   "title": "Item sorter basics",
+   "text": "In the standard Java filter, the top filter hopper (pointing sideways, not into the output) holds 41 of the target item in slot 1 and 1 renamed junk item in each of the other 4 slots. A second hopper below points into the target chest and is kept locked by a redstone torch. At 45 items the comparator reads 2; a 46th item raises it to 3, which switches the torch off so the lower hopper pulls one item. Feed filters from a hopper line above and end the line in an overflow chest; this needs iron, redstone and nether quartz, so build it only after Nether access.",
+   "tags": [
+    "item sorter",
+    "hopper",
+    "filter",
+    "comparator",
+    "overflow"
+   ]
+  },
+  {
+   "title": "Practical organization strategy",
+   "text": "Early game, place a double chest beside the crafting table and furnaces. As items grow, give each category its own chest or barrel: building blocks, ores and ingots, food and farming, mob drops, tools and gear. The bot should record each container's coordinates and contents, and keep spare essentials (food, iron, tools) stored at base in case of death. Piglins turn hostile if you open or break chests or shulker boxes near them, so avoid looting beside them.",
+   "tags": [
+    "organization",
+    "base",
+    "chest",
+    "barrel",
+    "piglin",
+    "strategy"
+   ]
+  }
+ ]
+}

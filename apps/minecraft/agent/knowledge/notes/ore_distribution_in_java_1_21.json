@@ -1,0 +1,134 @@
+{
+ "topic": "Ore distribution in Java 1.21",
+ "notes": [
+  {
+   "title": "Pickaxe tiers and drops",
+   "text": "A wooden pickaxe or better mines coal_ore (drops 1 coal). Stone or better is needed for iron_ore (1 raw_iron), copper_ore (2-5 raw_copper) and lapis_ore (4-9 lapis_lazuli). Iron or better is needed for gold_ore (1 raw_gold), redstone_ore (4-5 redstone), diamond_ore (1 diamond) and emerald_ore (1 emerald). ancient_debris needs a diamond_pickaxe or netherite_pickaxe. Deepslate variants (deepslate_*_ore) have hardness 4.5 instead of 3, and a tool below the required tier gets no drop.",
+   "tags": [
+    "pickaxe",
+    "drops",
+    "iron_pickaxe",
+    "stone_pickaxe",
+    "diamond_pickaxe"
+   ]
+  },
+  {
+   "title": "Coal: where to find it",
+   "text": "coal_ore has two batches: an even spread from y=136 to 320, and a triangle from y=0 to 192 that peaks at y=96. Half of the air-exposed ore in the lower batch is removed, but it is still easy to find on hillsides, mountains and cave walls. Gather surface coal around y=45-130 before doing any deep mining. It needs only a wooden_pickaxe and gives 0-2 XP.",
+   "tags": [
+    "coal",
+    "coal_ore",
+    "y96",
+    "torch"
+   ]
+  },
+  {
+   "title": "Iron: where to find it",
+   "text": "iron_ore has a triangle from y=-24 to 56 peaking at y=16, a small even spread from y=-64 to 72, and a large mountain batch from y=80 to 384 peaking at y=232. Mine at about y=16, or collect exposed iron high on mountains. Large iron veins (iron_ore and raw_iron_block mixed in tuff) occur from y=-60 to -8, so follow tuff if you see it with iron. Use a stone_pickaxe or better and smelt raw_iron into iron_ingot.",
+   "tags": [
+    "iron",
+    "raw_iron",
+    "y16",
+    "mountains",
+    "ore_vein"
+   ]
+  },
+  {
+   "title": "Copper: where to find it",
+   "text": "copper_ore generates from y=-16 to 112 as a triangle peaking at y=48. Blobs are much larger in dripstone_caves (size up to 52 against 16 elsewhere). Large copper veins with granite filler and raw_copper_block occur from y=0 to 50. It needs a stone_pickaxe or better and drops 2-5 raw_copper.",
+   "tags": [
+    "copper",
+    "raw_copper",
+    "y48",
+    "dripstone_caves",
+    "granite"
+   ]
+  },
+  {
+   "title": "Gold: where to find it",
+   "text": "gold_ore generates from y=-64 to 32 as a triangle peaking at y=-16, plus a sparse extra batch from y=-64 to -48. In badlands biomes there is a very rich extra batch (50 attempts per chunk) from y=32 to 256, so badlands is the best place for gold. Outside badlands, mine at y=-16. It needs an iron_pickaxe or better.",
+   "tags": [
+    "gold",
+    "raw_gold",
+    "y-16",
+    "badlands"
+   ]
+  },
+  {
+   "title": "Redstone and lapis levels",
+   "text": "redstone_ore generates from y=-64 to 15, with an extra batch that gets denser toward the bottom, so mine around y=-58 together with diamonds (4-5 dust, Fortune III up to 8). lapis_ore peaks at y=0 (triangle from y=-32 to 32) and also has an even batch from y=-64 to 64. That even batch never touches air, so digging tunnels around y=0 finds more lapis than looking at cave walls. Lapis needs a stone_pickaxe or better and drops 4-9.",
+   "tags": [
+    "redstone",
+    "lapis_lazuli",
+    "y-58",
+    "y0",
+    "enchanting"
+   ]
+  },
+  {
+   "title": "Diamonds: level and method",
+   "text": "diamond_ore generates from y=-63 to 16 and gets more common the lower you go, with the best mining around y=-59 to -54. Much of it is removed when exposed to air (50-100% depending on the batch), so strip mining beats relying on cave walls. It needs an iron_pickaxe or better and gives 3-7 XP. Fortune III averages 2.2 diamonds per ore.",
+   "tags": [
+    "diamond",
+    "diamond_ore",
+    "y-59",
+    "y-54",
+    "strip_mining",
+    "fortune"
+   ]
+  },
+  {
+   "title": "Deep mining and lava safety",
+   "text": "Caves and canyons at about y=-55 and below are filled with lava, and aquifers below y=0 can hold lava or water. Branch mining at y=-54 makes lava easier to handle, while y=-58 to -59 has slightly more diamonds and redstone. Carry a water_bucket and a stack of cobblestone, never dig straight down, and plug any lava or water as soon as you break into it. Bring food, a weapon and torches.",
+   "tags": [
+    "lava",
+    "water_bucket",
+    "safety",
+    "y-54",
+    "cobblestone"
+   ]
+  },
+  {
+   "title": "Emeralds: mountains only",
+   "text": "emerald_ore generates only in meadow, cherry_grove, grove, snowy_slopes, jagged_peaks, frozen_peaks, stony_peaks and the windswept hills, gravelly hills and forest biomes, from y=-16 to 320. The per-block chance peaks at y=232, but the total amount of ore is highest around y=90 because there is little terrain up high. It comes as scattered small ores, needs an iron_pickaxe or better, and gives 3-7 XP. Don't strip mine just for emeralds; grab exposed ones or trade with villagers.",
+   "tags": [
+    "emerald",
+    "emerald_ore",
+    "mountains",
+    "y90",
+    "villager"
+   ]
+  },
+  {
+   "title": "Ancient debris: levels and mining",
+   "text": "In the Nether, ancient_debris has a main cluster of 0-3 in a triangle from y=8 to 24 (peak y=16) and a smaller cluster of 0-2 spread from y=8 to 119. It never generates exposed to air, so dig tunnels at about y=15. It requires a diamond or netherite pickaxe and has blast resistance 1200, so explosions clear netherrack and leave the debris. Lava seas reach up to y=32, so tunnelling at y=15 can hit lava: carry blocks and fire resistance potions (water cannot be placed in the Nether).",
+   "tags": [
+    "ancient_debris",
+    "nether",
+    "y15",
+    "netherite",
+    "fire_resistance"
+   ]
+  },
+  {
+   "title": "Netherite processing",
+   "text": "Smelt ancient_debris in a furnace or blast_furnace to get netherite_scrap. 4 netherite_scrap plus 4 gold_ingot (shapeless) makes 1 netherite_ingot. At a smithing_table, netherite_upgrade_smithing_template plus a diamond item plus netherite_ingot upgrades it and keeps enchantments. The template comes from bastion remnant chests (100% in treasure chests, 10% in others) and is duplicated with 7 diamonds, 1 netherrack and 1 template to give 2.",
+   "tags": [
+    "netherite_ingot",
+    "netherite_scrap",
+    "smithing_table",
+    "bastion"
+   ]
+  },
+  {
+   "title": "Strip mining vs caving",
+   "text": "Caving gives more ore per minute and uses less pickaxe durability, so use it for coal, iron, copper and gold, but light it up and watch for mobs and drops. Strip mining is safer from mobs and better for buried ores: diamonds, lapis and ancient debris. Dig 2-high branches off a main tunnel, leaving about 3-5 solid blocks between branches; tighter spacing is more thorough and wider spacing covers new ground faster but can miss small blobs. Always mine out the whole blob by checking all neighbours of each ore found.",
+   "tags": [
+    "strip_mining",
+    "branch_mining",
+    "caving",
+    "torch"
+   ]
+  }
+ ]
+}

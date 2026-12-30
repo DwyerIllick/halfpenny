@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Digs down a specified distance. Will stop if it reaches lava, water, or a fall of >=4 blocks below the bot.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "distance": {
+        "description": "Distance to dig down",
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "required": [
+      "distance"
+    ]
+  },
+  "preconditions": [],
+  "effects": "",
+  "examples": [
+    "dig down 10 blocks",
+    "dig straight down"
+  ],
+  "success_check": null,
+  "calls": [
+    "!digDown"
+  ],
+  "stationary": false,
+  "timeout_s": 300,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "dig_down",
+  "command": "!digDown"
+}

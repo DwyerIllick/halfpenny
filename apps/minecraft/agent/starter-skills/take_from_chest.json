@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Take items from a chest: the nearest, or the one given.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "description": "The items to take and how many of each, like {\"iron_ingot\": 3, \"bread\": 5}. Object of item name -> count, e.g. {\"oak_planks\": 4}.",
+        "type": "object",
+        "format": "item_counts"
+      },
+      "chest": {
+        "description": "Which chest. The nearest chest if left out. Object with exactly one field: player | entity_type | entity_id | block_type | block_loc ([x,y,z]).",
+        "type": "object",
+        "format": "target"
+      }
+    },
+    "required": [
+      "items"
+    ]
+  },
+  "preconditions": [],
+  "effects": "",
+  "examples": [
+    "take bread from the chest"
+  ],
+  "success_check": null,
+  "calls": [
+    "!takeFromChest"
+  ],
+  "stationary": false,
+  "timeout_s": 180,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "take_from_chest",
+  "command": "!takeFromChest"
+}

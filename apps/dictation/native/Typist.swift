@@ -1,0 +1,153 @@
+import AppKit
+import ApplicationServices
+import Carbon.HIToolbox
+
+/// Puts text where the cursor is, by pasting, and gives the clipboard back afterwards.
+final class Typist {
+  private let board = sandbox ? NSPasteboard.withUniqueName() : NSPasteboard.general
+
+  func front() -> [String: Any] {
+    guard !sandbox, let a = NSWorkspace.shared.frontmostApplication else { return ["name": "", "bundle": "", "pid": 0, "title": ""] }
+    return ["name": a.localizedName ?? "", "bundle": a.bundleIdentifier ?? "", "pid": Int(a.processIdentifier), "title": Typist.title(a.processIdentifier)]
+  }
+  /// The window title tells web mail from web chat. The app uses it for that and does not keep it.
+  private static func title(_ pid: pid_t) -> String {
+    guard AXIsProcessTrusted() else { return "" }
+    let app = AXUIElementCreateApplication(pid); AXUIElementSetMessagingTimeout(app, 0.15)
+    guard let w = get(app, kAXFocusedWindowAttribute) else { return "" }
+    return get(w as! AXUIElement, kAXTitleAttribute) as? String ?? ""
+  }
+  private static func get(_ e: AXUIElement, _ name: String) -> CFTypeRef? { var v: CFTypeRef?; return AXUIElementCopyAttributeValue(e, name as CFString, &v) == .success ? v : nil }
+
+  private enum Place { case secure, text(AXUIElement), nowhere, unknown }
+  private func place() -> Place {
+    if IsSecureEventInputEnabled() { return .secure }
+    let all = AXUIElementCreateSystemWide(); AXUIElementSetMessagingTimeout(all, 0.3)
+    guard let f = Typist.get(all, kAXFocusedUIElementAttribute) else { return .unknown }
+    let e = f as! AXUIElement; AXUIElementSetMessagingTimeout(e, 0.3)
+    if Typist.get(e, kAXSubroleAttribute) as? String == kAXSecureTextFieldSubrole { return .secure }
+    let role = Typist.get(e, kAXRoleAttribute) as? String ?? ""
+    if [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole, "AXSearchField"].contains(role) { return .text(e) }
+    var can = DarwinBoolean(false)
+    if AXUIElementIsAttributeSettable(e, kAXSelectedTextRangeAttribute as CFString, &can) == .success, can.boolValue { return .text(e) }
+    // These never take text. Anything else might, so pasting is still tried.
+    return [kAXButtonRole, kAXListRole, kAXOutlineRole, kAXTableRole, kAXImageRole, kAXStaticTextRole, kAXMenuRole, kAXMenuItemRole, kAXSliderRole, kAXCheckBoxRole].contains(role) ? .nowhere : .unknown
+  }
+
+  func copy(_ s: String) -> Bool { board.clearContents(); return board.setString(s, forType: .string) }
+
+  func insert(_ text: String, pid: Int, done: @escaping ([String: Any]) -> Void) {
+    if sandbox { done(["result": "inserted", "text": text]); return }
+    func fallBack(_ why: String) { done(["result": copy(text) ? "copied" : "failed", "why": why]) }
+    guard AXIsProcessTrusted() else { return fallBack("permission") }
+    if pid != 0, let now = NSWorkspace.shared.frontmostApplication, Int(now.processIdentifier) != pid { return fallBack("moved") }
+    var s = text
+    switch place() {
+    case .secure: done(["result": "secure"]); return
+    case .nowhere: return fallBack("nowhere")
+    case .text(let e): if Typist.needsSpace(after: Typist.before(e), text) { s = " " + text }
+    case .unknown: break
+    }
+    waitForKeysUp()
+    let kept = Typist.keep(board), mark = Typist.lend(s, on: board)
+    press("v")
+    done(["result": "inserted"])
+    // The app in front needs a moment to read the clipboard before the old contents go back.
+    Thread.sleep(forTimeInterval: 0.8)
+    Typist.giveBack(kept, to: board, ifStill: mark)
+  }
+
+  func selection() -> [String: Any] {
+    if sandbox { return ["ok": false, "why": "sandbox"] }
+    guard AXIsProcessTrusted() else { return ["ok": false, "why": "permission"] }
+    let p = place()
+    if case .secure = p { return ["ok": false, "why": "secure"] }
+    if case .text(let e) = p, let s = Typist.get(e, kAXSelectedTextAttribute) as? String, !s.isEmpty { return ["ok": true, "text": s] }
+    // Some apps don't describe their selection, so copy it and give the clipboard back.
+    waitForKeysUp()
+    let kept = Typist.keep(board); board.clearContents(); let mark = board.changeCount
+    press("c")
+    for _ in 0..<40 where board.changeCount == mark { Thread.sleep(forTimeInterval: 0.01) }
+    let s = board.changeCount == mark ? "" : board.string(forType: .string) ?? ""
+    Typist.giveBack(kept, to: board, ifStill: board.changeCount)
+    return ["ok": true, "text": s]
+  }
+
+  // ---------- pieces ----------
+  static func keep(_ b: NSPasteboard) -> [[NSPasteboard.PasteboardType: Data]] {
+    (b.pasteboardItems ?? []).map { i in Dictionary(uniqueKeysWithValues: i.types.compactMap { t in i.data(forType: t).map { (t, $0) } }) }
+  }
+  /// Marked as passing through, so clipboard history programs leave it out.
+  static func lend(_ s: String, on b: NSPasteboard) -> Int {
+    let i = NSPasteboardItem(); i.setString(s, forType: .string)
+    for t in ["org.nspasteboard.TransientType", "org.nspasteboard.AutoGeneratedType"] { i.setData(Data(), forType: .init(t)) }
+    b.clearContents(); b.writeObjects([i]); return b.changeCount
+  }
+  /// If something else was copied in the meantime, that newer copy wins.
+  static func giveBack(_ kept: [[NSPasteboard.PasteboardType: Data]], to b: NSPasteboard, ifStill mark: Int) {
+    guard b.changeCount == mark else { return }
+    b.clearContents()
+    b.writeObjects(kept.filter { !$0.isEmpty }.map { d in let i = NSPasteboardItem(); for (t, x) in d { i.setData(x, forType: t) }; return i })
+  }
+  /// The single character before the cursor, if the app shares it.
+  private static func before(_ e: AXUIElement) -> Character? {
+    guard let v = get(e, kAXSelectedTextRangeAttribute) else { return nil }
+    var r = CFRange(); guard AXValueGetValue(v as! AXValue, .cfRange, &r), r.location > 0 else { return nil }
+    var one = CFRange(location: r.location - 1, length: 1), out: CFTypeRef?
+    guard let q = AXValueCreate(.cfRange, &one), AXUIElementCopyParameterizedAttributeValue(e, kAXStringForRangeParameterizedAttribute as CFString, q, &out) == .success else { return nil }
+    return (out as? String)?.last
+  }
+  static func needsSpace(after c: Character?, _ text: String) -> Bool {
+    guard let c, let f = text.first else { return false }
+    return (c.isLetter || c.isNumber || ".,!?;:)”\"'’%".contains(c)) && (f.isLetter || f.isNumber || "\"“($".contains(f))
+  }
+  private func waitForKeysUp() {
+    for _ in 0..<50 { if CGEventSource.flagsState(.combinedSessionState).intersection([.maskCommand, .maskAlternate, .maskControl, .maskShift]).isEmpty { return }; Thread.sleep(forTimeInterval: 0.01) }
+  }
+  /// Finds where a letter sits on the current keyboard, since it isn't in the same place on every layout.
+  static func code(for letter: String) -> CGKeyCode {
+    let usual: CGKeyCode = letter == "v" ? 9 : 8
+    return DispatchQueue.main.sync {
+      guard let src = TISCopyCurrentKeyboardLayoutInputSource()?.takeRetainedValue(), let p = TISGetInputSourceProperty(src, kTISPropertyUnicodeKeyLayoutData) else { return usual }
+      let data = Unmanaged<CFData>.fromOpaque(p).takeUnretainedValue() as Data
+      return data.withUnsafeBytes { raw in
+        let layout = raw.bindMemory(to: UCKeyboardLayout.self).baseAddress!
+        // Looked up with Command held, because some layouts change letters for shortcuts.
+        for k in [usual] + (0..<50).map({ CGKeyCode($0) }) {
+          var dead: UInt32 = 0, n = 0, c = [UniChar](repeating: 0, count: 4)
+          if UCKeyTranslate(layout, k, UInt16(kUCKeyActionDown), UInt32(cmdKey >> 8), UInt32(LMGetKbdType()), OptionBits(kUCKeyTranslateNoDeadKeysBit), &dead, 4, &n, &c) == noErr, n > 0, String(utf16CodeUnits: c, count: n).lowercased() == letter { return k }
+        }
+        return usual
+      }
+    }
+  }
+  private func press(_ letter: String) {
+    let k = Typist.code(for: letter), src = CGEventSource(stateID: .privateState)
+    for down in [true, false] { let e = CGEvent(keyboardEventSource: src, virtualKey: k, keyDown: down); e?.flags = .maskCommand; e?.post(tap: .cghidEventTap) }
+  }
+
+  /// Presses Return for the person, only in the app that has just been given the text.
+  func enter(pid: Int) -> Bool {
+    if sandbox { return true }
+    guard AXIsProcessTrusted(), !IsSecureEventInputEnabled(), let now = NSWorkspace.shared.frontmostApplication, pid != 0, Int(now.processIdentifier) == pid else { return false }
+    let src = CGEventSource(stateID: .privateState)
+    for down in [true, false] { let e = CGEvent(keyboardEventSource: src, virtualKey: CGKeyCode(kVK_Return), keyDown: down); e?.flags = []; e?.post(tap: .cghidEventTap) }
+    return true
+  }
+
+  /// Runs on a private clipboard of its own, never the user's.
+  static func selfTest() -> [String] {
+    var bad: [String] = []; let b = NSPasteboard.withUniqueName(); defer { b.releaseGlobally() }
+    let i = NSPasteboardItem(), rtf = Data("{\\rtf1 hi}".utf8), png = Data([1, 2, 3, 4]); i.setString("old", forType: .string); i.setData(rtf, forType: .rtf)
+    let j = NSPasteboardItem(); j.setData(png, forType: .png); b.clearContents(); b.writeObjects([i, j])
+    let kept = keep(b), mark = lend("new", on: b)
+    if b.string(forType: .string) != "new" { bad.append("text not placed") }
+    giveBack(kept, to: b, ifStill: mark)
+    if b.pasteboardItems?.count != 2 || b.pasteboardItems?[0].string(forType: .string) != "old" || b.pasteboardItems?[0].data(forType: .rtf) != rtf || b.pasteboardItems?[1].data(forType: .png) != png { bad.append("clipboard not given back") }
+    let k2 = keep(b), m2 = lend("new", on: b); b.clearContents(); b.setString("user copied", forType: .string); giveBack(k2, to: b, ifStill: m2)
+    if b.string(forType: .string) != "user copied" { bad.append("newer copy lost") }
+    b.clearContents(); let k3 = keep(b), m3 = lend("x", on: b); giveBack(k3, to: b, ifStill: m3); if b.string(forType: .string) != nil { bad.append("empty clipboard not left empty") }
+    for (c, t, want) in [("a", "Hello", true), (".", "Hello", true), (" ", "Hello", false), ("(", "Hello", false), ("a", ", then", false), ("\n", "Hello", false)] as [(Character, String, Bool)] where needsSpace(after: c, t) != want { bad.append("space after \(c)") }
+    return bad
+  }
+}

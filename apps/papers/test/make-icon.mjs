@@ -1,0 +1,5 @@
+// Draws build/icon.png: a sheet of paper with one passage highlighted. Usage: node test/make-icon.mjs build/icon.png
+import { chromium } from "playwright-core";
+const line = (y, w, c = "#6d5a4e") => `<rect x="352" y="${y}" width="${w}" height="26" rx="13" fill="${c}"/>`;
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024"><clipPath id="k"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath><g clip-path="url(#k)"><rect x="100" y="100" width="824" height="824" fill="#3b2f29"/><path d="M284 230h340l116 116v490a22 22 0 01-22 22H284a22 22 0 01-22-22V252a22 22 0 0122-22z" fill="#f7f0e9"/><path d="M624 230l116 116H646a22 22 0 01-22-22z" fill="#d3c3b7"/>${line(404, 300)}${line(468, 240)}<rect x="318" y="528" width="488" height="112" rx="14" fill="#8fd0bd"/>${line(552, 404, "#1d2f2a")}${line(594, 300, "#1d2f2a")}${line(680, 300)}${line(744, 200)}</g></svg>`;
+const b = await chromium.launch({ channel: "chrome" }), p = await b.newPage({ viewport: { width: 1024, height: 1024 } }); await p.setContent(`<style>body{margin:0}</style>${svg}`); await p.screenshot({ path: process.argv[2], omitBackground: true }); await b.close();

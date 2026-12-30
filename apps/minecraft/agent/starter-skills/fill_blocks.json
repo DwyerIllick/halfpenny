@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "kind": "builtin",
+  "description": "Fill a box between two corners with one block type, or clear it with \"air\". Much faster than newAction for simple shapes like floors, walls and pillars.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "description": "The block type to fill with.",
+        "type": "string"
+      },
+      "x1": {
+        "description": "x coordinate of the first corner",
+        "type": "integer"
+      },
+      "y1": {
+        "description": "y coordinate of the first corner",
+        "type": "integer"
+      },
+      "z1": {
+        "description": "z coordinate of the first corner",
+        "type": "integer"
+      },
+      "x2": {
+        "description": "x coordinate of the opposite corner",
+        "type": "integer"
+      },
+      "y2": {
+        "description": "y coordinate of the opposite corner",
+        "type": "integer"
+      },
+      "z2": {
+        "description": "z coordinate of the opposite corner",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "type",
+      "x1",
+      "y1",
+      "z1",
+      "x2",
+      "y2",
+      "z2"
+    ]
+  },
+  "preconditions": [],
+  "effects": "",
+  "examples": [
+    "fill this area with dirt",
+    "make a 3x3 cobblestone platform at 10 64 10"
+  ],
+  "success_check": null,
+  "calls": [
+    "!fillBlocks"
+  ],
+  "stationary": false,
+  "timeout_s": 600,
+  "status": "active",
+  "created_by": "seed",
+  "enabled": true,
+  "author": "Mindcraft and Halfpenny",
+  "origin": "Included with the app",
+  "name": "fill_blocks",
+  "command": "!fillBlocks"
+}
