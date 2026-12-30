@@ -4,6 +4,7 @@ This is the code the downloads on the [Halfpenny website](https://dwyerillick.gi
 
 | Folder | App |
 |---|---|
+| [`apps/keep-awake`](apps/keep-awake) | Keep Awake |
 | [`apps/second-look`](apps/second-look) | Second Look |
 | [`apps/dictation`](apps/dictation) | Dictation |
 | [`apps/minecraft`](apps/minecraft) | Companion for Minecraft |
@@ -15,6 +16,7 @@ This is the code the downloads on the [Halfpenny website](https://dwyerillick.gi
 - `src/main.ts` in an app's folder is where it starts. It does everything that reaches outside the app's own window. `ui` is the window itself.
 - [`packages/engine`](packages/engine/src) finds and runs Claude Code, the program made by Anthropic that you sign in to yourself. The apps never see your login.
 - [`packages/desktop`](packages/desktop/src) and [`packages/shell-ui`](packages/shell-ui) are the window, the settings and the look that all apps share.
+- Keep Awake changes settings of your computer. [`src/power.ts`](apps/keep-awake/src/power.ts) is all it does to sleep, and [`src/hooks.ts`](apps/keep-awake/src/hooks.ts) is all it does to Claude Code's settings.
 
 - [`packages/research`](packages/research/src) holds instructions for Claude. Filings uses the ones for conversations. The rest belong to an app that isn't released yet, so only this part of it is here.
 

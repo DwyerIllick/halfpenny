@@ -1,0 +1,9 @@
+:root{--bg:#211f42;--panel:#2b2954;--raised:#3a3769;--field:#1a1836;--ink:#f1effa;--soft:#c1bddb;--line:#4d4a80;--accent:#ffe07a;--on-accent:#2a2650;--down:#ffb39a}
+.win .bar{gap:12px}.panel-page{display:block;overflow:auto;padding:14px 32px 26px;border-top:1px solid var(--line)}.moon{display:block;flex:none;border-radius:17px}
+.state{display:flex;gap:20px;align-items:center;padding:14px 0 24px;min-height:116px}.state h1,.setup h1{font:600 25px/1.2 var(--head);text-wrap:balance}.state p{margin-top:5px;max-width:52ch}.state .button{margin-top:12px}.wrong{color:var(--down)}
+.boxes{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0}.box{display:flex;gap:14px;align-items:start;padding:13px 0}.box input{width:20px;height:20px;margin:1px 0 0;flex:none}.box b{display:block;font-weight:600;font-size:17px;line-height:1.3}.box small{display:block;font-size:15px;color:var(--soft);margin-top:4px;max-width:54ch}.locked b{color:var(--soft);opacity:.75}
+.panel-page footer{padding-top:20px}.setup{padding-top:30px}.setup h1{margin-top:20px;font-size:27px}.setup p{margin-top:12px;max-width:56ch}.setup .row{margin-top:24px}.setup .small{font-size:14px;margin-top:26px}
+.help h2{font:600 17px var(--head)}.help .sheet-body>h3:first-child{margin-top:10px}.help p,.help ul{margin-top:5px;user-select:text;cursor:auto}.help ul{padding-left:1.2em}.help li+li{margin-top:5px}.help code{display:inline-block;margin-top:10px;padding:6px 10px;user-select:text;cursor:text}
+input[type=checkbox]{width:18px;height:18px;flex:none}.row.flat{margin:0;flex-wrap:nowrap}.help .sheet-body:focus-visible{outline-offset:-3px}
+/* This app asks Claude nothing, so the rows about thinking and use of the plan have no meaning here. */
+.sheet-body>.field:has(>select>option[value=medium]),.sheet-body>.field:nth-child(2),.sheet-body>.field:nth-child(3){display:none}
