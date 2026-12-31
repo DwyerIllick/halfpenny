@@ -30,6 +30,7 @@ export class StallMonitor {
     busy() {
         const d = this.d;
         if (d.queue?.paused) return true;
+        if ([...(d.waiting?.values() ?? [])].some((w) => w.resolve)) return true; // waiting for a player's answer
         if ((d.router?.inflight || 0) > 0) return true;
         try { if (!d.agent.isIdle()) return true; } catch { return true; }
         return false;

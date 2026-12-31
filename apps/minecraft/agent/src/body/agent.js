@@ -14,6 +14,9 @@ import { watchAggro, isHostile } from './library/mobs.js';
 import { SkillLibrary as SkillDocs } from './library/skill_docs.js';
 import { LiveView } from '../view/live_view.js';
 import * as world from './library/world.js';
+import { watchDeaths } from './self.js';
+import { seedOf } from '../mind/memory/worlds.js';
+import { MAX_MESSAGES, chunkFor } from '../mind/chat/split.js';
 
 export const APP_VOICE = 'You, from the app';
 
@@ -46,6 +49,7 @@ export class Agent {
         const ended = (kind, reason) => {
             if (why) return;
             why = kind;
+            try { this.mind?.saveState(); this.mind?.diary?.add('world', `lost the connection to this world (${kind}${reason ? `: ${readable(reason).slice(0, 120)}` : ''})`); } catch { /* it ends either way */ }
             tell('ended', { kind, reason: readable(reason), joined });
             // the message above has to get out first
             setTimeout(() => process.exit(0), 150);
@@ -58,6 +62,9 @@ export class Agent {
             else console.warn('[connection]', err.message);
         });
         bot.once('end', (reason) => ended('end', reason));
+        // the world is known by its seed's hash, which comes with every login and every change of world
+        const seeds = (packet) => { const seed = seedOf(packet), was = this.seed; if (!seed || seed === was) return; this.seed = seed; if (was && this.mind?.world) setTimeout(() => { if (this.seed === seed) this.mind.changeWorld(); }, 1500); };
+        bot._client.on('login', seeds); bot._client.on('respawn', seeds);
         bot._client.once('success', () => { this.name = bot._client.username ?? this.name; });
         let refusedAt = 0;
         guardFights(bot, () => settings.permissions, (what) => {
@@ -69,6 +76,7 @@ export class Agent {
         });
         noServerCommands(bot);
         watchAggro(bot);
+        watchDeaths(bot);
         installReflexes(bot);
         initModes(this);
         bot.once('spawn', async () => {
@@ -100,9 +108,15 @@ export class Agent {
             if (!said || !said.text || said.name.toLowerCase() === this.name.toLowerCase()) return;
             this.hear(said);
         });
-        bot.on('messagestr', (text, _, json) => {
-            if (json?.translate?.startsWith('death') && text.startsWith(this.name)) this.mind?.onDeath(text, bot.entity?.position?.clone());
+        const since = Date.now(); let asked = false;
+        bot.on('messagestr', (text, position, json, sender) => {
+            if (!asked && position !== 'chat' && !sender && Date.now() - since < 60_000 && /(?:^|\s)\/(?:login|register|reg|l)\b/i.test(text)) { asked = true; this.report('problem', 'This server asks players to log in with a password typed as a command. The companion never uses commands, so it may not be able to move or may be sent away. Ask the owner to exempt it.'); }
+            if (json?.translate?.startsWith('death') && text.startsWith(this.name)) died(text);
         });
+        // servers can write their own death messages, or none: the death itself counts as well
+        let at = null, told = 0;
+        const died = (text) => { if (Date.now() - told < 5000) return; told = Date.now(); void this.mind?.onDeath(text, at ?? bot.entity?.position?.clone()); at = null; };
+        bot.on('death', () => { at = bot.entity?.position?.clone() ?? null; setTimeout(() => { died(`${this.name} died`); at = null; }, 1500); });
     }
 
     /**
@@ -113,7 +127,7 @@ export class Agent {
         const allowed = this.mayCommand(name);
         this.report('heard', text.slice(0, 300), { who: name, whisper, ignored: !allowed });
         if (!allowed) return;
-        this.mind?.onChat(name, text.slice(0, 256), { direct: whisper }).catch((err) => {
+        this.mind?.onChat(name, text.slice(0, 400), { direct: whisper }).catch((err) => {
             console.error('[mind]', err);
             this.report('problem', `Something went wrong while handling a message: ${err.message}`);
         });
@@ -132,7 +146,8 @@ export class Agent {
         return name ? Object.keys(this.bot.players).find((p) => p.toLowerCase() === name) : null;
     }
 
-    update({ personality, permissions, view }) {
+    update({ personality, permissions, view, webSearch }) {
+        if (typeof webSearch === 'boolean') settings.webSearch = webSearch;
         if (personality) {
             const care = settings.personality.care;
             settings.personality = personality;
@@ -157,7 +172,7 @@ export class Agent {
         const line = String(text ?? '').replace(/\s*\n+\s*/g, ' ').replace(/^[\s/]+/, '').trim();
         if (!line) return;
         this.report('said', line);
-        return sendSplit(line, (part) => this.bot.chat(part));
+        return sendSplit(line, (part) => this.bot.chat(part), { max: chunkFor(this.bot.protocolVersion), maxMessages: MAX_MESSAGES, gapMs: 0 });
     }
 
     requestInterrupt() {
@@ -179,6 +194,8 @@ export class Agent {
         this.leaving = true;
         this.mind?.queue?.clear();
         this.mind?.saveState();
+        this.mind?.constraints?.save?.();
+        this.mind?.diary?.add('world', 'left this world');
         try { this.bot?.quit(); } catch { /* already gone */ }
         this.ended?.('left', '');
         setTimeout(() => process.exit(0), 400);
@@ -225,7 +242,7 @@ export class Agent {
             position: at ? { x: Math.floor(at.x), y: Math.floor(at.y), z: Math.floor(at.z) } : null,
             dimension: String(bot.game?.dimension ?? '').replace('minecraft:', ''), gameMode: bot.game?.gameMode ?? '',
             biome: quiet(() => world.getBiomeName(bot), ''), time: bot.time?.timeOfDay ?? 0,
-            doing: this.isIdle() ? '' : String(this.actions.currentActionLabel || '').replace(/^(action|mode):(skill:)?/, '').replace(/_/g, ' '),
+            doing: this.isIdle() ? '' : String(this.actions.currentActionLabel || '').replace(/^(action|mode):(skill:)?/, '').replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, (_, a, b) => `${a} ${b.toLowerCase()}`),
             thinking: (mind?.router.inflight ?? 0) > 0,
             task: task ? { request: String(task.request ?? task.label ?? '').split('\n')[0], step: task.step ?? '', who: mind.queue.current?.requester === APP_VOICE ? 'you' : mind.queue.current?.requester ?? '', plan: mind.planLines() } : null,
             waiting: (mind?.queue?.pending ?? []).map((t) => ({ request: String(t.request).split('\n')[0], who: t.requester })),

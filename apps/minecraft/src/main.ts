@@ -19,12 +19,16 @@ import { isPrivate, lookUp, parseAddress, Problem, TRANSLATES, versions } from "
 const here = path.dirname(fileURLToPath(import.meta.url));
 /** The companion's program: beside the app when packaged, in this folder while developing. */
 const AGENT = app.isPackaged ? path.join(process.resourcesPath, "agent") : path.join(here, "../agent");
-const RETRIES = [4, 12, 30, 60, 120], CALM_AFTER = 5 * 60_000;
+const RETRIES = [4, 12, 30, 60, 120, 300, 300, 600, 600], LOOKOUT = 60 * 60_000, CALM_AFTER = 5 * 60_000;
 
 let host: Host<Settings, never>, account: MinecraftAccount, claude: ClaudeBridge, lan: LanListener, skills: SkillFolder;
 let translator: TranslatorParts, translating: Running | null = null, joinProblem: Problem | null = null;
 let companion: Companion | null = null, turn = 0, tries = 0, awakeSince = 0, retry: NodeJS.Timeout | null = null;
 let status: Status = { phase: "asleep", place: null, name: "", version: "", since: Date.now(), trouble: null, retryAt: null };
+/** A world on the network that was closed: when it is opened again, with another port, the companion goes back in. */
+let lookout: { place: Exclude<Place, { kind: "realm" }>; until: number } | null = null;
+/** Answers a server also gives while it is starting up again. */
+const COMING_BACK = ["refused", "not-minecraft", "realm-closed", "no-address"];
 let output: readonly string[] = [], lastProblem = "", describe = () => "";
 let log: LogEntry[] = [], state: object | null = null, asking = new Map<number, AbortController>();
 
@@ -127,7 +131,9 @@ async function enter(place: Place, mine: number): Promise<void> {
     mkdirSync(host.data("companion"), { recursive: true }); const folder = realpathSync.native(host.data("companion"));
     const made = await Companion.start({
       program: process.execPath, agent: AGENT, data: folder, host: to.host, port: to.port,
-      settings: { handover: world.translate, username: signedIn?.account.name ?? s.offlineName, account: signedIn ? { ...signedIn.account, profileKeys: signedIn.keys } : null, minecraft_version: world.version, dataDir: folder, skillsDir: path.join(folder, "skills"), view: s.view, personality: s.personality, permissions: s.permissions },
+      settings: { handover: world.translate, username: signedIn?.account.name ?? s.offlineName, account: signedIn ? { ...signedIn.account, profileKeys: signedIn.keys } : null, minecraft_version: world.version, dataDir: folder, skillsDir: path.join(folder, "skills"), view: s.view, personality: s.personality, permissions: s.permissions, webSearch: s.webSearch,
+        // which world this is, for what it remembers. "known" says whether it has been there before
+        place: { ...place, known: !s.recent.length || s.recent.some((r) => r.kind === place.kind && (r.name === place.name || (r.kind !== "realm" && place.kind === "server" && r.host === place.host))) } },
       onMessage: (m) => { if (!stale()) heard(m); },
       onEnd: (e) => { if (!stale()) ended(joinProblem && !e.joined ? asEnding(joinProblem) : e, place); },
     });
@@ -149,18 +155,27 @@ function ended(e: Ending, place: Place) {
   if (awakeSince && Date.now() - awakeSince > CALM_AFTER) tries = 0;
   const wasIn = e.joined || tries > 0;
   awakeSince = 0;
-  if (why.again && wasIn && tries < RETRIES.length) {
+  const closed = /world was closed/i.test(why.title), again = why.again || (place.kind !== "lan" && (closed || COMING_BACK.includes(e.code ?? "")));
+  // A world opened to the network comes back with another port, so it is looked for as well. That includes one that was
+  // entered by its address, on somebody else's computer.
+  if (wasIn && (place.kind === "lan" || (place.kind === "server" && isPrivate(place.host))) && (e.kind !== "kicked" || closed)) {
+    const mine = turn, look = lookout = { place, until: Date.now() + LOOKOUT };
+    // It may be open again already, and then nothing changes any more. By now the old announcement is forgotten.
+    setTimeout(() => { if (mine === turn && lookout === look && tries < RETRIES.length) worldsChanged(lan.list()); }, 9000);
+    if (place.kind === "lan" && (!why.again || tries >= RETRIES.length)) { show({ phase: "waiting", trouble: { title: "The world was closed", help: "The companion goes back in by itself when you open it to your network again." }, retryAt: null, since: Date.now() }); retry = setTimeout(() => { if (mine === turn) { lookout = null; show({ phase: "asleep", trouble, retryAt: null }); } }, LOOKOUT); return; }
+  }
+  if (again && wasIn && tries < RETRIES.length) {
     const wait = RETRIES[tries++]! * 1000, mine = turn;
     show({ phase: "waiting", trouble, retryAt: Date.now() + wait, since: Date.now() });
     retry = setTimeout(() => { if (mine === turn) void enter(place, mine); }, wait);
-  } else show({ phase: "asleep", trouble, retryAt: null, since: Date.now() });
+  } else { lookout = null; show({ phase: "asleep", trouble, retryAt: null, since: Date.now() }); }
 }
 
 /** Takes the companion out of the world. Returns the number of the new turn. */
 async function sleep({ keep = false } = {}): Promise<number> {
   const mine = ++turn, was = companion;
   if (retry) clearTimeout(retry);
-  retry = null; companion = null; state = null; awakeSince = 0;
+  retry = null; lookout = null; companion = null; state = null; awakeSince = 0;
   for (const a of asking.values()) a.abort();
   asking.clear();
   if (!keep) { account.cancel(); show({ phase: "asleep", trouble: null, retryAt: null, since: Date.now() }); }
@@ -168,6 +183,16 @@ async function sleep({ keep = false } = {}): Promise<number> {
   const way = translating; translating = null;
   await was?.leave(); way?.stop();
   return mine;
+}
+
+/** The worlds on the network changed: is the one it was in back? */
+function worldsChanged(worlds: ReturnType<LanListener["list"]>) {
+  if (!lookout || companion || status.phase !== "waiting") return;
+  if (lookout.until < Date.now()) { lookout = null; return; }
+  const was = lookout.place, there = worlds.filter((w) => w.host === was.host || (w.here && /^(?:localhost$|127\.|::1$)/.test(was.host)));
+  const back = was.kind === "lan" ? there.find((w) => w.name === was.name) ?? worlds.find((w) => w.name === was.name && w.name !== "A world on this network") : there.length === 1 ? there[0] : undefined;
+  // counts as a try, so a world that is still loading gets another one
+  if (back) { const mine = turn; lookout = null; tries++; if (retry) clearTimeout(retry); retry = setTimeout(() => { if (mine === turn) void enter({ ...was, host: back.host, port: back.port }, mine); }, 1500); }
 }
 
 // ---------- what the companion's process says ----------
@@ -190,9 +215,15 @@ function heard(m: any) {
       host.send("frame", `data:image/jpeg;base64,${image.toJPEG(78).toString("base64")}`);
       return;
     }
-    case "claude": return void answer(m, async (signal) => ({ text: await claude.ask({ purpose: line(m.purpose, 20), model: String(m.model), effort: String(m.effort), limitMs: Number(m.limitMs) || 60_000, system: String(m.system ?? "").slice(0, 60_000), prompt: String(m.prompt ?? "").slice(0, 200_000), plain: m.purpose !== "chat" }, signal) }));
+    case "claude": return void answer(m, async (signal) => ({ text: await claude.ask({ purpose: line(m.purpose, 20), model: String(m.model), effort: String(m.effort), limitMs: Number(m.limitMs) || 60_000, system: String(m.system ?? "").slice(0, 60_000), prompt: String(m.prompt ?? "").slice(0, 200_000), plain: !["chat", "answer"].includes(m.purpose) }, signal) }));
     // only while getting in: once it is in a world there is nothing more to join
     case "join": return void answer(m, async () => { if (status.phase !== "waking") throw new Error("Not now."); await account.join(String(m.hash)).catch((e) => { if (e instanceof Problem) joinProblem = e; throw e; }); });
+    case "search": return void answer(m, async (signal) => {
+      if (!host.settings().webSearch) throw { kind: "web-off", message: "Searching the web is switched off in Settings." };
+      const s = host.settings(), question = line(m.question, 300), p = status.place, hide = [status.name, s.offlineName, s.personality.owner, s.personality.name, account.who()?.name, userInfo().username, p?.name, p && p.kind !== "realm" ? p.host : ""].filter((x): x is string => !!x);
+      note({ at: Date.now(), kind: "did", text: `Searched the web: ${question}` });
+      return { text: (await claude.search(question, line(m.version, 10), hide, signal)).slice(0, 4000) };
+    });
     case "cancel": asking.get(m.id)?.abort(); return;
   }
 }
@@ -218,7 +249,7 @@ let pushing: NodeJS.Timeout | null = null;
 /** Tells the running companion about changed settings, once they are written. */
 function push() {
   if (pushing) clearTimeout(pushing);
-  pushing = setTimeout(() => { const s = host.settings(); companion?.send({ type: "update", personality: s.personality, permissions: s.permissions, view: s.view }); host.send("claude-use", claude.use()); }, 0);
+  pushing = setTimeout(() => { const s = host.settings(); companion?.send({ type: "update", personality: s.personality, permissions: s.permissions, view: s.view, webSearch: s.webSearch }); host.send("claude-use", claude.use()); }, 0);
 }
 
 function wire() {
@@ -260,7 +291,7 @@ startApp<Settings, never>({
   // The setup is small. The window grows once the companion is in a world.
   small: { width: 700, height: 620, first: () => status.phase === "asleep" || status.phase === "waking" },
   defaults: () => ({
-    thinking: "medium", gameVersion: "auto", account: "microsoft", offlineName: "Pip", view: true, hourly: 200, recent: [],
+    thinking: "medium", gameVersion: "auto", account: "microsoft", offlineName: "Pip", view: true, webSearch: true, hourly: 200, recent: [],
     personality: { name: "Pip", voice: "friendly", chatter: "normal", care: "normal", likes: "", notes: "", owner: "" },
     // anyone may tell it what to do and it fights players when asked, until the user decides otherwise
     permissions: { who: "anyone", blocked: [], allowed: [], fightPlayers: true },
@@ -271,6 +302,7 @@ startApp<Settings, never>({
     now.account = oneOf(s.account, ["offline", "microsoft"] as const, now.account);
     if (typeof s.offlineName === "string") { if (!/^\w{3,16}$/.test(s.offlineName)) throw new Error("A player name has 3 to 16 letters, numbers or underscores."); now.offlineName = s.offlineName; }
     if (typeof s.view === "boolean") now.view = s.view;
+    if (typeof s.webSearch === "boolean") now.webSearch = s.webSearch;
     if (Number.isFinite(s.hourly)) now.hourly = Number(s.hourly) === 0 ? 0 : Math.min(1000, Math.max(5, Math.round(s.hourly!)));
     if (s.personality) now.personality = goodPersonality(s.personality, now.personality);
     if (s.permissions) now.permissions = goodPermissions(s.permissions, now.permissions);
@@ -284,7 +316,7 @@ startApp<Settings, never>({
     account = new MinecraftAccount({ data: h.data, agent: AGENT, onSignIn: (s) => h.send("sign-in", s) });
     skills = new SkillFolder(h.data("companion", "skills")); skills.include(path.join(AGENT, "starter-skills"));
     translator = new TranslatorParts(h.data("translator"), (t) => h.send("translator", t));
-    lan = new LanListener((w) => h.send("worlds", w)); lan.start();
+    lan = new LanListener((w) => { h.send("worlds", w); worldsChanged(w); }); lan.start();
     void import(pathToFileURL(path.join(AGENT, "src/mind/chat/personality.js")).href).then((m) => { describe = () => m.personalityText(h.settings().personality, h.settings().permissions); }, console.error);
     wire();
   },

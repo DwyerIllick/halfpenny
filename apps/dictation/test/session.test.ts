@@ -36,6 +36,10 @@ describe("practice", () => {
   it("drops a try when practice closes, and leaves real dictation alone", async () => { const x = make({ practicing: true }); x.session.key({ key: "dictate", down: true, t: Date.now() }); x.session.cancelTry(); expect(x.session.phase).toBe("idle"); const y = make(); y.session.key({ key: "dictate", down: true, t: Date.now() }); y.session.cancelTry(); expect(y.session.phase).toBe("listening"); });
 });
 describe("holding the key", () => {
+  it("gives up on a helper that hangs, and works again afterwards", async () => {
+    const x = make(), call = x.session["d"].helper.call; x.session["d"].helper.call = (c: string, y?: any) => (c === "stop" ? new Promise(() => {}) : call(c, y)); await hold(x); expect(x.session.phase).toBe("working");
+    await vi.advanceTimersByTimeAsync(140_000); expect(x.session.phase).toBe("working"); await vi.advanceTimersByTimeAsync(15_000); expect(x.session.phase).toBe("idle"); expect(x.shown.some((i) => i.state === "note" && /too long/.test(i.text))).toBe(true); x.session["d"].helper.call = call; await hold(x); expect(x.saved).toHaveLength(1);
+  });
   it("records, asks Claude, inserts and saves", async () => {
     const x = make(); await hold(x);
     expect(x.inserted).toEqual({ text: "Let's meet at 3 by the station.", pid: 42 }); expect(x.saved[0]).toMatchObject({ by: "claude", went: "inserted", raw: "Let's meet at 2, actually 3, by the station." });

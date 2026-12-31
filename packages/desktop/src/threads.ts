@@ -10,6 +10,9 @@ export const newAnswer = (phase: string): AnswerItem => ({ type: "answer", phase
 export const titleFrom = (s: string, max = 60) => { const t = s.replace(/\s+/g, " ").trim(); return t.length > max ? `${t.slice(0, max - 3)}…` : t; };
 const site = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return "a page"; } };
 
+/** A remark before a step is shorter than this. */
+const PASSAGE = 220;
+
 /** Saved conversations. Each one is stored whole, and the interface is sent the whole thread whenever it changes. */
 export class ThreadStore<T extends BaseThread> {
   private readonly file: JsonFile<T[]>;
@@ -33,7 +36,10 @@ export class ThreadStore<T extends BaseThread> {
   list(): readonly T[] { return this.threads; }
   find(id: unknown): T | undefined { return this.threads.find((t) => t.id === id); }
   /** Saves soon. Several answers finishing together cause one write, and a long history doesn't hold up the window. */
-  save() { this.saving ??= setTimeout(() => this.flush(), 300); }
+  save(wait = 300) {
+    // A full disk must not bring the app down. The conversation stays in memory, and saving is tried again.
+    this.saving ??= setTimeout(() => { try { this.flush(); } catch (e) { console.error(e); this.save(20_000); } }, wait);
+  }
   /** Saves now, for when the app is about to close. */
   flush() { if (!this.saving) return; clearTimeout(this.saving); this.saving = null; this.file.write(this.threads); }
   get busy() { return this.running.size; }
@@ -59,13 +65,16 @@ export class ThreadStore<T extends BaseThread> {
   }
   /** Runs Claude and writes what it says into `a`. Text before a search is dropped, because it is only "let me look". */
   async stream(t: T, a: AnswerItem, o: RunOptions, run: (o: RunOptions) => AsyncIterable<RunEvent> = runClaude): Promise<void> {
+    // Words before Claude does something in the app are usually "let me open that", but a longer passage is part of the answer.
+    let earlier = "", kept = "";
     for await (const e of run(o)) {
       if (e.type === "waiting") a.activity.push("Waiting for other answers to finish");
       else if (e.type === "text") a.text += e.text;
-      else if (e.type === "search") { a.text = ""; a.activity.push(`Searching for “${e.query}”`); }
-      else if (e.type === "read") { a.text = ""; a.activity.push(`Reading ${site(e.url)}`); }
+      else if (e.type === "search") { a.text = kept; a.activity.push(`Searching for “${e.query}”`); }
+      else if (e.type === "read") { a.text = kept; a.activity.push(`Reading ${site(e.url)}`); }
+      else if (e.type === "action") { const fresh = a.text.slice(kept.length); if (fresh.trim()) earlier = fresh; if (fresh.trim().length > PASSAGE) kept = `${a.text.trimEnd()}\n\n`; a.text = kept; if (e.text) a.activity.push(e.text); }
       else if (e.type === "usage") this.noteUsage(e.usage);
-      else if (e.type === "done") { a.status = "done"; a.text ||= e.text; }
+      else if (e.type === "done") { a.status = "done"; a.text = a.text.trim() ? a.text.trimEnd() : e.text.trim() ? e.text : earlier; }
       else if (e.type === "error") { a.status = e.kind === "stopped" ? "stopped" : "error"; a.error = plainError(e.kind, e.message, this.resetsAt); }
       this.push(t);
     }

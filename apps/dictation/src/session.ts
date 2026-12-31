@@ -15,6 +15,7 @@ export interface Deps {
   startRun: StartRun; counted(): void; show(i: Indicator): void; save(e: Entry): void;
   /** True while the practice box is what the person is looking at, so nothing should be pasted. */
   practicing?(): boolean; practiced?(p: Practice): void; /** A short tap in the practice box that wasn't followed by a second one. */ tapped?(): void; audioPath(id: string): string | null;
+  /** Milliseconds to wait for the text, besides the time spoken. */ longestWait?: number;
 }
 /** What one try in the practice box gives back. It is shown and then forgotten. */
 export interface Practice { raw: string; text: string; local: string; by: Entry["by"]; note?: string; tookMs: number; /** It was a long recording, started with two quick presses. */ long: boolean }
@@ -65,7 +66,7 @@ export async function compose(heard: string, front: Front, d: Pick<Deps, "settin
 export class Session {
   private state: "idle" | "listening" | "working" = "idle";
   private what: Entry["what"] = "dictation"; private free = false; private since = 0; private tapped = -1e9; private turn = 0;
-  private run: Run | null = null; private showing: NodeJS.Timeout | undefined; private limit: NodeJS.Timeout | undefined; private hiding: NodeJS.Timeout | undefined;
+  private run: Run | null = null; private showing: NodeJS.Timeout | undefined; private limit: NodeJS.Timeout | undefined; private hiding: NodeJS.Timeout | undefined; private patience: NodeJS.Timeout | undefined;
   private practice = false; private began = 0; private single: NodeJS.Timeout | undefined;
   private enter = false; private slow = 0; restUntil = 0; restWhy = "";
   /** The latest text, held only in memory, so it can be copied again even when no history is kept. */
@@ -118,7 +119,7 @@ export class Session {
     if (what === "command") this.run = this.d.startRun(commandPrompt("", "", "other", []).system);
   }
   private reset() {
-    this.turn++; this.state = "idle"; this.free = false; this.practice = false; clearTimeout(this.showing); clearTimeout(this.limit); this.run?.stop(); this.run = null; this.d.helper.tell("active", { on: false });
+    this.turn++; this.state = "idle"; this.free = false; this.practice = false; clearTimeout(this.showing); clearTimeout(this.limit); clearTimeout(this.patience); this.run?.stop(); this.run = null; this.d.helper.tell("active", { on: false });
   }
   cancel() { if (!this.busy) return; this.reset(); void this.d.helper.call("cancel"); this.d.show({ state: "hidden" }); }
   private note(text: string, wrong: boolean) { this.d.show({ state: "note", text, wrong }); clearTimeout(this.hiding); this.hiding = setTimeout(() => { if (!this.busy) this.d.show({ state: "hidden" }); }, Math.max(3000, text.length * 65)); }
@@ -126,6 +127,8 @@ export class Session {
   private async finish() {
     const turn = this.turn, { what, d } = { what: this.what, d: this.d }, gone = () => turn !== this.turn, practice = what === "dictation" && !!d.practiced && !!d.practicing?.(), long = this.free, id = crypto.randomUUID(), t0 = Date.now();
     this.state = "working"; clearTimeout(this.limit); clearTimeout(this.showing); d.show({ state: "working" });
+    // Writing down takes far less time than speaking did. If the helper hangs, the key must not stay dead.
+    this.patience = setTimeout(() => { if (gone()) return; this.reset(); void d.helper.call("cancel"); this.note("That took too long, so it was stopped. Try again.", true); }, (this.d.longestWait ?? 150_000) + 2 * (Date.now() - this.began));
     const end = (say?: string, wrong = true) => { this.reset(); if (say) this.note(say, wrong); else d.show({ state: "hidden" }); };
     try {
       const words = d.words(), hint = words.length ? `Glossary: ${words.map((w) => w.word).join(", ").slice(0, 600)}.` : "", save = what === "dictation" && !practice ? d.audioPath(id) : null;

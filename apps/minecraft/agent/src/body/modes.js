@@ -493,10 +493,13 @@ const modes_list = [
 
 export async function execute(mode, agent, func, timeout=-1) {
     mode.active = true;
-    let code_return = await agent.actions.runAction(`mode:${mode.name}`, async () => {
-        await func();
-    }, { timeout });
-    mode.active = false;
+    let code_return;
+    // whatever happens in it, the habit is over then: one left marked as busy kept every habit after it from running
+    try {
+        code_return = await agent.actions.runAction(`mode:${mode.name}`, async () => {
+            await func();
+        }, { timeout });
+    } finally { mode.active = false; }
     console.log(`Mode ${mode.name} finished executing, code_return: ${code_return.message}`);
 }
 
@@ -526,8 +529,15 @@ class ModeController {
     }
 
     isOn(mode_name) {
-        return modes_map[mode_name].on;
+        return modes_map[mode_name].on && !this.isHeld(mode_name);
     }
+
+    /**
+     * Keeps a habit off for a while, whatever happens meanwhile. A pause is lifted as soon as the bot has nothing to
+     * do, which is right after it dropped something on purpose, or was told to stand still: it picked it up again.
+     */
+    hold(mode_name, ms) { modes_map[mode_name].held_until = ms > 0 ? Date.now() + ms : 0; }
+    isHeld(mode_name) { return Date.now() < (modes_map[mode_name].held_until ?? 0); }
 
     isPaused(mode_name) {
         return !!modes_map[mode_name].paused;
@@ -586,7 +596,7 @@ class ModeController {
         this.round = (this.round ?? 0) + 1;
         for (let mode of modes_list) {
             let interruptible = mode.interrupts.some(i => i === 'all') || mode.interrupts.some(i => i === _agent.actions.currentActionLabel);
-            if (mode.on && !mode.paused && !mode.active && (_agent.isIdle() || interruptible)) {
+            if (mode.on && !mode.paused && !mode.active && !this.isHeld(mode.name) && (_agent.isIdle() || interruptible)) {
                 // a mode that throws is passed over this time: the ones after it still run
                 try {
                     await mode.update(_agent);
@@ -625,6 +635,7 @@ export function initModes(agent) {
     _agent = agent;
     // the mode controller is added to the bot object so it is accessible from anywhere the bot is used
     agent.bot.modes = new ModeController();
+    for (const mode of modes_list) { mode.active = false; mode.paused = false; mode.held_until = 0; }
     let modes_json = agent.prompter.getInitModes();
     if (modes_json) {
         agent.bot.modes.loadJson(modes_json);

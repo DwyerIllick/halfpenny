@@ -5,7 +5,7 @@ import { expect, it, vi } from "vitest";
 import type { RunEvent, RunOptions } from "@suite/engine";
 import { JsonFile } from "../src/files.ts";
 import { asksAboutApp, compose, Controls, editPreferences, Line, personalRun, type Run } from "../src/personal.ts";
-import { ThreadStore, type BaseThread } from "../src/threads.ts";
+import { newAnswer, ThreadStore, type BaseThread } from "../src/threads.ts";
 
 const says = (...pieces: string[]): RunEvent[] => [...pieces.map((text) => ({ type: "text", text }) as const), { type: "done", text: pieces.join(""), sessionId: null, durationMs: 1 }];
 const script = (seen: RunOptions[], ...turns: RunEvent[][]): Run => async function* (o) { seen.push(o); yield* turns[Math.min(seen.length, turns.length) - 1]!; };
@@ -62,4 +62,20 @@ it("saves many conversations with few writes, keeps all of them, and skips broke
   for (let i = 0; i < 1500; i++) { const x = t(i); s.begin(x); s.finish(x); }
   expect(writes).not.toHaveBeenCalled(); s.flush(); expect(writes).toHaveBeenCalledTimes(1); writes.mockRestore(); expect(existsSync(f)).toBe(true);
   const saved = JSON.parse(readFileSync(f, "utf8")); expect(saved).toHaveLength(1500); writeFileSync(f, JSON.stringify([...saved, null, { id: 5 }, "x"])); expect(new ThreadStore<BaseThread>(f, sent, () => {}).list()).toHaveLength(1500);
+});
+
+it("keeps going when the disk is full, and saves once there is room", async () => {
+  vi.useFakeTimers(); const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    const dir = mkdtempSync(path.join(tmpdir(), "suite-full-")), f = path.join(dir, "threads.json"), s = new ThreadStore<BaseThread>(f, () => {}, () => {}), file = (s as any).file, write = file.write.bind(file);
+    file.write = () => { throw new Error("ENOSPC"); }; s.begin({ id: "a", title: "A", when: 1, busy: false, items: [] }); vi.advanceTimersByTime(400); expect(quiet).toHaveBeenCalled();
+    file.write = write; vi.advanceTimersByTime(21_000); expect(JSON.parse(readFileSync(f, "utf8"))).toHaveLength(1);
+  } finally { quiet.mockRestore(); vi.useRealTimers(); }
+});
+
+it("keeps a real passage written before Claude does something in the app, and drops a short remark", async () => {
+  const s = new ThreadStore<BaseThread>(path.join(mkdtempSync(path.join(tmpdir(), "suite-keep-")), "t.json"), () => {}, () => {}), long = "Revenue grew because more people rent computing power. ".repeat(6).trim();
+  const go = async (...texts: (string | null)[]) => { const a = newAnswer("reply"), t: BaseThread = { id: "a", title: "A", when: 1, busy: false, items: [a] }; await s.stream(t, a, { prompt: "", system: "" }, async function* () { for (const x of texts) yield x === null ? { type: "action", name: "open", args: {}, text: "Opening it" } : { type: "text", text: x }; yield { type: "done", text: texts.at(-1) ?? "", sessionId: null, durationMs: 1 }; } as any); return a; };
+  expect((await go("Let me open that.", null, "It grew.")).text).toBe("It grew."); expect((await go(long, null, "Then I marked it.")).text).toBe(`${long}\n\nThen I marked it.`);
+  expect((await go(long, null, "One moment.", null, "Done.")).text).toBe(`${long}\n\nDone.`); expect((await go("It is open now.", null)).text).toBe("It is open now.");
 });

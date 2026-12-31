@@ -5,6 +5,10 @@ import * as world from '../../body/library/world.js';
 import { inventoryKey } from '../planner.js';
 import { classify, recoveryFor } from './failures.js';
 import * as mc from '../../utils/mcdata.js';
+import { freshen } from '../../body/self.js';
+import { BASICS } from '../skills/basics.js';
+import { VERDICT } from '../schemas.js';
+import { JUDGE_SYSTEM } from '../chat/front_desk.js';
 
 const MAX_RECOVERIES_PER_TASK = 12;
 import { TooTiredError, whyTired } from '../model_router.js';
@@ -12,9 +16,11 @@ import { clock } from '../util/time.js';
 
 export const SLOW_NOTICE_MS = 12_000;
 
-const MAX_PREEMPT_RETRIES = 3;
+const MAX_PREEMPT_RETRIES = 12;
+/** Small things whose reason for failing is the whole story. */
+const PLAIN = new Set(BASICS.map((b) => b.name).concat('go_to_bed', 'view_chest', 'place_here', 'remember_place', 'go_to_place', 'stay', 'move_away'));
 const SUCCESS_LESSON_SYSTEM = 'A Minecraft bot finished a task, but only after something failed first. Write one short lesson (max 25 words) about what worked, so next time it does that first, e.g. "to get iron quickly, staircase down to y 16 rather than searching caves". If nothing general was learned, reply NONE.';
-const LESSON_SYSTEM = 'You write one short lesson (max 25 words) a Minecraft bot should remember for next time, from a failed attempt. Concrete and general, e.g. "stone needs a wooden_pickaxe or better; craft one first". Reply with the lesson only.';
+const LESSON_SYSTEM = 'You write one short lesson (max 25 words) a Minecraft bot should remember for next time, from a failed attempt. Concrete and general: about the game, without player names or coordinates, never about turning requests down or asking first, e.g. "stone needs a wooden_pickaxe or better; craft one first". Reply with the lesson only.';
 
 export class TaskExecutor {
     constructor(mind) {
@@ -39,115 +45,148 @@ export class TaskExecutor {
         }
     }
 
-    /** After a plan and a second plan failed, it goes on step by step. */
-    get escalate() { return !!this.d.agentLoop; }
-
+    /** Goes on step by step, with what is done so far. */
     async _runAgent(task, record) {
-        const { request } = task;
+        const { request } = task, first = request.split('\n')[0];
         record.mode = 'agent';
-        this.d.currentTask = { label: request.slice(0, 40), step: 'thinking' };
-        this.d.note?.(`started "${request.split('\n')[0]}" for ${task.requester}, step by step`);
+        this.d.currentTask = { label: request.slice(0, 40), request, step: 'thinking' };
         const r = await this.d.agentLoop.run(task, record);
-        this.d.note?.(`${r.ok ? 'finished' : r.cancelled ? 'stopped' : 'gave up on'} "${request.split('\n')[0]}"${r.ok || r.cancelled ? '' : `: ${shortReason(r.error)}`}`);
+        this.d.note?.(`${r.ok ? 'finished' : r.cancelled ? 'stopped' : 'gave up on'} "${first}"${r.ok || r.cancelled ? '' : `: ${shortReason(r.error)}`}`, 'task');
         if (r.cancelled) return record.finish(false, 'stopped');
-        if (r.tired) { this.say(`had to stop that: ${whyTired(r.error)} for now. ask me again later`); return record.finish(false, 'tired'); }
-        if (r.ok) this.say(r.summary ? `done! ${r.summary.replace(/^done!?\s*/i, '')}`.slice(0, 200) : doneText(request));
-        else this.say(`couldn't finish: ${shortReason(r.error)}`);
+        if (r.tired) { this.keep(task, record); this.say(`had to stop that: ${whyTired(r.error)} for now. ask me to carry on later`); return record.finish(false, 'tired'); }
+        if (r.ok) { this.closed(task); this.say(r.summary || doneText(request)); }
+        else this.say(r.said || `couldn't finish that: ${shortReason(r.summary || r.error)}`);
         return record.finish(r.ok, r.ok ? null : r.error);
     }
 
-    async _run(task, record) {
-        const { requester, request } = task;
-        this.d.currentTask = { label: request.slice(0, 40), step: 'planning' };
-        const invKey = inventoryKey(world.getInventoryCounts(this.bot));
-        let plan;
-        try {
-            const cached = this.d.planner.cached(request, invKey);
-            const simple = this.d.simplePlan(request, requester);
-            if (simple && simple.steps.every(s => this.d.library.usable(s.skill))) plan = { ...simple, fromCache: true };
-            else if (cached && cached.steps.every(s => this.d.library.usable(s.skill)?.meta.status === 'active')) plan = { ...cached, fromCache: true };
-            else {
-                const r = await this.slowNotice(this.d.planner.plan({ request, requester, bot: this.bot }), request);
-                if (r.errors.length) {
-                    this.say(`couldn't work out a plan for that (${r.errors[0].slice(0, 100)})`);
-                    record.plan = r.plan;
-                    return record.finish(false, `plan invalid: ${r.errors.join('; ')}`);
-                }
-                plan = r.plan;
-            }
-        } catch (err) {
-            if (err instanceof TooTiredError) {
-                this.say(`${whyTired(err.message)} that until about ${clock(err.until)}. ask me again then`);
-                return record.finish(false, 'tired');
-            }
-            throw err;
-        }
-        record.plan = plan;
-        if (plan.impossible) { this.say(plan.impossible.slice(0, 200)); return record.finish(false, `impossible: ${plan.impossible}`); }
-        if (!plan.steps.length) { await this.d.reply(requester, request, { noPromote: true }); return record.finish(true); }
-        if (plan.say) this.say(plan.say);
-        this.d.thought?.(plan.steps.length > 1 ? `Plan: ${plan.steps.map(plainStep).join(', then ')}` : plainStep(plan.steps[0] ?? {}));
-        this.d.note?.(`started "${request}"${requester.startsWith('You, ') ? '' : ` for ${requester}`}`);
+    keep(task, record) { this.d.extensions.memory?.openProject({ request: task.request.split('\n')[0], requester: task.requester, done: record.steps.filter((s) => s.ok).map((s) => s.told || s.skill.replace(/_/g, ' ')).join(', ').slice(0, 300) }); }
+    closed(task) { this.d.extensions.memory?.closeProject(task.request.split('\n')[0]); }
 
-        let steps = plan.steps;
-        let changed = false;
-        let announced = false;
-        let replanned = false;
+    /** Everything that came of the steps, for whoever has to judge it. */
+    evidence(record) {
+        return (record.steps.map((s, i) => `${i + 1}. ${s.skill.replace(/_/g, ' ')} ${JSON.stringify(s.params ?? {}).slice(0, 160)}: ${s.ok ? 'ok' : `FAILED (${String(s.error).slice(0, 160)})`}${s.told ? `. Result: ${s.told}` : ''}${s.shown ? `. Checked in the game afterwards: ${s.shown.slice(0, 400)}` : ''}${s.diff ? `. ${String(s.diff).replace(/\n/g, '; ').slice(0, 240)}` : ''}`).join('\n') || 'no steps were run')
+            + (record.looked?.length ? `\nLooked at in the game meanwhile:\n${record.looked.slice(-8).join('\n')}` : '');
+    }
+
+    /** Whether the request is met, going by the evidence. Null when nobody can be asked. */
+    async judge(task, record) {
+        try {
+            const { json } = await this.d.router.complete('judge', { system: JUDGE_SYSTEM, schema: VERDICT, turns: [{ role: 'user', content: `Request from ${task.requester}: "${task.request}"\n${task.sofar ? `Done before this: ${task.sofar}\n` : ''}\nSteps:\n${this.evidence(record)}\n\nState now:\n${this.d.planner.stateText(this.bot, task.requester)}` }] });
+            if (typeof json?.done !== 'boolean') return null;
+            return { done: json.done, missing: String(json.missing ?? '').slice(0, 200), say: this.d.clean(json.say, task.requester).slice(0, 230) };
+        } catch { return null; }
+    }
+
+    /** A plan for the request: known by heart, or made by Claude, who may ask one thing first. */
+    async plan(task) {
+        const { requester, request } = task, invKey = inventoryKey(world.getInventoryCounts(this.bot));
+        if (!task.sofar) {
+            const known = this.d.everyday(request, requester) ?? task.ready;
+            if (known?.answer) return { answer: known.answer };
+            if (known?.impossible) return { impossible: known.impossible };
+            if (known?.steps) return known;
+            const cached = this.d.planner.cached(request, invKey);
+            if (cached && cached.steps.every(s => this.d.library.usable(s.skill)?.meta.status === 'active')) return { ...cached, fromCache: true };
+        }
+        let extraContext = task.sofar ? `This was cut off before. Already done: ${task.sofar}. Keep that and plan the rest from the current state.` : '';
+        for (let asked = 0; ; asked++) {
+            const r = await this.slowNotice(this.d.planner.plan({ request, requester, bot: this.bot, extraContext, conversation: this.d.conversation(requester) }), request);
+            if (r.errors.length) return { bad: r.errors.join('; '), plan: r.plan };
+            if (!r.plan.question || r.plan.steps?.length || asked >= 1 || task.goalId != null || task.cancelled) return { ...r.plan, invKey };
+            const answer = await this.d.askPlayer(requester, r.plan.question, { task });
+            if (task.cancelled) return { cancelled: true };
+            if (!answer) return { unanswered: true };
+            task.request = `${request}\n(You asked: "${r.plan.question}". ${requester} answered: "${answer}")`;
+            extraContext = `You asked "${r.plan.question}" and ${requester} answered "${answer}". Now plan, and don't ask again. If the answer calls it off, return "steps": [].`;
+        }
+    }
+
+    async _run(task, record) {
+        const { requester, request } = task, first = request.split('\n')[0];
+        this.d.currentTask = { label: request.slice(0, 40), request, step: 'planning' };
+        await freshen(this.bot, { busy: !this.agent.isIdle() }).catch(() => {});
+        let plan;
+        try { plan = await this.plan(task); }
+        catch (err) {
+            if (!(err instanceof TooTiredError)) throw err;
+            if (task.cancelled) return record.finish(false, 'stopped');
+            this.keep(task, record);
+            this.say(`${whyTired(err.message)} that until about ${clock(err.until)}. ask me again then`);
+            return record.finish(false, 'tired');
+        }
+        if (task.cancelled || plan.cancelled) return record.finish(false, 'stopped');
+        record.plan = plan;
+        if (plan.answer) { this.say(plan.answer); return record.finish(true); }
+        if (plan.unanswered) { this.say("no answer, so i'll leave that for now. just tell me when you know"); return record.finish(false, 'the question was not answered'); }
+        if (plan.impossible) { this.say(plan.impossible.slice(0, 230)); return record.finish(false, `impossible: ${plan.impossible}`); }
+        if (plan.bad) { console.log('[task] no valid plan:', plan.bad); this.d.note?.(`started "${first}" for ${requester}, step by step`, 'task'); return this._runAgent(task, record); }
+        if (!plan.steps.length) { if (plan.say) this.say(plan.say); return record.finish(true); }
+        if (plan.say && !task.acked && !task.quick) this.say(plan.say);
+        this.d.thought?.(plan.steps.length > 1 ? `Plan: ${plan.steps.map(plainStep).join(', then ')}` : plainStep(plan.steps[0] ?? {}));
+        this.d.note?.(`started "${first}"${requester.startsWith('You, ') ? '' : ` for ${requester}`}`, 'task');
+
+        const told = [], steps = plan.steps, deaths = Date.now();
         for (let i = 0; i < steps.length; i++) {
             if (task.cancelled) return record.finish(false, 'stopped');
-            const step = steps[i];
-            const label = step.skill || step.new_skill?.name || 'new skill';
+            const step = steps[i], label = step.skill || step.new_skill?.name || 'new skill';
             this.d.currentTask = { label: request.slice(0, 40), request, step: `${i + 1}/${steps.length} ${label}`, plan: steps, index: i, startedAt: Date.now() };
             const result = await this.runStep(task, step);
-            this.d.note?.(`${plainStep(step)}: ${result.ok ? 'done' : result.cancelled || task.cancelled ? 'stopped' : `failed (${shortReason(result.error)})`}`);
-            record.step({ skill: label, version: result.version ?? null, params: step.params ?? step.new_skill?.params ?? {},
+            this.d.note?.(`${plainStep(step)}: ${result.ok ? result.told || 'done' : result.cancelled || task.cancelled ? 'stopped' : `failed (${shortReason(result.error)})`}`);
+            record.step({ skill: label, version: result.version ?? null, params: step.params ?? step.new_skill?.params ?? {}, told: result.told, diff: result.diff, shown: result.shown,
                 ok: result.ok, duration_ms: result.durationMs ?? null, error: result.error ?? null, output: result.ok ? undefined : String(result.output || '').slice(-500), synthesized: !!step.new_skill, events: result.events || [],
                 ...(result.code ? { code: result.code } : {}), ...(result.recoveredFrom ? { recovered_from: result.recoveredFrom } : {}) });
             if (task.recoveries?.length) record.recoveries = task.recoveries;
             if (task.cancelled || result.cancelled) return record.finish(false, 'stopped');
-            if (result.ok) {
-                // "already done" only makes sense for learned skills; builtins (memory, equip, go_to...) may change nothing visible
-                const kind = this.d.library.get(step.skill)?.meta.kind;
-                if (kind !== 'synth' || !result.diff || stateChanged(result.diff)) changed = true;
-                announced = !!result.announced;
-                continue;
-            }
+            if (result.ok) { if (result.told) told.push(result.told); continue; }
 
-            await this.writeLesson(request, label, result);
-            if (!replanned && !result.tired && !result.noReplan) {
-                replanned = true;
-                const done = steps.slice(0, i).map(s => s.skill || s.new_skill?.name).join(', ') || 'nothing';
-                try {
-                    const r = await this.d.planner.plan({ request, requester, bot: this.bot,
-                        extraContext: `A previous plan failed at step "${label}": ${result.error}. Steps already done: ${done}. Make a new plan from the CURRENT state that avoids this failure.` });
-                    if (!r.errors.length && r.plan.steps?.length && !r.plan.impossible) {
-                        this.say(`${label.replace(/_/g, ' ')} didn't work (${shortReason(result.error)}), trying another way`);
-                        record.replan = r.plan;
-                        this.d.note?.(`new plan for "${request}": ${r.plan.steps.map(plainStep).join(', then ')}`);
-                        steps = r.plan.steps;
-                        i = -1;
-                        continue;
-                    }
-                } catch { /* fall through to the report */ }
+            const why = shortReason(result.error), diedTwice = (this.d.deaths ?? []).filter((t) => t > deaths).length >= 2;
+            // refused by the settings, or a small thing whose reason says it all: there is nothing to work around
+            if (result.refused || result.noReplan || diedTwice || (plan.everyday && PLAIN.has(label))) {
+                this.d.note?.(`could not do "${first}": ${why}`, 'task');
+                this.say(diedTwice ? `i died twice trying that, so i'm stopping. ${why}` : [...told, why].join('. but ').slice(0, 230));
+                return record.finish(false, result.error);
             }
-            // plan and re-plan both failed: hand over to step-by-step mode, which adapts after every action
-            if (this.escalate && replanned && !result.tired && !result.noReplan && !task.cancelled && !task._escalated) {
-                task._escalated = true;
-                this.say(`${label.replace(/_/g, ' ')} still not working, figuring it out step by step...`);
-                record.escalated = { from: label, error: result.error };
-                task.request = `${request}\n(Earlier attempts failed at "${label}": ${shortReason(result.error)}. Work from the current state.)`;
-                try { return await this._runAgent(task, record); } finally { task.request = request; }
-            }
-            this.d.note?.(`gave up on "${request}": ${label} failed (${shortReason(result.error)})`);
-            this.say(`couldn't finish: ${label.replace(/_/g, ' ')} failed (${shortReason(result.error)})${result.diff ? '. ' + gainedText(result) : ''}`);
-            return record.finish(false, result.error);
+            void this.writeLesson(request, label, result);
+            if (result.tired) { this.keep(task, record); this.say(`had to stop there: ${whyTired(result.error)}`); return record.finish(false, result.error); }
+            console.log(`[task] ${label} failed: ${why}`);
+            this.progress("that didn't work the first way, trying another");
+            return this.goOn(task, record);
         }
-        this.d.note?.(`finished "${request}"`);
-        // a task that only worked after a re-plan or a recovery taught something: keep what worked
-        if (replanned) this.writeSuccessLesson(request, record).catch(() => {});
-        if (!announced) this.say(changed ? doneText(request) : `looks like that's already done, nothing needed changing`);
-        if (!plan.fromCache && !replanned) this.d.planner.remember(request, { steps, say: plan.say }, invKey);
+        // what everyday actions report is what the server showed. A plan is held against what was asked for
+        if (!plan.everyday) {
+            const v = await this.judge(task, record);
+            if (task.cancelled) return record.finish(false, 'stopped');
+            if (v && !v.done) { console.log(`[task] not done yet: ${v.missing}`); this.d.note?.(`not done yet: ${v.missing}`); return this.goOn(task, record, v.missing); }
+            if (v?.say) told.splice(0, told.length, v.say);
+        }
+        this.d.note?.(`finished "${first}"${told.length ? `: ${told.join(', ')}` : ''}`.slice(0, 300), 'task');
+        this.closed(task);
+        this.say(told.length ? told.join(', then ').slice(0, 460) : doneText(request));
+        if (record.recoveries?.length) this.writeSuccessLesson(request, record).catch(() => {});
+        if (!plan.fromCache && !plan.everyday && task.request === request) this.d.planner.remember(request, { steps, say: plan.say }, plan.invKey);
         record.finish(true);
+    }
+
+    progress(t) { if (this.d.progress) this.d.progress(t); else this.say(t); }
+
+    async goOn(task, record, missing = '') {
+        const before = task.sofar;
+        task.sofar = `${before ? `${before}\n` : ''}${this.evidence(record)}${missing ? `\nStill missing: ${missing}` : ''}`.slice(-3500);
+        return this._runAgent(task, record);
+    }
+
+    /** A small everyday thing in the middle of a longer task. */
+    async runQuick(requester, request, plan) {
+        const told = [], task = { requester, request, cancelled: false };
+        this.d.note?.(`${requester} asked: "${request}"`);
+        for (const step of plan.steps) {
+            const r = await this.d.runner.run(step.skill, step.params ?? {}, { requester });
+            this.d.note?.(`${plainStep(step)}: ${r.ok ? r.told || 'done' : `failed (${shortReason(r.error)})`}`);
+            if (task.cancelled || r.interrupted) return;
+            if (!r.ok) return this.say([...told, shortReason(r.error)].join('. but '));
+            if (r.told) told.push(r.told);
+        }
+        this.say(told.join(', then ').slice(0, 460) || 'done');
     }
 
     /**
@@ -172,7 +211,7 @@ export class TaskExecutor {
                 const r = await this.d.synth.synthesize({ ...step.new_skill, requester, request: task.request });
                 if (r.ok) {
                     this.say(`learned a new skill: ${r.meta.name.replace(/_/g, ' ')}`);
-                    return { ok: true, version: r.meta.version, durationMs: r.lastResult?.durationMs };
+                    return { ok: true, version: r.meta.version, durationMs: r.lastResult?.durationMs, diff: r.lastResult?.diff, shown: r.lastResult?.shown, told: r.lastResult?.told };
                 }
                 return { ok: false, error: r.refused ? r.error : `couldn't learn ${step.new_skill.name || 'the new skill'}: ${r.error}`, cancelled: r.error === 'interrupted' && task.cancelled, noReplan: !!r.refused };
             } catch (err) {
@@ -249,10 +288,7 @@ export class TaskExecutor {
     /** Pauses Mindcraft's auto item pickup for a while (after dropping things on purpose). */
     pausePickup(ms) {
         const modes = this.bot?.modes;
-        if (!modes?.pause) return;
-        modes.pause('item_collecting');
-        clearTimeout(this._pickupResume);
-        this._pickupResume = setTimeout(() => modes.unpause('item_collecting'), ms);
+        modes?.hold?.('item_collecting', ms);
     }
 
     async waitForIdle(task, maxMs = 120000) {
@@ -287,21 +323,9 @@ function shortReason(err) {
     return String(err || 'unknown').replace(/^check failed: /, '').replace(/\s+/g, ' ').slice(0, 110);
 }
 
-function gainedText(result) {
-    const m = result.diff?.match(/inventory change: (.*)/);
-    return m && m[1] !== 'none' ? `got ${m[1]}` : '';
-}
-
-/** True when a step's state diff shows the inventory changed or the bot moved at least a block. */
-export function stateChanged(diff) {
-    if (!/inventory change: none/.test(diff)) return true;
-    const m = diff.match(/moved (\d+(?:\.\d+)?)/);
-    return !!m && Number(m[1]) >= 1;
-}
-
 function doneText(request) {
     const r = request.length > 60 ? request.slice(0, 57) + '...' : request;
-    return `done! (${r})`;
+    return `done: ${r.split('\n')[0]}`;
 }
 
 

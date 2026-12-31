@@ -22,7 +22,7 @@ export function Answer({ item, heading, waiting, steps = true, children }) {
     ${item.status === "working" && !item.text && html`<${Working} item=${item} waiting=${waiting} />`}
     ${item.status === "stopped" && html`<p class="soft">Stopped before it finished.</p>`}
     ${item.status === "error" && html`<p class="error">${item.error}</p>`}
-    ${item.status === "done" && item.activity.length > 0 && steps && html`<details class="steps"><summary>How this was researched, ${item.activity.length} ${item.activity.length === 1 ? "step" : "steps"}</summary><ol>${item.activity.map((a) => html`<li>${a}</li>`)}</ol></details>`}
+    ${item.status === "done" && item.activity.length > 0 && steps && html`<details class="steps"><summary>What Claude did, ${item.activity.length} ${item.activity.length === 1 ? "step" : "steps"}</summary><ol>${item.activity.map((a) => html`<li>${a}</li>`)}</ol></details>`}
     ${children}</section>`;
 }
 /**

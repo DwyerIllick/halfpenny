@@ -2,7 +2,7 @@ import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from "
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { billingOverrides, candidatePaths, childEnv, connectScript, errorKind, parseLine, runArgs, runClaude, type RunEvent } from "../src/index.ts";
+import { serveTools, type AppTool, billingOverrides, candidatePaths, childEnv, connectScript, errorKind, parseLine, runArgs, runClaude, type RunEvent } from "../src/index.ts";
 
 const fake = (body: string) => {
   const dir = mkdtempSync(path.join(tmpdir(), "fake-")), p = path.join(dir, "claude"); writeFileSync(p, `#!/usr/bin/env node\n${body}`); chmodSync(p, 0o755); if (process.platform !== "win32") return p;
@@ -53,4 +53,26 @@ describe("running", () => {
     expect((await all(runClaude({ bin, prompt: "", system: "", signal: c.signal })))[0]).toMatchObject({ kind: "stopped" }); expect(Date.now() - t).toBeLessThan(4000);
   });
   it("can be stopped", async () => { const c = new AbortController(); setTimeout(() => c.abort(), 300); expect((await all(runClaude({ bin: fake("setInterval(()=>{},1e3)"), prompt: "", system: "", signal: c.signal })))[0]).toMatchObject({ kind: "stopped" }); });
+});
+
+describe("tools of the app", () => {
+  const add: AppTool = { name: "add", description: "Adds", input: { type: "object", properties: { a: { type: "number" } } }, label: (x) => `Adding ${x.a.toFixed(0)}`, run: (x) => { if (typeof x.a !== "number") throw new Error("Give a number."); return `Now ${x.a + 1}`; } };
+  const ask = (c: any, body: unknown, extra = {}) => fetch(c.mcpServers.app.url, { method: "POST", headers: { ...c.mcpServers.app.headers, ...extra }, body: typeof body === "string" ? body : JSON.stringify(body) });
+  const use = (name: string, args: unknown) => ({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } });
+  it("lists and runs them, and reports problems in words", async () => {
+    const s = await serveTools([add]), j = async (b: unknown) => (await (await ask(s.config, b)).json() as any).result;
+    expect((await j({ jsonrpc: "2.0", id: 1, method: "tools/list" })).tools[0].name).toBe("add");
+    expect((await j(use("add", { a: 1 }))).content[0].text).toBe("Now 2");
+    expect(await j(use("add", null))).toMatchObject({ isError: true, content: [{ text: "Give a number." }] }); expect((await j(use("rm", {}))).isError).toBe(true);
+    expect((await ask(s.config, { jsonrpc: "2.0", method: "notifications/initialized" })).status).toBe(202); expect((await ask(s.config, "nope")).status).toBe(400);
+    s.close(); await expect(ask(s.config, use("add", { a: 1 }))).rejects.toThrow();
+  });
+  it("lets nobody else in", async () => { const s = await serveTools([add]); expect((await ask(s.config, use("add", { a: 1 }), { Authorization: "Bearer x" })).status).toBe(403); expect((await ask(s.config, use("add", { a: 1 }), { origin: "https://evil.example" })).status).toBe(403); s.close(); });
+  it("ends a slow one when the answer is stopped", async () => { const c = new AbortController(), s = await serveTools([{ ...add, run: () => new Promise(() => {}) }], c.signal); setTimeout(() => c.abort(), 50); expect(((await (await ask(s.config, use("add", {}))).json()) as any).result.content[0].text).toBe("Stopped."); s.close(); });
+  it("offers them to a run, keeps the password out of the command, and labels what happens", async () => {
+    const bin = fake(`const fs=require("fs"),a=process.argv,c=JSON.parse(fs.readFileSync(a[a.indexOf("--mcp-config")+1])).mcpServers.app;const bad=a.join(" ").includes(c.headers.Authorization.slice(7));
+      fetch(c.url,{method:"POST",headers:c.headers,body:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"add",arguments:{a:4}}})}).then(r=>r.json()).then(r=>{for(const args of [{a:4},{}])console.log(JSON.stringify({type:"assistant",message:{content:[{type:"tool_use",name:"mcp__app__add",input:args}]}}));console.log(JSON.stringify({type:"result",subtype:"success",result:r.result.content[0].text+" "+bad+" "+a[a.indexOf("--allowedTools")+1]}))});`);
+    const l = await all(runClaude({ prompt: "x", system: "y", bin, tools: [add] }));
+    expect(l[0]).toEqual({ type: "action", name: "add", args: { a: 4 }, text: "Adding 4" }); expect(l[1]).toEqual({ type: "action", name: "add", args: {} }); expect(l[2]).toMatchObject({ type: "done", text: "Now 5 false mcp__app__add" });
+  });
 });

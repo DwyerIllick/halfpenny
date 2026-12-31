@@ -8,6 +8,7 @@ This is the code the downloads on the [Halfpenny website](https://dwyerillick.gi
 | [`apps/second-look`](apps/second-look) | Second Look |
 | [`apps/dictation`](apps/dictation) | Dictation |
 | [`apps/minecraft`](apps/minecraft) | Companion for Minecraft |
+| [`apps/markets`](apps/markets) | Markets |
 | [`apps/filings`](apps/filings) | Filings |
 | [`apps/papers`](apps/papers) | Papers |
 
@@ -18,7 +19,7 @@ This is the code the downloads on the [Halfpenny website](https://dwyerillick.gi
 - [`packages/desktop`](packages/desktop/src) and [`packages/shell-ui`](packages/shell-ui) are the window, the settings and the look that all apps share.
 - Keep Awake changes settings of your computer. [`src/power.ts`](apps/keep-awake/src/power.ts) is all it does to sleep, and [`src/hooks.ts`](apps/keep-awake/src/hooks.ts) is all it does to Claude Code's settings.
 
-- [`packages/research`](packages/research/src) holds instructions for Claude. Filings uses the ones for conversations. The rest belong to an app that isn't released yet, so only this part of it is here.
+- [`packages/research`](packages/research/src) holds instructions for Claude that Markets and Filings share, and [`packages/market-data`](packages/market-data/src) is where Markets gets its prices. The code for a source of stock prices called Tiingo is there, but it isn't part of the released app.
 
 ## Building an app yourself
 

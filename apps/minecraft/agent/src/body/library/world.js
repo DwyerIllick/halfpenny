@@ -1,6 +1,7 @@
 import pf from 'mineflayer-pathfinder';
 import Vec3 from 'vec3';
 import * as mc from '../../utils/mcdata.js';
+import { counts } from '../self.js';
 
 
 export function getNearestFreeSpace(bot, size=1, distance=8) {
@@ -358,16 +359,7 @@ export function getInventoryCounts(bot) {
      * let oakLogCount = inventory['oak_log'];
      * let hasWoodenPickaxe = inventory['wooden_pickaxe'] > 0;
      **/
-    let inventory = {};
-    for (const slot of bot.inventory.slots) {
-        if (slot != null && slot.name) {
-            if (inventory[slot.name] == null) {
-                inventory[slot.name] = 0;
-            }
-            inventory[slot.name] += slot.count;
-        }
-    }
-    return inventory;
+    return counts(bot);
 }
 
 

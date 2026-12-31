@@ -10,8 +10,10 @@ const settings = {
     bot_view_distance: 8,
     block_place_delay: 0,
     narrate_behavior: false,
-    spawn_timeout: 60,
+    spawn_timeout: 90,
     personality: {},
     permissions: {},
+    place: null, // {kind, name, host, port, realm, known}: which world the app sent it to
+    webSearch: true,
 };
 export default settings;

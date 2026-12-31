@@ -6,6 +6,8 @@ import { makeSandbox } from '../../body/library/sandbox.js';
 import { addInterruptChecks, lintCode, makeTick } from '../../body/code_tools.js';
 import * as world from '../../body/library/world.js';
 import { Vec3 } from 'vec3';
+import { freshen } from '../../body/self.js';
+import { aim, plainly } from './basics.js';
 import { checkParams, substitute } from './schema.js';
 import { snapshot, evaluateCheck, describeDiff } from './checks.js';
 import { BUILTIN_IMPLS } from './builtins.js';
@@ -36,6 +38,8 @@ export function blockDropsFor(bot) {
 }
 
 const SETTLE_MS = 2000;
+// the body's habits know these by name: a fight is not broken off to eat, and a walk is not to flee where there is nowhere to hide
+const LABELS = { attack: 'action:attack', go_to: 'action:goTo', go_to_place: 'action:goTo' };
 
 export class SkillRunner {
     constructor(agent, library, { onProgress = null } = {}) {
@@ -103,26 +107,34 @@ export class SkillRunner {
         const pc = checkParams(meta.params, rawParams);
         if (!pc.ok) return { ok: false, error: `bad params for ${name}: ${pc.errors.join('; ')}`, output: '', interrupted: false, events: [] };
         const params = pc.params;
+        for (const [key, s] of Object.entries(meta.params?.properties ?? {})) if (s.format === 'target' && typeof params[key] === 'string') params[key] = aim(this.bot, params[key], ctx.requester);
         const depth = ctx.depth || 0;
+        if (!depth) await freshen(this.bot, { busy: !this.agent.isIdle?.() }).catch(() => {});
         const before = this.takeSnapshot();
         const started = Date.now();
         let output = '';
         let error = null;
         let interrupted = false;
+        let said = null; // what a command's own log says it did
+        let outcome = null; // what a builtin says came of it: {ok, told, error}
 
         const stopProgress = this._watchProgress(meta, params, ctx, before);
         try {
             if (meta.kind === 'builtin' && meta.command) {
                 if (depth > 0) throw new Error(`${name} is a builtin command; inside a skill call the skills.* function directly`);
                 const res = await executeCommand(this.agent, { name: meta.command, params });
-                if (res === undefined && this.bot.interrupt_code) interrupted = true;
+                // a command that was cut short gives nothing back. The bot's own mark for that is wiped by then
+                if (res === undefined) interrupted = true;
                 output = res || '';
+                // a command that did nothing useful gives false. Its last words say why
+                if (this.agent.action_returned === false && !interrupted && meta.success_check == null) outcome = { ok: false, error: plainly(lastReason(output)) };
+                else if (!interrupted) said = lastSuccess(output);
             } else {
-                const body = await this._body(meta, entry.code ?? ctx.code, params, ctx, depth);
+                const code = await this._body(meta, entry.code ?? ctx.code, params, ctx, depth), body = async () => { const r = await code(); if (meta.kind === 'builtin' && typeof r?.ok === 'boolean') outcome = r; };
                 if (depth > 0) {
                     await body();
                 } else {
-                    const res = await this.agent.actions.runAction(`action:skill:${name}`, body, { timeout: this.timeoutMinutes(meta) });
+                    const res = await this.agent.actions.runAction(LABELS[name] ?? `action:skill:${name}`, body, { timeout: this.timeoutMinutes(meta) });
                     output = res.message || '';
                     interrupted = !!res.interrupted;
                     if (res.timedout) error = `timed out after ${Math.round(this.timeoutMinutes(meta))} min`;
@@ -135,26 +147,30 @@ export class SkillRunner {
         } finally {
             stopProgress();
         }
+        // it was done before something cut in: doing it again would do it twice
+        if (interrupted && outcome?.ok) interrupted = false;
 
         const durationMs = Date.now() - started;
         const checkParamsWithCtx = { ...params, requester: ctx.requester };
         let after = this.takeSnapshot();
         let check = evaluateCheck(meta.success_check, this.checkContext(before, after, checkParamsWithCtx, ctx.extra));
         // the server's inventory/position updates can lag the action by a few ticks: let them settle before failing
-        for (let waited = 0; !check.pass && !error && !interrupted && waited < SETTLE_MS; waited += 250) {
+        for (let waited = 0; !check.pass && !error && !interrupted && outcome?.ok !== false && waited < SETTLE_MS; waited += 250) {
             await new Promise(r => setTimeout(r, 250));
             after = this.takeSnapshot();
             check = evaluateCheck(meta.success_check, this.checkContext(before, after, checkParamsWithCtx, ctx.extra));
         }
         let ok = !error && !interrupted && check.pass;
-        if (ok && meta.success_check == null && FAILURE_RE.test(output.split('\n').slice(-6).join('\n'))) {
+        if (ok && outcome?.ok === false) { ok = false; error = outcome.error || 'it did not work'; }
+        if (ok && meta.success_check == null && !outcome && FAILURE_RE.test(output.split('\n').slice(-6).join('\n'))) {
             ok = false;
             error = 'output reports a failure: ' + output.split('\n').filter(l => FAILURE_RE.test(l)).slice(-2).join(' | ').slice(0, 200);
         }
         const reason = error || (interrupted ? 'interrupted' : (!check.pass ? `check failed: ${check.details.join('; ')}` : null));
         // an interrupted run says nothing about the skill
         const events = (interrupted || ctx.noStats) ? [] : this.library.recordRun(name, { ok, durationMs, reason });
-        return { ok, interrupted, output, check, durationMs, error: ok ? null : reason, events, before, after, diff: describeDiff(before, after), params };
+        return { ok, interrupted, output, check, durationMs, error: ok ? null : reason, events, before, after, diff: describeDiff(before, after), params, ...(ok && meta.success_check != null ? { shown: check.details.slice(0, 12).join('; ') } : {}),
+            ...((outcome?.told ?? said) && ok ? { told: outcome?.told ?? said } : {}), ...(outcome?.code ? { code: outcome.code } : {}), ...(outcome?.refused ? { refused: true } : {}), ...(outcome?.partly ? { partly: true } : {}) };
     }
 
     async _body(meta, code, params, ctx, depth) {
@@ -200,6 +216,18 @@ export class SkillRunner {
         }, 2000);
         return () => clearInterval(timer);
     }
+}
+
+/** What a log says was done, in the companion's words: "Successfully took 3 bread from the chest." */
+export function lastSuccess(output) {
+    const line = String(output || '').split('\n').map((l) => l.trim()).filter((l) => /^(?:Successfully|Collected|Took|Placed|Crafted|Smelted|You (?:are|have|slept|moved|placed|stayed)|Moved|Slept|Traded|Filled|Stayed|Reached|Dug|Used)\b/i.test(l) && !FAILURE_RE.test(l)).at(-1);
+    return line ? plainly(line.replace(/^Successfully /i, '').replace(/\b([a-z]+(?:_[a-z]+)+)\b/g, (w) => w.replace(/_/g, ' '))).slice(0, 160) : null;
+}
+
+/** The line of a log that says why, or its last line. */
+export function lastReason(output) {
+    const lines = String(output || '').split('\n').map((l) => l.trim()).filter((l) => l && !/^Action output/.test(l));
+    return (lines.filter((l) => FAILURE_RE.test(l)).at(-1) ?? lines.at(-1) ?? 'it did not work').slice(0, 200);
 }
 
 export function findInventoryGoal(check, blockDrops) {

@@ -73,6 +73,13 @@ export function checkParams(schema, input = {}) {
         }
         if ((s.type === 'integer' || s.type === 'number') && typeof v === 'string' && v.trim() !== '' && !isNaN(Number(v))) v = Number(v);
         if (s.type === 'boolean' && typeof v === 'string' && /^(true|false)$/i.test(v)) v = v.toLowerCase() === 'true';
+        // a plain word for a target ("Ann", "cow", "10 64 -3") is looked up when it runs
+        if (s.format === 'target' && typeof v === 'string' && v.trim()) { out[key] = v.trim(); continue; }
+        // a position is a position, whichever way it is written
+        if (s.format === 'target' && v && typeof v === 'object') {
+            const at = Array.isArray(v) ? v : Array.isArray(v.position) ? v.position : [v.x, v.y, v.z].every((n) => n !== undefined) ? [v.x, v.y, v.z] : null;
+            if (at?.length === 3 && at.every((n) => Number.isFinite(Number(n)))) { out[key] = { block_loc: at.map((n) => Math.floor(Number(n))) }; continue; }
+        }
         if (!typeOk(s.type, v)) { errors.push(`param "${key}" should be ${s.type}`); continue; }
         if (s.enum && !s.enum.includes(v)) { errors.push(`param "${key}" must be one of ${s.enum.join(', ')}`); continue; }
         if (typeof v === 'number') {

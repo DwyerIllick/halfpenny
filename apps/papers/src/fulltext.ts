@@ -5,6 +5,9 @@ type Node = { type: string; name?: string; data?: string; attribs?: Record<strin
 const SKIP = new Set(["table-wrap", "fig", "fig-group", "disp-formula", "ref-list", "supplementary-material", "table-wrap-foot", "graphic", "media", "tex-math", "object-id"]);
 const BLOCK = new Set(["p", "title", "list-item", "disp-quote", "sec"]);
 const BACK = /^(supplement|acknowledg|abbreviation|author.{0,3} contribution|contributor|institutional review|informed consent|data (?:availability|sharing)|availability of|conflicts? of|competing|declaration|funding|financial|footnote|associated data|ethic|disclosure|publisher|references|about the author)/i;
+/** Who paid and who might gain. Kept apart from the rest of the back matter, because readers ask for it. */
+const MONEY = /fund|financ|competing|conflicts? of|declaration|disclos|acknowledg|\bcoi\b|support/i;
+export const PAID = "Funding and interests";
 const tidy = (s: string) => s.replace(/[[(]\s*(?:[,;–-]\s*)*[\])]/g, "").replace(/\s+([.,;:)])/g, "$1").replace(/\s+/g, " ").trim();
 
 /** Reads an article in JATS, the XML format journals use, into sections. References, tables and figures are left out. */
@@ -16,21 +19,29 @@ export function jatsSections(xml: string): Section[] {
     if (!n.children || SKIP.has(n.name ?? "") || (n.name === "xref" && n.attribs?.["ref-type"] === "bibr")) return "";
     const t = n.children.map(text).join(""); return BLOCK.has(n.name ?? "") ? ` ${t} ` : t;
   };
+  const titleOf = (n: Node) => { const x = n.children?.find((c) => c.name === "title"); return x ? tidy(text(x)) : ""; };
   const out: Section[] = [], body = find(root, "body"), stray: string[] = [];
   for (const c of body?.children ?? []) {
     if (c.name !== "sec") { stray.push(text(c)); continue; }
     const title = c.children?.find((x) => x.name === "title"), t = tidy((c.children ?? []).filter((x) => x !== title).map(text).join(" "));
     const name = title ? tidy(text(title)).replace(/^[\d.]+\s*/, "") : ""; if (t && !BACK.test(name)) out.push({ title: name, text: t });
   }
+  const money: string[] = [], keep = (n: Node) => { for (const c of n.children ?? []) {
+    if (c.name === "body" || c.name === "ref-list") { if (c.name === "body") for (const x of c.children ?? []) if (x.name === "sec" && MONEY.test(titleOf(x)) && BACK.test(titleOf(x))) money.push(tidy(text(x))); continue; }
+    const kind = `${c.attribs?.["fn-type"] ?? ""} ${c.attribs?.["notes-type"] ?? ""} ${c.attribs?.["sec-type"] ?? ""} ${titleOf(c)}`;
+    if (c.name === "funding-statement" || c.name === "ack" || (["fn", "notes", "sec"].includes(c.name ?? "") && MONEY.test(kind))) money.push(tidy(text(c))); else keep(c);
+  } };
+  keep(root); const paid = [...new Set(money)].filter((x, i, l) => x && !l.some((y, k) => k !== i && y.includes(x) && (y !== x || k < i))).join(" ");
+  if (paid) out.push({ title: PAID, text: paid.slice(0, 4000) });
   const loose = tidy(stray.join(" ")); if (loose) out.unshift({ title: "", text: loose });
   return out;
 }
 
-const HEADING = /^\s*(?:(?:\d+|[IVX]+)\.?\d*\.?\s+)?(abstract|introduction|background|related work|(?:materials? and |data and )?methods?|methodology|(?:data|study design|experimental (?:setup|design)|experiments?|participants)|results(?: and discussion)?|findings|evaluation|discussion|limitations?|threats to validity|conclusions?(?: and [a-z ]+)?|references|bibliography|acknowledge?ments?|appendix)\s*:?\s*$/i;
+const HEADING = /^\s*(?:(?:\d+|[IVX]+)\.?\d*\.?\s+)?(abstract|introduction|background|related work|(?:materials? and |data and )?methods?|methodology|(?:data|study design|experimental (?:setup|design)|experiments?|participants)|results(?: and discussion)?|findings|evaluation|discussion|limitations?|threats to validity|conclusions?(?: and [a-z ]+)?|references|bibliography|acknowledge?ments?|funding(?: (?:statement|sources?|information))?|(?:conflicts?|declarations?) of (?:competing )?interests?|competing interests?|disclosures?|appendix)\s*:?\s*$/i;
 /** Splits text taken from a PDF at lines that look like headings, and stops at the reference list. */
 export function pdfSections(text: string): Section[] {
   const out: Section[] = []; let now: Section = { title: "", text: "" }, seen = 0;
-  const push = () => { if (BACK.test(now.title)) return; const t = now.text.replace(/(\p{L})[-\u00ad]\n(\p{Ll})/gu, "$1$2").replace(/\s+/g, " ").trim(); if (t) out.push({ title: now.title, text: t }); };
+  const push = () => { if (BACK.test(now.title) && !MONEY.test(now.title)) return; const t = now.text.replace(/(\p{L})[-\u00ad]\n(\p{Ll})/gu, "$1$2").replace(/\s+/g, " ").trim(); if (t) out.push(BACK.test(now.title) ? { title: PAID, text: t.slice(0, 2000) } : { title: now.title, text: t }); };
   for (const line of text.replace(/\r/g, "").split("\n")) {
     const h = line.length < 60 && line.match(HEADING); seen += line.length + 1;
     if (h && /^(references|bibliography)$/i.test(h[1]!) && seen > text.length * 0.3) break;
@@ -71,7 +82,7 @@ export function excerpt(sections: Section[], budget = 9000): string {
   return cut(parts.filter(Boolean).join("\n\n"), budget + 1200);
 }
 /** The passages of a paper that share the most words with a question. */
-export function passagesFor(sections: Section[], words: string[], n = 2, size = 700): string[] {
+export function passagesFor(sections: Section[], words: string[], n = 2, size = 700, least = 2): string[] {
   const pieces = sections.flatMap((s) => { const out: string[] = []; for (let i = 0; i < s.text.length; i += size) out.push(s.text.slice(i ? s.text.lastIndexOf(" ", i) + 1 : 0, i + size)); return out; });
-  return pieces.map((t, i) => { const l = t.toLowerCase(); return { t, i, k: words.filter((w) => l.includes(w)).length }; }).filter((x) => x.k > 1).sort((a, b) => b.k - a.k || a.i - b.i).slice(0, n).map((x) => x.t);
+  return pieces.map((t, i) => { const l = t.toLowerCase(); return { t, i, k: words.filter((w) => l.includes(w)).length }; }).filter((x) => x.k >= Math.min(least, words.length)).sort((a, b) => b.k - a.k || a.i - b.i).slice(0, n).map((x) => x.t);
 }

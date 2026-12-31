@@ -170,6 +170,7 @@ export class ActionManager {
             this.agent.clearBotLogs();
 
             this.executing = true;
+            this.timedout = false; // of this action, not of one before it
             this.currentActionLabel = actionLabel;
             this.currentActionFn = actionFn;
 
@@ -190,8 +191,9 @@ export class ActionManager {
 
             // get bot activity summary
             let output = this.getBotOutputSummary();
-            let interrupted = this.agent.bot.interrupt_code;
             let timedout = this.timedout;
+            // out of time is not the same as being interrupted, after which it would simply start again
+            let interrupted = this.agent.bot.interrupt_code && !timedout;
             this.agent.clearBotLogs();
 
             // if not interrupted and not generating, emit idle event
@@ -220,12 +222,13 @@ export class ActionManager {
                 'Error: ' + err + '\n' +
                 'Stack trace:\n' + stack+'\n';
 
-            let interrupted = this.agent.bot.interrupt_code;
+            let timedout = this.timedout;
+            let interrupted = this.agent.bot.interrupt_code && !timedout;
             this.agent.clearBotLogs();
             if (!interrupted) {
                 this.agent.bot.emit('idle');
             }
-            return { success: false, message, interrupted, timedout: false };
+            return { success: false, message, interrupted, timedout };
         }
     }
 

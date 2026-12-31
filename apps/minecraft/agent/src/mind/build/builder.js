@@ -147,7 +147,7 @@ export class Builder {
             if (!template) this.saveDesign(bp);
             this.d.extensions.memory?.setPlace(`${requester}'s ${name}`.slice(0, 40), new Vec3(origin.x + 1, origin.y + 1, origin.z + 1), requester);
             this.d.say(`built it! ${pct}% matches the plan`);
-            return { ok: true, durationMs: Date.now() - started, ratio, announced: true };
+            return { ok: true, durationMs: Date.now() - started, ratio, announced: true, told: `built the ${name} at ${origin.x} ${origin.y} ${origin.z}: checked block by block, ${pct}% of it stands as planned${ratio < 1 && stillMissing.length ? ` (not right: ${summarize(stillMissing)})` : ''}` };
         }
         const what = summarize(stillMissing);
         return fail(`only ${pct}% matches the plan (missing: ${what})`);

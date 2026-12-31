@@ -15,6 +15,13 @@ if (system.startsWith("You keep a reader's standing preferences")) { const now =
 if (system.includes("studies|app")) { await wait(50); end(JSON.stringify({ kind: /from now on|this app/i.test(asked) ? "app" : "studies", claim: asked.slice(0, 100), field: "other", queries: ["creatine memory"] })); process.exit(0); }
 const web = argv.includes("WebSearch,WebFetch"), low = argv[argv.indexOf("--effort") + 1] === "low";
 if (web) for (let i = 0; i < Number(env.FAKE_STEPS ?? 6) / (low ? 3 : 1); i++) { say({ type: "assistant", message: { content: [{ type: "tool_use", name: i % 2 ? "WebFetch" : "WebSearch", input: i % 2 ? { url: `https://example.org/${i}` } : { query: `made-up search ${i}` } }] } }); await wait(60); }
+// A question can hold {{use tool_name {"argument": 1}}} to have one of the app's own tools used, in order.
+const toolsAt = argv.indexOf("--mcp-config");
+if (toolsAt > 0) {
+  const { url, headers } = JSON.parse((await import("node:fs")).readFileSync(argv[toolsAt + 1], "utf8")).mcpServers.app, rpc = async (method, params) => (await (await fetch(url, { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) })).json()).result;
+  const said = []; for (const m of asked.matchAll(/\{\{use (\w+) (\{.*?\})\}\}/g)) { const args = JSON.parse(m[2]); say({ type: "assistant", message: { content: [{ type: "tool_use", name: `mcp__app__${m[1]}`, input: args }] } }); const r = await rpc("tools/call", { name: m[1], arguments: args }); said.push(`${r.isError ? "PROBLEM: " : ""}${r.content[0].text}`); }
+  if (said.length) { const t = `Tool results: ${said.join(" | ").slice(0, 3000)}`; say({ type: "stream_event", event: { type: "content_block_delta", delta: { type: "text_delta", text: t } } }); end(t); process.exit(0); }
+}
 const words = "the company reported **strong** results and investors [raised](https://example.org/1) their estimates of profits, which moved the price within minutes of the news".split(" ");
 let text = system.includes("[[look:yes]]") ? "[[look:yes]]\n" : ""; if (system.includes("[[remember]]") && /from now on|in the future/i.test(asked)) text += "[[remember]]\nI will use everyday words from now on, and you can see that under Personalization.\n\n";
 const piece = (s) => say({ type: "stream_event", event: { type: "content_block_delta", delta: { type: "text_delta", text: s } } }); if (text) piece(text);

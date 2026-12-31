@@ -26,6 +26,7 @@ export class DiskCache {
     try { writeFileSync(`${f}.tmp`, value, { mode: 0o600 }); renameSync(`${f}.tmp`, f); } catch { return; /* a full disk only costs us the cache */ }
     if (++this.writes % 20 === 0) this.trim();
   }
+  drop(key: string) { rmSync(this.at(key), { force: true }); }
   trim() {
     const files = readdirSync(this.dir).flatMap((n) => { try { const f = path.join(this.dir, n), s = statSync(f); return [{ f, size: s.size, used: Math.max(s.atimeMs, s.mtimeMs) }]; } catch { return []; } });
     let total = files.reduce((n, x) => n + x.size, 0);
@@ -53,6 +54,7 @@ export class Queue {
   }
 }
 
+export const SPENT = "Free requests for today are used up";
 export class SourceError extends Error { readonly status: number; constructor(status: number, message: string) { super(message); this.status = status; } }
 export interface GetOptions { queue: Queue; signal?: AbortSignal; maxAgeMs?: number; maxBytes?: number; timeoutMs?: number; headers?: Record<string, string> }
 const DAY = 86_400_000;
@@ -65,18 +67,20 @@ export class Fetcher {
   async bytes(url: string, o: GetOptions): Promise<Buffer> {
     const hit = this.cache.get(url, o.maxAgeMs ?? DAY); if (hit) return hit;
     for (let round = 0; ; round++) {
-      const r = await o.queue.add(async (): Promise<{ body: Buffer } | { status: number; after: number }> => {
+      const r = await o.queue.add(async (): Promise<{ body: Buffer } | { status: number; after: number; spent: boolean }> => {
         const res = await this.fetch(url, { headers: { ...o.headers, "User-Agent": AGENT }, signal: AbortSignal.any([AbortSignal.timeout(o.timeoutMs ?? 12_000), ...(o.signal ? [o.signal] : [])]) });
-        if (!res.ok) { await res.body?.cancel(); return { status: res.status, after: Number(res.headers.get("retry-after")) || 1 }; }
+        if (!res.ok) { await res.body?.cancel(); return { status: res.status, after: Number(res.headers.get("retry-after")) || 1, spent: res.headers.get("x-ratelimit-remaining") === "0" }; }
         const chunks: Uint8Array[] = []; let size = 0;
         for await (const c of res.body as unknown as AsyncIterable<Uint8Array>) { size += c.length; if (size > (o.maxBytes ?? 12e6)) throw new SourceError(0, "That file is too large."); chunks.push(c); }
         return { body: Buffer.concat(chunks) };
       }, o.signal);
       if ("body" in r) { this.cache.set(url, r.body); return r.body; }
-      if ([429, 502, 503].includes(r.status) && round === 0 && r.after <= 4) { await new Promise((x) => setTimeout(x, r.after * 1000)); continue; }
-      throw new SourceError(r.status, r.status === 429 ? "Asked too often" : `Answered with error ${r.status}`);
+      if ([429, 502, 503].includes(r.status) && round === 0 && r.after <= 4 && !r.spent) { await new Promise((x) => setTimeout(x, r.after * 1000)); continue; }
+      throw new SourceError(r.status, r.status === 429 ? (r.spent ? SPENT : "Asked too often") : `Answered with error ${r.status}`);
     }
   }
+  drop(url: string) { this.cache.drop(url); }
   async text(url: string, o: GetOptions) { return (await this.bytes(url, o)).toString("utf8"); }
-  async json(url: string, o: GetOptions): Promise<any> { return JSON.parse(await this.text(url, o)); }
+  /** An answer that isn't JSON, such as an error page sent as a success, is not kept, so the next try asks again. */
+  async json(url: string, o: GetOptions): Promise<any> { try { return JSON.parse(await this.text(url, o)); } catch (e) { if (e instanceof SyntaxError) { this.cache.drop(url); throw new SourceError(0, "The answer couldn't be read"); } throw e; } }
 }

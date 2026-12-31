@@ -1,3 +1,4 @@
+import { BASICS } from './basics.js';
 // The skill library on disk: <name>.json says what a skill is, who wrote it and where it came from, and
 // <name>.js holds its code. Old versions are in .versions/<name>/v<N>.{json,js}.
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync, copyFileSync, rmSync } from 'fs';
@@ -15,6 +16,8 @@ function atomicWrite(file, text) {
     writeFileSync(tmp, text);
     renameSync(tmp, file);
 }
+
+const BASIC = new Set(['obtain_item', 'build_blueprint', 'fill_blocks', 'take_from_chest', ...BASICS.map(b => b.name)]);
 
 export class SkillLibrary {
     constructor(dir) {
@@ -157,7 +160,9 @@ export class SkillLibrary {
     /** The compact index for the planner: all live skills when few, else the best matches. */
     index(request, { max = 40, prefilter = 25 } = {}) {
         const live = this.live();
-        const chosen = live.length > max ? this.rank(request, { limit: prefilter }).map(r => r.meta) : live;
+        // the everyday ones are always there: they are what most plans need
+        const picked = live.length > max ? this.rank(request, { limit: prefilter }).map(r => r.meta) : live;
+        const chosen = live.length > max ? [...new Set([...live.filter(m => BASIC.has(m.name)), ...picked])] : picked;
         return chosen.map(indexLine).join('\n');
     }
 }

@@ -1,7 +1,8 @@
 import { runClaude, type RunEvent, type RunOptions, type Usage } from "@suite/engine";
 import type { ClaudeUse } from "./types.ts";
+import { mayRead, scrub, searchSystem, SEARCHES_AN_HOUR } from "./web.ts";
 
-export interface Question { purpose: string; model: string; effort: string; limitMs: number; system: string; prompt: string; /** Program-read answers go without the user's preferences. */ plain?: boolean }
+export interface Question { purpose: string; model: string; effort: string; limitMs: number; system: string; prompt: string; /** Program-read answers go without the user's preferences. */ plain?: boolean; /** Only for a search: see search(). */ web?: boolean }
 export interface Refusal { kind: string; message: string; until?: number }
 interface Options {
   /** 0 means no limit. */
@@ -18,11 +19,13 @@ const HOUR = 3_600_000, MINUTE = 60_000, AT_ONCE = 3, A_MINUTE = 20, LONGEST_WAI
 const refuse = (kind: string, message: string, until?: number): Refusal => ({ kind, message, ...(until ? { until } : {}) });
 
 /**
- * Asks Claude for the companion. The questions carry words from strangers in a game, so Claude gets no tools at all,
+ * Asks Claude for the companion. The questions carry words from strangers in a game, so Claude gets no tools at all
+ * (only a search gets the web, and then nothing about the game),
  * and the owner can limit how many are asked: anyone in the world can make the companion think.
  */
 export class ClaudeBridge {
   private readonly o: Options;
+  private searched: number[] = [];
   private readonly now: () => number;
   private asked: number[] = [];
   private running = 0;
@@ -66,19 +69,32 @@ export class ClaudeBridge {
     if (this.day.date !== this.date()) this.day = { date: this.date(), count: 0 };
     this.day.count++;
     this.changed();
+    const off = new AbortController(), both = AbortSignal.any([signal, off.signal]);
     try {
       const model = q.model === "haiku" ? "haiku" : "sonnet", low = model === "haiku" || q.effort === "low";
-      for await (const e of (this.o.run ?? runClaude)({ prompt: q.prompt, system: q.system, model, plain: q.plain, effort: low ? "low" : this.o.thinking(), timeoutMs: Math.min(Math.max(q.limitMs, 10_000), 240_000), signal })) {
+      for await (const e of (this.o.run ?? runClaude)({ prompt: q.prompt, system: q.system, model, plain: q.plain, ...(q.web ? { web: "search" as const } : {}), effort: low ? "low" : this.o.thinking(), timeoutMs: Math.min(Math.max(q.limitMs, 10_000), 240_000), signal: both })) {
+        // a page can try to send it to the owner's router or another device at home
+        if (q.web && e.type === "read" && !mayRead(e.url)) { off.abort(); throw refuse("failed", "The search led to an address on the local network, so it was stopped."); }
         if (e.type === "usage") { this.noteReset(e.usage.resetsAt); this.o.onUsage(e.usage); }
         else if (e.type === "done") return e.text;
         else if (e.type === "error") {
           if (e.kind === "limit") this.pause();
           if (e.kind === "signed-out") { this.paused = { until: this.now() + 5 * MINUTE, why: "Claude Code isn't signed in on this computer." }; throw refuse("signed-out", this.paused.why, this.paused.until); }
-          throw refuse(e.kind, e.message, this.paused?.until);
+          throw refuse(e.kind, e.kind === "limit" && this.paused ? this.paused.why : e.message, this.paused?.until);
         }
       }
       throw refuse("failed", "Claude closed before answering.");
     } finally { this.running--; this.changed(); }
+  }
+
+  /** A search is a question of its own, in a run that knows nothing about the game or its people. See web.ts. */
+  async search(question: string, version: string, hide: string[], signal: AbortSignal): Promise<string> {
+    const now = this.now(), q = scrub(question, hide);
+    if (q.length < 3) throw refuse("failed", "There is nothing left to search for.");
+    this.searched = this.searched.filter((t) => now - t < HOUR);
+    if (this.searched.length >= SEARCHES_AN_HOUR) throw refuse("web-limit", "The companion has searched the web often enough this hour.", this.searched[0]! + HOUR);
+    this.searched.push(now);
+    return this.ask({ purpose: "search", model: "sonnet", effort: "low", limitMs: 90_000, system: searchSystem(version), prompt: `<question>\n${q}\n</question>`, plain: true, web: true }, signal);
   }
 
   private resetsAt: number | null = null;

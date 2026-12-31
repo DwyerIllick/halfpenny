@@ -12,7 +12,13 @@ import { sections } from "../src/sections.ts";
 import { attachments, companies, DiskCache, docUrl, findCompanies, goodContact, Sec, userAgent } from "../src/sec.ts";
 import type { Answer } from "../src/types.ts";
 import { clock, join, keepable, plainError } from "../src/trouble.ts";
-import { firstThenMore, write } from "../src/write.ts";
+import { firstThenMore, STOPPED, unlessStopped, write } from "../src/write.ts";
+import { goodRecent, goodSaved, mend } from "../src/check.ts";
+import { Desk, docsOf } from "../src/desk.ts";
+import { Library } from "../src/library.ts";
+import { SecError } from "../src/sec.ts";
+import { filingTools } from "../src/tools.ts";
+import type { Thread } from "../src/types.ts";
 
 const here = path.join(import.meta.dirname, "samples"), sample = (n: string) => gunzipSync(readFileSync(path.join(here, `${n}.gz`))).toString("utf8");
 const memo = new Map<string, ReturnType<typeof load>>();
@@ -138,4 +144,64 @@ describe("two answers", () => {
     const now = Date.parse("2026-01-05T15:00:00Z"), z = "America/New_York"; expect(plainError("limit", "x", now / 1000 + 2400, now, z)).toContain("It resets at 10:40 AM."); expect(plainError("limit", "x", now / 1000 + 3 * 86400, now, z)).toContain("It resets at 10:00 AM on Thursday, January 8.");
     expect(plainError("limit", "You've hit your limit · resets 3:45pm (America/New_York)", null, now, z)).toContain("it resets at 3:45pm."); expect(plainError("limit", "Usage limit reached", null, now, z)).toContain("didn’t say when");
   });
+});
+
+describe("reading the numbered parts", () => {
+  it("finds long titles that end in a period, and keeps an item's own name", () => {
+    const s = sections(clean(sample("bank-10k-2024.htm")).blocks, "10-K").sections.map((x) => x.key); for (const k of ["5", "7", "9", "12"]) expect(s).toContain(k);
+    expect(sections(clean(sample("medicis-10k-1999.htm")).blocks, "10-K").sections.at(-1)!.title).toMatch(/^Item 14\. Exhibits/);
+  });
+});
+describe("what Claude can do in the app", () => {
+  const pages: Record<string, string> = JSON.parse(readFileSync(path.join(here, "manifest.json"), "utf8")), asked: string[] = [], signal = new AbortController().signal;
+  const sec = (fail?: string) => ({ async get(url: string) { asked.push(url); if (fail) throw new SecError(fail as never, "SEC said no."); const f = pages[url]; if (!f) throw new SecError("missing" as never, "Missing."); return sample(f.replace(/\.gz$/, "")); } }) as unknown as Sec;
+  const setup = (answer: unknown = { shown: true }, fail?: string) => {
+    const a = newAnswer("reply") as Answer, t: Thread = { id: "t", when: 0, busy: true, title: "x", items: [a] }, did: [string, any][] = [], saved: string[] = [], lib = new Library(sec(fail));
+    const desk = new Desk({ lib, thread: t, answer: a, perform: async (n, args) => { did.push([n, args]); if (answer instanceof Error) throw answer; return answer; }, save: (c) => saved.push(c.name) }), tools = filingTools(desk);
+    return { a, t, did, saved, desk, lib, use: (n: string, args: Record<string, unknown> = {}) => tools.find((x) => x.name === n)!.run(args, signal) as Promise<string> };
+  };
+  it("opens a report, highlights checked words and refuses wrong ones", async () => {
+    const x = setup(), said = await x.use("open_report", { company: "AAPL", year: "2024" }); expect(said).toMatch(/^Report a: Apple Inc\./); expect(said).toContain("Risk Factors"); expect(x.did[0]![0]).toBe("open");
+    const n = x.desk.loaded.get("a")!.blocks.findIndex((b) => /a significant portion of its net sales from a single product/.test(b.text)), good = "generates a significant portion of its net sales from a single product";
+    const r = await x.use("highlight", { passages: [{ paragraph: "a3", words: good, why: "One product" }, { paragraph: `a${n}`, words: "sales come from many products", why: "wrong" }] });
+    expect(r).toContain(`the words stand there, not in a3`); expect(r).toMatch(/Not highlighted:\nThese words are not in/); expect(x.a.marks).toEqual([{ side: "a", from: n, to: n, why: "One product", text: good }]); expect(x.desk.acted).toBe(true);
+    await expect(x.use("highlight", { passages: [{ paragraph: `a${n}`, words: "nothing like it", why: "" }] })).rejects.toThrow("Nothing was highlighted"); expect(x.a.marks!.length).toBe(1);
+  }, 20_000);
+  it("reads and compares without moving the screen when asked to", async () => {
+    const x = setup(); await x.use("open_report", { company: "MSFT", year: "2025", show: false }); const from = x.desk.loaded.get("a")!.sections.find((s) => s.key === "1C")!.from, r = await x.use("what_changed", { from: `a${from}`, show: false });
+    expect(r).toMatch(/\[b\d+\]/); expect(r).toMatch(/\d reworded/); expect(await x.use("search_report", { words: "threat actors" })).toMatch(/\[a\d+\]/); expect(x.did).toEqual([]); expect(x.desk.acted).toBe(false);
+  }, 20_000);
+  it("tells Claude when the window did not show it", async () => { for (const w of [{ shown: false, why: "the reader is elsewhere." }, null, new Error("The window is closed.")]) { const x = setup(w), r = await x.use("open_report", { company: "AAPL", year: "2024" }); expect(r).toContain("not shown on the reader's screen"); expect(r).toContain("<contents"); expect(x.desk.acted).toBe(false); } }, 20_000);
+  it("explains what is missing, and never asks for the email in the chat", async () => {
+    const x = setup(); await expect(x.use("open_report", { company: "Zzyzx Widgets" })).rejects.toThrow("No company listed"); await expect(x.use("read_report", { from: "a1" })).rejects.toThrow("Open one with open_report"); await expect(x.use("open_report", { company: "AAPL", document: "../x" })).rejects.toThrow("file name");
+    const y = setup({ shown: true }, "contact"); await expect(y.use("open_report", { company: "AAPL" })).rejects.toThrow("Never ask for the address"); expect(y.a.needs).toBe("contact");
+  });
+  it("names a company in its steps, even when Claude gives a number", async () => { const x = setup(), label = (company: string) => filingTools(x.desk).find((t) => t.name === "open_report")!.label!({ company }); expect(label("0000320193")).toContain("the company"); await x.lib.companies(); for (const c of ["0000320193", "320193", "aapl"]) expect(label(c)).toBe("Opening Apple Inc.'s latest annual report"); });
+  it("stops after a sensible number of steps", async () => { const x = setup(); for (let i = 0; i < 45; i++) await x.use("find_company", { name: "apple" }); await expect(x.use("find_company", { name: "apple" })).rejects.toThrow("Write the answer now"); });
+  it("offers nothing that deletes, or that touches settings or the email, and only reading to a second answer", () => {
+    const x = setup(), names = filingTools(x.desk).map((t) => t.name); expect(names.join(" ")).not.toMatch(/delete|setting|contact|email|download/); const read = filingTools(x.desk, "read").map((t) => t.name); for (const n of ["highlight", "go_to", "change_screen", "save_company", "go_back"]) { expect(names).toContain(n); expect(read).not.toContain(n); }
+  });
+  it("copes with strange input to every tool", async () => { const x = setup(); await x.use("open_report", { company: "AAPL", year: "2024" }); for (const t of filingTools(x.desk)) for (const args of [undefined, null, {}, { company: {}, from: [], paragraph: -1, words: 5, passages: "x", report: "??", name: null }, { passages: [null, 3, {}] }]) try { expect(typeof (await t.run(args as never, signal))).toBe("string"); } catch (e) { expect((e as Error).message).not.toMatch(/undefined|not a function|Cannot read|not iterable/); } }, 30_000);
+  it("keeps older reports in the list when it is refreshed", async () => { const x = setup(), l = await x.lib.listing(831001); await x.lib.readOlder(l); const n = l.filings.length, left = l.older.length; l.at = 0; const m = await x.lib.listing(831001); expect(m).not.toBe(l); expect(m.filings.length).toBe(n); expect(m.older.length).toBe(left); });
+});
+describe("letters and links for several reports", () => {
+  const f = { a: new QuoteFinder([p("Apple sells phones to very many people.")]), b: new QuoteFinder([p("Buckle sells jeans to a good many people.")]) };
+  it("links each quote to its own report, and never to another one than it names", () => { const r = linkQuotes("[[a0|sells phones]] and [[z0|Buckle sells jeans to a good many people]] and [[a0|Buckle sells jeans to a good many people]]", f); expect(r.cites.map((c) => [c.id, c.ok])).toEqual([["a0", true], ["b0", true], ["a0", false]]); expect(r.text).toContain("filing.invalid/b/0/1"); });
+  it("waits quietly for a report that is still being opened, and drops links that lead nowhere", () => { expect(linkQuotes("[[k3|not here]]", f, true).text).toBe("“not here”"); expect(linkQuotes("See [Item 1C, Cybersecurity](#) and [this](https://e.test/a).", f).text).toBe("See Item 1C, Cybersecurity and [this](https://e.test/a)."); });
+});
+describe("damaged files", () => {
+  it("keeps what can be used of the settings", () => { expect(goodSaved(null)).toEqual([]); expect(goodSaved([{ cik: 5, name: "A" }, { cik: "x" }, 3])).toEqual([{ cik: 5, symbol: "", name: "A" }]); expect(goodRecent({ a: 1 })).toEqual([]); });
+  it("mends a conversation", () => {
+    const t = { id: "1", when: 1, busy: false, title: null, about: { kind: "passage", filing: { cik: 1 } }, docs: { a: { filing: 3 } }, items: [null, { type: "question", text: "q" }, { type: "answer", text: "a", phase: "reply", status: "done", marks: [{ side: "a", from: 2, to: 2, why: "w" }, { side: "??" }], cites: 4 }] } as unknown as Thread; mend(t);
+    expect(t.about).toBe(undefined); expect(docsOf(t)).toEqual({}); expect(t.items.length).toBe(2); expect((t.items[1] as Answer).marks!.length).toBe(1); expect((t.items[1] as Answer).activity).toEqual([]);
+  });
+});
+describe("answers that use the app", () => {
+  const quiet = { push() {}, usage() {} }, run = (l: RunEvent[]) => async function* () { yield* l; }, done = (text: string): RunEvent => ({ type: "done", text, sessionId: null, durationMs: 1 }), o: RunOptions = { system: "s", prompt: "p" };
+  it("drops planning aloud but keeps an answer written before a step", async () => {
+    const a = newAnswer("reply") as Answer; await write(a, o, {}, { ...quiet, run: run([{ type: "text", text: "I'll look." }, { type: "action", text: "Opening it" } as RunEvent, { type: "text", text: "Done." }, done("")]) }); expect(a.text).toBe("Done."); expect(a.activity).toContain("Opening it");
+    const b = newAnswer("reply") as Answer, long = `${"This is a real part of the answer. ".repeat(10)}`.trim(); await write(b, o, {}, { ...quiet, run: run([{ type: "text", text: long }, { type: "action", text: "Highlighting" } as RunEvent, { type: "text", text: "And the end." }, done("")]) }); expect(b.text).toBe(`${long}\n\nAnd the end.`);
+  });
+  it("leaves out the second answer when the first did what was asked", async () => { let deep = 0; const a = newAnswer("first") as Answer, b = newAnswer("more") as Answer; await firstThenMore(a, b, { quick: o, enough: () => true, deep: async () => { deep++; return { run: o, read: [] }; }, finders: () => ({}), signal: new AbortController().signal }, { ...quiet, run: run([{ type: "text", text: "Shown." }, done("")]) }); expect([deep, b.status, b.text]).toEqual([0, "done", ""]); });
+  it("stops at once while SEC is slow", async () => { const c = new AbortController(), w = unlessStopped(c.signal, new Promise(() => {})); c.abort(); await expect(w).rejects.toThrow(STOPPED); });
 });

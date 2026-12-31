@@ -3,6 +3,7 @@
 import '../../body/commands/index.js'; // must load before actions.js (circular import)
 import { actionsList } from '../../body/commands/actions.js';
 import { commandParamToSchema, normalizeMeta } from './schema.js';
+import { BASICS } from './basics.js';
 
 // meta and chat commands that are not world skills, or that the skill system replaces
 const SKIP = new Set(['!newAction', '!stop', '!stfu', '!restart', '!clearChat', '!setMode', '!goal', '!endGoal',
@@ -31,22 +32,13 @@ const EXTRAS = {
         preconditions: [{ note: 'needs a furnace (placed or in inventory), fuel and the items' }],
         effects: 'Inventory gains the smelted items.', stationary: true, timeout_s: 600,
     },
-    '!goTo': {
-        examples: ['go to Alex', 'walk to the nearest oak log', 'go to 100 64 -20'], timeout_s: 300,
-    },
-    '!givePlayer': { examples: ['give me 5 bread', 'hand over the iron'], timeout_s: 180 },
-    '!equip': { examples: ['hold your sword', 'equip the iron pickaxe'], stationary: true, timeout_s: 30 },
-    '!putInChest': { examples: ['put the cobblestone in the chest', 'store your logs'], timeout_s: 180 },
     '!takeFromChest': { examples: ['take bread from the chest'], timeout_s: 180 },
     '!placeHere': { examples: ['place a torch here', 'put a crafting table down'], stationary: true, timeout_s: 60 },
     '!fillBlocks': { examples: ['fill this area with dirt', 'make a 3x3 cobblestone platform at 10 64 10'], timeout_s: 600 },
-    '!attack': { examples: ['kill that zombie', 'attack the nearest cow'], timeout_s: 180 },
     '!goToBed': { examples: ['go to sleep', 'sleep in the bed'], timeout_s: 120 },
     '!stay': { examples: ['stay here', 'wait here for a minute'], stationary: true },
     '!digDown': { examples: ['dig down 10 blocks', 'dig straight down'], timeout_s: 300 },
     '!goToSurface': { examples: ['go back up to the surface'], timeout_s: 300 },
-    '!consume': { examples: ['eat some bread', 'eat something'], stationary: true, timeout_s: 30 },
-    '!discard': { examples: ['drop the dirt', 'throw away the rotten flesh'], stationary: true, timeout_s: 30 },
     '!moveAway': { success_check: { moved: { min: 2 } }, examples: ['move away', 'get out of the way'], timeout_s: 120 },
 };
 
@@ -70,6 +62,7 @@ export function commandToMeta(cmd) {
 
 // the companion's own builtins: implemented in builtins.js
 export const CUSTOM_BUILTINS = [
+    ...BASICS,
     {
         name: 'remember_place', impl: 'remember_place',
         description: 'Remember the current position (or the requester\'s) under a name, like "home" or "the mine".',
@@ -127,10 +120,13 @@ export function seedLibrary(library) {
         if (!cur) { library.save(meta); added.push(meta.name); return; }
         if (cur.created_by !== 'seed') return; // a synthesized replacement owns this name now
         const fresh = { ...cur, ...pick(meta, DEFINITION_FIELDS) };
+        if (meta.impl) delete fresh.command; // one that used to be a command
+        // the record belongs to what the skill was: one that works another way now starts anew
+        if ((cur.impl ?? cur.command) !== (fresh.impl ?? fresh.command)) { fresh.stats = undefined; fresh.status = 'active'; Object.assign(fresh, normalizeMeta({ ...fresh, stats: {} })); }
         if (JSON.stringify(pick(cur, DEFINITION_FIELDS)) !== JSON.stringify(pick(fresh, DEFINITION_FIELDS))) library.save(fresh);
     };
     for (const cmd of actionsList) {
-        if (SKIP.has(cmd.name) || cmd.operatorOnly) continue;
+        if (SKIP.has(cmd.name) || cmd.operatorOnly || BASICS.some((b) => b.name === snake(cmd.name))) continue;
         upsert(commandToMeta(cmd));
     }
     for (const b of CUSTOM_BUILTINS) upsert(normalizeMeta({ version: 1, kind: 'builtin', status: 'active', created_by: 'seed', calls: [], ...INCLUDED, ...b }));

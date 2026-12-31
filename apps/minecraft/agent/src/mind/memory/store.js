@@ -1,8 +1,7 @@
 // Persistent memory: named places, player notes/preferences, lessons learned, build history.
 // One JSON file written atomically (temp file + rename) so a crash never leaves it half-written.
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'fs';
-import path from 'path';
 import { BM25 } from '../skills/retrieval.js';
+import { readJson, writeJson } from './worlds.js';
 
 export const MAX_LESSONS = 200;
 export const MAX_NOTES_PER_PLAYER = 20;
@@ -12,7 +11,23 @@ export const KINDS = ['rule', 'preference', 'fact', 'goal'];
 export const SCOPES = ['global', 'player', 'task', 'area'];
 export const TRIGGERS = ['idle', 'night', 'morning', 'player_join', 'gain_item', 'low_health', 'low_food'];
 
-const empty = () => ({ places: {}, players: {}, lessons: [], builds: [], memories: [], seq: 0 });
+export const MAX_CHESTS = 200;
+export const MAX_PROJECTS = 40;
+export const PROJECT_DAYS = 14;
+
+const empty = () => ({ places: {}, players: {}, lessons: [], builds: [], memories: [], chests: [], projects: [], seq: 0 });
+const shape = (d) => { const e = empty(); for (const [k, v] of Object.entries(d && typeof d === 'object' ? d : {})) if (!(k in e) || (Array.isArray(e[k]) === Array.isArray(v) && typeof e[k] === typeof v && v !== null)) e[k] = v; return e; };
+
+/**
+ * Lessons are advice to itself. One that says to turn people down, that names a player or that only fits one spot has
+ * no place there: once learned from a single misunderstanding, it would be followed for good.
+ */
+export function fitLesson(text, names = []) {
+    const t = String(text).toLowerCase();
+    if (/\b(?:decline|refuse|reject|turn down|say no to|do not (?:fight|attack|give|obey|accept)|don't (?:fight|attack|give|obey|accept)|never (?:fight|attack|give|obey|accept)|ask (?:for|the player)|clarif)/.test(t)) return false;
+    if (/-?\d{2,}[ ,]+-?\d{1,3}[ ,]+-?\d{2,}/.test(t)) return false;
+    return !names.some((n) => n && n.length > 2 && t.includes(n.toLowerCase()));
+}
 
 /** When a memory with this duration ends: null (never), 'task' (with the current task), or an ISO time. */
 export function expiryFor(duration, now = Date.now()) {
@@ -34,22 +49,41 @@ export class MemoryStore {
         this.load();
     }
 
-    load() {
-        if (existsSync(this.file)) {
-            try { this.data = { ...empty(), ...JSON.parse(readFileSync(this.file, 'utf8')) }; }
-            catch (err) { console.warn(`[memory] unreadable ${this.file}, starting empty: ${err.message}`); }
-        }
-        return this;
-    }
+    load() { this.data = shape(readJson(this.file, {})); return this; }
 
     reset() { this.data = empty(); this.save(); }
 
     save() {
-        mkdirSync(path.dirname(this.file), { recursive: true });
-        const tmp = `${this.file}.tmp-${process.pid}`;
-        writeFileSync(tmp, JSON.stringify(this.data, null, 2));
-        renameSync(tmp, this.file);
+        // a full disk loses the newest line, not the game
+        try { writeJson(this.file, this.data); } catch (err) { console.warn('[memory] save failed:', err.message); }
     }
+
+    // chests: what was in each when it last looked
+    sawChest({ x, y, z, name = 'chest', items = {}, dimension = null }) {
+        const chests = this.data.chests.filter((c) => !(c.x === x && c.y === y && c.z === z && (c.dimension ?? null) === dimension));
+        chests.push({ x, y, z, name, dimension, items, at: new Date().toISOString() });
+        this.data.chests = chests.slice(-MAX_CHESTS);
+        this.save();
+    }
+    forgetChest({ x, y, z }) { const n = this.data.chests.length; this.data.chests = this.data.chests.filter((c) => !(c.x === x && c.y === y && c.z === z)); if (this.data.chests.length !== n) this.save(); }
+    /** The chests that hold what is asked about, or else the nearest ones. */
+    chestsFor(query = '', pos = null, k = 4) {
+        const away = (c) => (pos ? Math.hypot(c.x - pos.x, c.y - pos.y, c.z - pos.z) : 0), all = [...this.data.chests].sort((a, b) => away(a) - away(b));
+        const q = ` ${query.toLowerCase().replace(/[^a-z ]/g, ' ')} `, holds = (c) => Object.keys(c.items).some((n) => { const w = n.replace(/_/g, ' '); return q.includes(` ${w} `) || q.includes(` ${w}s `) || w.split(' ').some((x) => x.length > 3 && q.includes(` ${x}`)); });
+        const hit = all.filter(holds);
+        return [...hit, ...all.filter((c) => !hit.includes(c))].slice(0, k);
+    }
+
+    // projects: tasks that were cut off, with what was already done
+    openProject({ request, requester, done = '', next = '' }) {
+        const key = norm(request), now = new Date().toISOString();
+        this.data.projects = this.data.projects.filter((p) => !(norm(p.request) === key && p.requester === requester));
+        this.data.projects.push({ request, requester, done, next, at: now, offered: 0 });
+        this.data.projects = this.data.projects.slice(-MAX_PROJECTS);
+        this.save();
+    }
+    closeProject(request) { const key = norm(request), n = this.data.projects.length; this.data.projects = this.data.projects.filter((p) => norm(p.request) !== key); if (n !== this.data.projects.length) this.save(); }
+    openProjects(player = null, now = Date.now()) { return this.data.projects.filter((p) => (!player || p.requester === player) && now - Date.parse(p.at) < PROJECT_DAYS * 86_400_000); }
 
     // places
     setPlace(name, pos, by = null, dimension = null) {
@@ -213,7 +247,7 @@ export class MemoryStore {
     // lessons
     addLesson(text, { skill = null, request = null, kind = 'failure' } = {}) {
         const t = String(text || '').trim().replace(/\s+/g, ' ').slice(0, 240);
-        if (t.length < 8) return false;
+        if (t.length < 8 || !fitLesson(t, [...Object.keys(this.data.players), ...(this.names?.() ?? [])])) return false;
         if (this.data.lessons.length) {
             // near-duplicate: bump it instead of adding
             const bm = new BM25(this.data.lessons.map((l, i) => ({ id: i, text: l.text })).concat([{ id: -1, text: t }]));
@@ -239,7 +273,7 @@ export class MemoryStore {
     }
 
     relevantLessons(query, k = 5) {
-        const ls = this.data.lessons;
+        const ls = this.data.lessons.filter((l) => fitLesson(l.text, this.names?.() ?? []));
         if (!ls.length) return [];
         const bm = new BM25(ls.map((l, i) => ({ id: i, text: `${l.text} ${l.skill || ''} ${l.request || ''}` })));
         return bm.score(query).filter(s => s.score > 0).sort((a, b) => b.score - a.score).slice(0, k).map(s => ls[s.id].text);
@@ -263,8 +297,12 @@ export class MemoryStore {
         if (rules.length) lines.push(`Rules players gave you (follow them; a newer one beats an older one it contradicts):\n${rules.map(x => '- ' + describe(x)).join('\n')}`);
         const rest = mems.filter(x => x.kind !== 'rule' && x.kind !== 'goal');
         if (rest.length) lines.push(`Things you remember:\n${rest.map(x => `- [${x.kind}] ${describe(x)}`).join('\n')}`);
-        const places = Object.entries(this.data.places);
-        if (places.length) lines.push('Places: ' + places.slice(0, 15).map(([k, p]) => `${k} (${p.x} ${p.y} ${p.z})`).join(', '));
+        const q = message.toLowerCase(), places = Object.entries(this.data.places).sort(([a, p], [b, r]) => Number(q.includes(b)) - Number(q.includes(a)) || (pos ? Math.hypot(p.x - pos.x, p.z - pos.z) - Math.hypot(r.x - pos.x, r.z - pos.z) : 0));
+        if (places.length) lines.push('Places: ' + places.slice(0, 15).map(([k, p]) => `${k} (${p.x} ${p.y} ${p.z}${p.dimension && !/overworld/.test(p.dimension) ? ` in the ${p.dimension.replace(/minecraft:|the_/g, '')}` : ''})`).join(', '));
+        const chests = this.chestsFor(message, pos);
+        if (chests.length) lines.push(`Chests you have looked in (what was inside then):\n${chests.map((c) => `- ${c.name.replace(/_/g, ' ')} at ${c.x} ${c.y} ${c.z}, ${since(c.at)}: ${Object.entries(c.items).slice(0, 20).map(([n, k]) => `${k} ${n.replace(/_/g, ' ')}`).join(', ') || 'empty'}`).join('\n')}`);
+        const open = this.openProjects().slice(-4);
+        if (open.length) lines.push(`Unfinished, cut off before it was done:\n${open.map((p) => `- "${p.request}" for ${p.requester}, ${since(p.at)}${p.done ? `; done so far: ${p.done}` : ''}`).join('\n')}`);
         const notes = this.notesFor(player);
         if (notes.length) lines.push(`About ${player}: ${notes.slice(-8).join('; ')}`);
         const builds = this.data.builds.filter(b => b.match >= 0.9).slice(-3);
@@ -276,3 +314,5 @@ export class MemoryStore {
         return lines.join('\n');
     }
 }
+
+function since(at, now = Date.now()) { const m = Math.max(0, Math.round((now - Date.parse(at)) / 60_000)); return m < 2 ? 'just now' : m < 90 ? `${m} minutes ago` : m < 48 * 60 ? `${Math.round(m / 60)} hours ago` : `${Math.round(m / 1440)} days ago`; }

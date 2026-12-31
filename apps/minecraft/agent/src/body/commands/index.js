@@ -428,8 +428,12 @@ export function parseLegacyCommand(message) {
 export async function executeCommand(agent, command) {
     if (command.name !== undefined && command.commandName === undefined)
         command = buildCommand(command.name, command.params);
-    if (command.error)
+    // it never ran: whoever asked must not take the words for a result
+    if (command.error) {
+        agent.action_returned = false;
         return command.error;
+    }
+    agent.action_returned = undefined;
     console.log('executing command:', command.commandName, command.params);
     return await getCommand(command.commandName).perform(agent, ...command.args);
 }

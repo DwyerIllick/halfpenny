@@ -18,6 +18,8 @@ export interface Settings {
   personality: Personality;
   permissions: Permissions;
   view: boolean;
+  /** Whether it may look things up on the web when somebody asks. */
+  webSearch: boolean;
   /** The most questions to Claude in one hour. 0 means no limit. */
   hourly: number;
   recent: Place[];

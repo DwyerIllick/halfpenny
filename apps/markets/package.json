@@ -1,0 +1,2 @@
+{ "name": "halfpenny-markets", "productName": "Halfpenny Markets", "version": "0.4.0", "private": true, "type": "module", "description": "Highlight a market move and find out why it happened.", "author": "Halfpenny", "license": "MIT", "main": "dist/main.mjs",
+  "scripts": { "build": "node build.mjs", "start": "node build.mjs && electron .", "package:mac": "node build.mjs && electron-builder --mac --arm64 --config builder.json", "package:win": "node build.mjs && electron-builder --win --x64 --config builder.json" } }

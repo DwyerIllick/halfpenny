@@ -2,6 +2,7 @@ import { promises as dns } from "node:dns";
 import { createRequire } from "node:module";
 import net from "node:net";
 import path from "node:path";
+import { domainToASCII } from "node:url";
 
 export type Code = "no-address" | "needs-translator" | "translator-failed" | "refused" | "silent" | "unreachable" | "not-minecraft" | "too-new" | "too-old" | "snapshot" | "same-account" | "needs-account" | "realm-needs-account" | "realm-closed"
   | "no-java" | "busy" | "microsoft-down" | "offline" | "no-xbox" | "child" | "region" | "age" | "xbox-banned" | "sign-in-expired" | "code-expired" | "multiplayer-off";
@@ -13,7 +14,10 @@ export interface Found extends World { version: string; /** It has to go through
 
 /** "play.example.org", "play.example.org:25570" or "[::1]:25565". */
 export function parseAddress(text: string, port?: number): { host: string; port: number } {
-  const t = text.trim().replace(/^\w+:\/\//, "").replace(/\/.*$/, "");
+  let t = text.trim().replace(/^["'“”‘’]+|["'“”‘’.,;]+$/g, "").replace(/^\w+:\/\//, "").replace(/[/?#].*$/, "").trim();
+  // "192.168.1.20 25570", "host : 25570" and "host port 25570" are all meant the same way
+  t = t.replace(/\s*[:：]\s*/g, ":").replace(/^(\S+?)(?:\s*,\s*|\s+)(?:port\s*:?\s*)?(\d{1,5})$/i, (_, h, n) => (net.isIPv6(h) ? `[${h}]:${n}` : `${h.replace(/:$/, "")}:${n}`));
+  if (/[^\x00-\x7f]/.test(t)) t = t.replace(/^[^:]+/, (h) => domainToASCII(h));
   const m = /^\[([\da-f:.]+)\](?::(\d+))?$/i.exec(t) ?? (net.isIPv6(t) ? [t, t, undefined] : /^([a-z0-9_](?:[a-z0-9_.-]{0,250}[a-z0-9])?)(?::(\d+))?$/i.exec(t));
   if (!m) throw new Error("That doesn't look like a server address. It should be a name such as play.example.org, or numbers such as 192.168.1.20.");
   const n = m[2] ? Number(m[2]) : port ?? 25565;
@@ -53,7 +57,7 @@ export type Step = "address" | "world" | "version";
 export async function lookUp(agent: string, to: { host: string; port: number }, o: { version?: string; translator?: "ready" | "missing"; done?(s: Step, text: string): void } = {}): Promise<Found> {
   let { host, port } = to;
   if (!net.isIP(host) && host !== "localhost") {
-    if (port === 25565) { const srv = await dns.resolveSrv(`_minecraft._tcp.${host}`).catch(() => []); if (srv[0]) ({ name: host, port } = srv[0]); }
+    if (port === 25565) { const srv = await dns.resolveSrv(`_minecraft._tcp.${host}`).catch(() => []); const first = srv.sort((a, b) => a.priority - b.priority || b.weight - a.weight).find((s) => s.name && s.name !== "."); if (first) ({ name: host, port } = first); }
     await dns.lookup(host).catch((e) => { throw new Problem("no-address", host, e.code); });
   }
   await reach(host, port); o.done?.("address", `Something answers at ${host}, port ${port}.`);

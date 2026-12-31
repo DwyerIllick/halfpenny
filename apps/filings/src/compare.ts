@@ -134,15 +134,15 @@ export function narrow(c: Comparison, p: Span): Comparison {
 }
 
 /** The changes written out for Claude, biggest first within the budget, then put back in reading order. */
-export function describe(c: Comparison, now: Block[], was: Block[], budget: number, safe: (s: string) => string): { text: string; left: number } {
+export function describe(x0: Comparison, now: Block[], was: Block[], budget: number, safe: (s: string) => string, [c, e]: [string, string] = ["c", "e"]): { text: string; left: number } {
   const weigh = (x: Change) => (x.minor ? 0.05 : 1) * (x.kind === "reworded" ? (x.ops ? x.ops.filter(([k]) => k).reduce((n, [, t]) => n + t.length + (/\d/.test(t) ? 40 : 0), 0) : Math.min(500, (x.rows?.length ?? 0) * 60)) : Math.min(1500, (now[x.now ?? -1] ?? was[x.was ?? -1])!.text.length));
   const write = (x: Change) => {
-    if (x.kind === "added") return `<added>[c${x.now}] ${safe(now[x.now!]!.text.slice(0, 3500))}</added>`;
-    if (x.kind === "removed") return `<removed>[e${x.was}] ${safe(was[x.was!]!.text.slice(0, 3500))}</removed>`;
-    if (x.rows) return `<table_changed now="c${x.now}" earlier="e${x.was}">\n${x.rows.slice(0, 30).map((r) => `now: ${r.now ? safe(r.now) : "(row gone)"}\nearlier: ${r.was ? safe(r.was) : "(no such row)"}`).join("\n")}\n</table_changed>`;
-    return `<reworded>\n[c${x.now}] ${safe(now[x.now!]!.text.slice(0, 3500))}\n[e${x.was}] ${safe(was[x.was!]!.text.slice(0, 3500))}\nchanged words: ${safe((x.ops ?? []).filter(([k]) => k).map(([k, t]) => `${k > 0 ? "+" : "-"}“${t.trim()}”`).join(" ").slice(0, 1200))}\n</reworded>`;
+    if (x.kind === "added") return `<added>[${c}${x.now}] ${safe(now[x.now!]!.text.slice(0, 3500))}</added>`;
+    if (x.kind === "removed") return `<removed>[${e}${x.was}] ${safe(was[x.was!]!.text.slice(0, 3500))}</removed>`;
+    if (x.rows) return `<table_changed now="${c}${x.now}" earlier="${e}${x.was}">\n${x.rows.slice(0, 30).map((r) => `now: ${r.now ? safe(r.now) : "(row gone)"}\nearlier: ${r.was ? safe(r.was) : "(no such row)"}`).join("\n")}\n</table_changed>`;
+    return `<reworded>\n[${c}${x.now}] ${safe(now[x.now!]!.text.slice(0, 3500))}\n[${e}${x.was}] ${safe(was[x.was!]!.text.slice(0, 3500))}\nchanged words: ${safe((x.ops ?? []).filter(([k]) => k).map(([k, t]) => `${k > 0 ? "+" : "-"}“${t.trim()}”`).join(" ").slice(0, 1200))}\n</reworded>`;
   };
-  const list = c.changes.map((x, i) => ({ x, i })).filter(({ x }) => x.kind !== "same" && !x.minor && !x.moved).sort((p, q) => weigh(q.x) - weigh(p.x)), picked: { i: number; t: string }[] = []; let used = 0;
+  const list = x0.changes.map((x, i) => ({ x, i })).filter(({ x }) => x.kind !== "same" && !x.minor && !x.moved).sort((p, q) => weigh(q.x) - weigh(p.x)), picked: { i: number; t: string }[] = []; let used = 0;
   for (const { x, i } of list) { const t = write(x); if (used + t.length > budget) continue; used += t.length; picked.push({ i, t }); }
   return { text: picked.sort((p, q) => p.i - q.i).map((p) => p.t).join("\n"), left: list.length - picked.length };
 }

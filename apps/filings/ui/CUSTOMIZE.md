@@ -6,7 +6,7 @@ Plain JavaScript modules and CSS, loaded as they are. There is no build step. `s
 |---|---|
 | `app.js` | The window: panels, the bar above the report, the question box, saved layout, settings that belong to this app |
 | `sidebar.js` | Company search, the list of reports, saved companies, recently opened reports, past questions |
-| `document.js` | The report itself. `createDocument(element, {select, place, jump})` returns `show`, `go`, `passage`, `find`, `step`, `place`, `clearCited`, `position`, `restore` |
+| `document.js` | The report itself. `createDocument(element, {select, place, jump, hand})` returns `show`, `go`, `passage`, `marks` (passages Claude highlighted), `find`, `step`, `place`, `keep` (holds the place when the letters change size), `clearCited`, `position`, `restore` |
 | `match.js` | Finding quoted or searched words inside a paragraph |
 | `changes.js` | "What changed": differences from the earlier report, together or side by side |
 | `figures.js` | The table of key figures over the years |
@@ -19,7 +19,13 @@ Plain JavaScript modules and CSS, loaded as they are. There is no build step. `s
 
 A report is a list of blocks. Each has `k` (`p` paragraph, `h` heading, `li` list item, `t` table, `pre` typewriter text, `img` a left-out picture), `html`, which is already cleaned, and `text`. Block numbers are positions in that list, and passages, sections and quotes all use them. Each block's element has its number in `data-i`.
 
-Links in answers that start with `https://filing.invalid/` are checked quotes: `c` or `e` (this report or the earlier one), then the block number, then the number of the quote in `cites`. Keep the wording that says when a quote was not found.
+Links in answers that start with `https://filing.invalid/` are checked quotes: a letter for the report, then the block number, then the number of the quote in `cites`. `c` is the report a conversation is about and `e` the one from a year earlier. Other letters are in the conversation's `docs`, as `{filing, doc, company, title}`. Keep the wording that says when a quote was not found.
+
+An answer can also have `marks`, a list of `{side, from, to, text, why}` for the passages Claude highlighted, and `needs: "contact"` when it has to ask for the SEC contact email, so keep the button for that.
+
+## What Claude can do on screen
+
+`usePerform({...})` in `app.js` holds one function for each thing Claude may do in the window: `screen`, `refresh`, `open`, `mark`, `clear`, `find`, `changes`, `figures`, `back` and `layout`. The main program calls them while Claude answers and waits for what they return. `screen` describes what the reader sees. The others get `{thread, ...}` and return `{shown: true}` or `{shown: false, why}`. Keep all of them when you change the interface, or Claude can no longer open reports or highlight passages. They do nothing when the reader has moved to another conversation or report (`took`), so that Claude never pulls the page away from someone who is reading.
 
 ## Calls the interface can make (`window.suite`)
 

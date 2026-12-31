@@ -13,15 +13,16 @@ function trace(elements) {
   return { text, at };
 }
 const range = (a, b) => { const r = new Range(); r.setStart(a[0], a[1]); r.setEnd(b[0], b[2]); return r; };
-const digit = (c) => c >= "0" && c <= "9";
+const digit = (c) => !!c && c >= "0" && c <= "9";
 // Figures in neighbouring cells aren't one number, so only characters that really touch count.
 const touch = (a, b) => !!a && !!b && a[0] === b[0] && a[2] === b[1];
 /** Where a quote stands within these elements. Handles "…" in the quote and won't match 5% inside 15%. */
 export function findQuote(elements, quote) {
   const { text, at } = trace(elements), parts = quote.split(/\.{3,}|…|\[[^\]]*\]/).map((p) => normal(p).replace(/^[.,;:]+|[.,;:]+$/g, "")).filter(Boolean), out = []; let from = 0;
   for (const p of parts) {
-    let i = text.indexOf(p, from);
-    while (i >= 0 && ((digit(p[0]) && digit(text[i - 1] ?? "") && touch(at[i - 1], at[i])) || (digit(p.at(-1)) && digit(text[i + p.length] ?? "") && touch(at[i + p.length - 1], at[i + p.length])))) i = text.indexOf(p, i + 1);
+    // The same rule as in the main program: 5% is not found inside 15% or 1.5%.
+    const part = (i) => { const e = i + p.length, a = touch(at[i - 1], at[i]) ? text[i - 1] : "", b = touch(at[e - 1], at[e]) ? text[e] : "", c = b && touch(at[e], at[e + 1]) ? text[e + 1] : ""; return (digit(p[0]) && (digit(a) || ((a === "." || a === ",") && digit(text[i - 2])))) || (digit(p.at(-1)) && (digit(b) || ((b === "." || b === ",") && digit(c)))); };
+    let i = text.indexOf(p, from); while (i >= 0 && part(i)) i = text.indexOf(p, i + 1);
     if (i < 0) return []; out.push(range(at[i], at[i + p.length - 1])); from = i + p.length;
   }
   return out;

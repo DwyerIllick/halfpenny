@@ -7,20 +7,23 @@ import { Index, type Part } from "./search.ts";
 import { headingAbove, sectionAt, sections, type OutlineEntry, type Section } from "./sections.ts";
 import type { Read } from "./types.ts";
 
-export interface Loaded { filing: Filing; company: string; blocks: Block[]; sections: Section[]; outline: OutlineEntry[]; finder: QuoteFinder; index: Index }
-export function load(filing: Filing, company: string, blocks: Block[], form = filing.form): Loaded {
+/** `doc` is the file that was read: the report itself, or one of its attachments. */
+export interface Loaded { filing: Filing; doc: string; company: string; blocks: Block[]; sections: Section[]; outline: OutlineEntry[]; finder: QuoteFinder; index: Index }
+export function load(filing: Filing, company: string, blocks: Block[], form = filing.form, doc = filing.doc): Loaded {
   const s = sections(blocks, form); let finder: QuoteFinder | undefined, index: Index | undefined;
-  return { filing, company, blocks, ...s, get finder() { return (finder ??= new QuoteFinder(blocks)); }, get index() { return (index ??= new Index(blocks, s.sections)); } };
+  return { filing, doc, company, blocks, ...s, get finder() { return (finder ??= new QuoteFinder(blocks)); }, get index() { return (index ??= new Index(blocks, s.sections)); } };
 }
 /** Angle brackets are swapped for look-alikes, so text in a filing can't close the tags around it. */
 export const safe = (s: string) => s.replace(/</g, "‹").replace(/>/g, "›").replace(/\[\[/g, "[").replace(/\]\]/g, "]");
-const line = (side: "c" | "e", b: Block, i: number, max = 6000) => `[${side}${i}] ${b.k === "t" ? "(table)\n" : b.k === "h" ? "(heading) " : ""}${safe(b.text.length > max ? `${b.text.slice(0, max)} (cut short here)` : b.text)}`;
-export const lines = (d: Loaded, from: number, to: number, side: "c" | "e" = "c") => d.blocks.slice(from, to + 1).map((b, k) => ({ b, i: from + k })).filter(({ b }) => b.k !== "img").map(({ b, i }) => line(side, b, i)).join("\n");
+const line = (side: string, b: Block, i: number, max = 6000) => `[${side}${i}] ${b.k === "t" ? "(table)\n" : b.k === "h" ? "(heading) " : ""}${safe(b.text.length > max ? `${b.text.slice(0, max)} (cut short here)` : b.text)}`;
+export const lines = (d: Loaded, from: number, to: number, side = "c", max?: number) => d.blocks.slice(from, to + 1).map((b, k) => ({ b, i: from + k })).filter(({ b }) => b.k !== "img").map(({ b, i }) => line(side, b, i, max)).join("\n");
 export const where = (d: Loaded, block: number) => { const s = sectionAt(d.sections, block), h = headingAbove(d.blocks, block, s.from); return h && h !== s.title && !s.title.endsWith(h) ? `${s.title}, under “${h}”` : s.title; };
-const header = (d: Loaded) => `<report>\nCompany: ${safe(d.company)}\nReport: ${describeFiling(d.filing)}\nFiled with the SEC: ${d.filing.filed}\nToday: ${new Date().toISOString().slice(0, 10)}\n</report>`;
+/** What a report is called, saying so when it is only an attachment. */
+export const titleOf = (d: { filing: Filing; doc?: string }) => `${d.doc && d.doc !== d.filing.doc ? `Attachment ${d.doc} of the ` : ""}${describeFiling(d.filing)}`;
+const header = (d: Loaded) => `<report>\nCompany: ${safe(d.company)}\nReport: ${titleOf(d)}\nFiled with the SEC: ${d.filing.filed}\nToday: ${new Date().toISOString().slice(0, 10)}\n</report>`;
 const ask = (q: string, fallback: string) => `<question>\n${safe(q) || fallback}\n</question>`;
 const reads = (d: Loaded, parts: Part[], side: "c" | "e" = "c"): Read[] => { const out: Read[] = []; for (const p of parts) if (!out.some((r) => r.title === p.section.title)) out.push({ side, block: p.from, title: p.section.title }); return out; };
-const written = (d: Loaded, parts: Part[]) => parts.map((p) => `(${safe(p.section.title)})\n${lines(d, p.from, p.to)}`).join("\n\n");
+export const written = (d: Loaded, parts: Part[], side = "c") => parts.map((p) => `(${safe(p.section.title)})\n${lines(d, p.from, p.to, side)}`).join("\n\n");
 export const outlineText = (d: Loaded, max = 3000) => `<outline>\n${safe(d.outline.filter((o) => o.level < 3).map((o) => `${"  ".repeat(o.level - 1)}${o.title}`).join("\n").slice(0, max) || d.sections.map((s) => s.title).join("\n").slice(0, max))}\n</outline>`;
 const figuresTag = (f: string) => (f ? `<figures note="Yearly figures from SEC's structured data, for background. They are not quotable text.">\n${f}\n</figures>` : "");
 

@@ -11,7 +11,7 @@ export function Setup({ status: s, change }) {
     <p>Close the lid, and Claude Code keeps going. When it finishes, your ${PC} sleeps as usual.</p>
     <p class="soft">This adds a few lines to Claude Code's settings, so it can report when it starts and stops. What you work on is never read.</p>
     <div class="row"><button class="button main" disabled=${busy} onClick=${() => go(() => api.setAuto(true), after)}>${busy ? "Turning it on" : "Turn it on"}</button><button class="button quiet" disabled=${busy} onClick=${after}>I'll only switch it on by hand</button></div>
-    <p class="soft small">Keep Awake opens when you log in and stays ${WIN ? "beside the clock" : "in the menu bar"}. You can change that in Settings.</p></main>`;
+    <p class="soft small">Keep Awake starts when you log in, without a window, and stays ${WIN ? "beside the clock" : "in the menu bar"}. You can change that in Settings.</p></main>`;
   return html`<main class="panel-page setup"><${Moon} on=${true} /><h1>Allow it to work with the lid closed</h1>
     <p>macOS asks for your password once. After that, Keep Awake can switch your Mac's sleep off and on by itself.</p>
     <p class="soft">The permission covers only that one switch. The app never sees your password.</p>

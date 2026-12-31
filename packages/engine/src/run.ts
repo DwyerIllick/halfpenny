@@ -5,6 +5,7 @@ import path from "node:path";
 import { createInterface } from "node:readline";
 import { childEnv, locateClaude, type Billing } from "./locate.ts";
 import { parseLine, errorKind, type RunEvent } from "./parse.ts";
+import { serveTools, toolName, type AppTool } from "./tools.ts";
 
 export interface RunOptions {
   prompt: string;
@@ -12,9 +13,11 @@ export interface RunOptions {
   model?: "haiku" | "sonnet" | "opus";
   effort?: "low" | "medium" | "high" | "xhigh" | "max";
   /** Search and read web pages. Research and chat runs never get file or shell tools. */
-  web?: boolean;
+  web?: boolean | "search";
   /** Customize only: read and change files inside this folder. No shell, no web. */
   editFolder?: string;
+  /** What Claude may do in the app itself. */
+  tools?: AppTool[];
   /** Leaves out the reader's preferences, for runs whose output a program reads. */
   plain?: boolean;
   timeoutMs?: number;
@@ -24,12 +27,14 @@ export interface RunOptions {
 }
 
 /** Windows limits how long a command may be, so there the instructions go in a file. */
-export function runArgs(o: RunOptions, systemFile?: string): string[] {
-  const tools = o.editFolder ? "Read,Edit,Write,Glob,Grep" : o.web ? "WebSearch,WebFetch" : "";
+export function runArgs(o: RunOptions, systemFile?: string, toolsFile?: string): string[] {
+  const tools = o.editFolder ? "Read,Edit,Write,Glob,Grep" : o.web === "search" ? "WebSearch" : o.web ? "WebSearch,WebFetch" : "";
+  const allowed = [tools, ...(toolsFile ? (o.tools ?? []).map((t) => toolName(t.name)) : [])].filter(Boolean).join(",");
   return [
     "-p", "--model", o.model ?? "sonnet", "--effort", o.effort ?? "medium",
     "--tools", tools,
-    ...(o.editFolder ? ["--permission-mode", "acceptEdits"] : tools ? ["--allowedTools", tools] : []),
+    ...(o.editFolder ? ["--permission-mode", "acceptEdits"] : allowed ? ["--allowedTools", allowed] : []),
+    ...(toolsFile ? ["--mcp-config", toolsFile] : []),
     // Keep the user's own Claude Code settings, hooks and connectors out of the apps' sessions.
     "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence",
     ...(systemFile ? ["--system-prompt-file", systemFile] : ["--system-prompt", o.system]),
@@ -44,9 +49,12 @@ export async function* runClaude(o: RunOptions): AsyncGenerator<RunEvent> {
   if (o.signal?.aborted) { yield { type: "error", kind: "stopped", message: "Stopped." }; return; }
 
   const cwd = o.editFolder ?? mkdtempSync(path.join(tmpdir(), "suite-run-"));
-  const notes = process.platform === "win32" ? mkdtempSync(path.join(tmpdir(), "suite-system-")) : null, systemFile = notes ? path.join(notes, "system.txt") : undefined;
+  const offered = o.tools?.length ? await serveTools(o.tools, o.signal) : null;
+  // The tools' password goes in a private file, because other people on this computer can see how a program was started.
+  const notes = process.platform === "win32" || offered ? mkdtempSync(path.join(tmpdir(), "suite-system-")) : null, systemFile = notes && process.platform === "win32" ? path.join(notes, "system.txt") : undefined, toolsFile = notes && offered ? path.join(notes, "tools.json") : undefined;
   if (systemFile) writeFileSync(systemFile, o.system);
-  const child = spawn(bin, runArgs(o, systemFile), { cwd, windowsHide: true, env: childEnv(o.billing ?? "plan"), stdio: ["pipe", "pipe", "pipe"] });
+  if (toolsFile) writeFileSync(toolsFile, JSON.stringify(offered!.config), { mode: 0o600 });
+  const child = spawn(bin, runArgs(o, systemFile, toolsFile), { cwd, windowsHide: true, env: childEnv(o.billing ?? "plan"), stdio: ["pipe", "pipe", "pipe"] });
   let ending: "timeout" | "stopped" | null = null;
   let stderr = "";
   let spawnError: Error | null = null;
@@ -74,7 +82,8 @@ export async function* runClaude(o: RunOptions): AsyncGenerator<RunEvent> {
       if (ending) break;
       for (const e of parseLine(line)) {
         if (e.type === "done" || e.type === "error") { if (finished) continue; finished = true; }
-        yield e;
+        if (e.type === "action") { const label = o.tools?.find((t) => t.name === e.name)?.label; let text: string | undefined; try { text = label?.(e.args); } catch { /* odd arguments, which the tool itself will refuse */ } yield { ...e, ...(text ? { text } : {}) }; }
+        else yield e;
       }
     }
     await closed;
@@ -87,7 +96,7 @@ export async function* runClaude(o: RunOptions): AsyncGenerator<RunEvent> {
       }
     }
   } finally {
-    clearTimeout(timer);
+    clearTimeout(timer); offered?.close();
     o.signal?.removeEventListener("abort", onAbort);
     const clear = () => { for (const d of [o.editFolder ? null : cwd, notes]) if (d) try { rmSync(d, { recursive: true, force: true, maxRetries: 3 }); } catch { /* the system clears its temporary folder itself */ } };
     // Windows can't remove a folder that a program is still working in.

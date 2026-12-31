@@ -10,8 +10,8 @@ export function View({ settings, status, state, frame, use, go, big, expand, sav
   const [, tick] = useState(0), name = settings.personality.name, { phase, place, trouble } = status, awake = phase === "awake";
   useEffect(() => { if (phase !== "waiting") return; const t = setInterval(() => tick((n) => n + 1), 1000); return () => clearInterval(t); }, [phase]);
   const left = Math.max(0, Math.round((status.retryAt - Date.now()) / 1000));
-  const title = { asleep: `${name} has left`, waking: `${name} is getting back in`, awake: `${name} is awake`, waiting: `${name} is getting back in` }[phase];
-  const about = phase === "waking" ? `${status.step || "Joining"}, for ${place?.name}` : phase === "waiting" ? `Trying ${place?.name} again in ${many(left, "second")}` : `In ${place?.name}, playing as ${status.name} on version ${status.version}`;
+  const title = { asleep: `${name} has left`, waking: `${name} is getting back in`, awake: `${name} is awake`, waiting: status.retryAt ? `${name} is getting back in` : `${name} is waiting` }[phase];
+  const about = phase === "waking" ? `${status.step || "Joining"}, for ${place?.name}` : phase === "waiting" && !status.retryAt ? `Waiting for ${place?.name} to be opened again` : phase === "waiting" ? `Trying ${place?.name} again in ${many(left, "second")}` : `In ${place?.name}, playing as ${status.name} on version ${status.version}`;
   const doing = !awake ? "" : state?.thinking ? "Thinking" : state?.doing ? upper(state.doing) : "Nothing at the moment";
   const [copied, setCopied] = useState(""), copyReport = async () => { try { await navigator.clipboard.writeText(await api.report()); setCopied("Copied"); } catch (e) { setCopied(problem(e)); } setTimeout(() => setCopied(""), 2500); };
   return html`<section class="center" aria-label="Companion">

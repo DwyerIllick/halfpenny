@@ -12,10 +12,13 @@ import { deepen, fill, readPlan, reply, research, type Deps } from "../src/pipel
 import { COLUMNS } from "../src/prompts.ts";
 import { findQuote, strayNumbers } from "../src/quotes.ts";
 import { fromCrossref, fromEuropePmc, calm, fromOpenAlex, Library, plain, splitName } from "../src/sources.ts";
-import type { Answer, Found, Paper, Thread } from "../src/types.ts";
+import type { Answer, Found, Paper, Pool, Thread } from "../src/types.ts";
+import { chatTools } from "../src/tools.ts";
+import { emptyPool, noteOf } from "../src/wider.ts";
 
 const found = (x: Partial<Found>): Found => ({ title: "Creatine and memory in healthy adults", authors: [{ family: "Rawson", given: "Eric S" }], year: 2011, venue: "Amino Acids", labels: ["article"], abstract: "x".repeat(300), url: "https://doi.org/10.1/a", sources: ["OpenAlex"], cited: 3, preprint: false, retracted: false, ...x });
 const paper = (id: string, x: Partial<Paper> = {}): Paper => ({ ...found({}), id, read: "none", state: "waiting", cells: {}, ...x });
+const pools = () => { const all = new Map<Thread, Pool>(); return { get: (t: Thread) => { if (!all.has(t)) all.set(t, emptyPool()); return all.get(t)!; }, set: (t: Thread, p: Pool) => { all.set(t, p); t.pool = noteOf(p, (t.pool?.rev ?? 0) + 1); } }; };
 const src = (text: string) => [{ from: "abstract" as const, sections: [{ title: "", text }] }];
 
 describe("quotes", () => {
@@ -86,7 +89,7 @@ describe("databases", () => {
 describe("full text", () => {
   it("reads an article's sections without references, tables or back matter", () => {
     const s = jatsSections(`<article><body><sec><title>1. Methods</title><p>We tested 22 adults<xref ref-type="bibr">[4]</xref> twice.</p><sec><title>Dose</title><p>5 g &amp; water</p></sec><table-wrap><p>99</p></table-wrap></sec><sec><title>Funding</title><p>Money</p></sec></body><back><ref-list><p>Smith</p></ref-list></back></article>`);
-    expect(s).toEqual([{ title: "Methods", text: "We tested 22 adults twice. Dose 5 g & water" }]);
+    expect(s).toEqual([{ title: "Methods", text: "We tested 22 adults twice. Dose 5 g & water" }, { title: "Funding and interests", text: "Funding Money" }]);
   });
   it("splits a PDF's text, joins broken words and drops the references", () => {
     const s = pdfSections(`A Title\nAbstract\nWe exam-\nined memory.\n2 Methods\nTwenty people.\nReferences\n[1] Smith`);
@@ -118,8 +121,10 @@ describe("from question to table, with a stand-in for Claude", () => {
   const thread = (): Thread => ({ id: "t", title: "t", when: 0, busy: true, items: [], claim: "", papers: [], columns: [...COLUMNS], progress: "", search: { records: 0, unique: 0, sources: [], down: [] }, last: 0 });
   const answer = (phase: Answer["phase"]): Answer => ({ type: "answer", phase, text: "", status: "working", activity: [] });
   const cells = { type: { v: "Randomized trial", q: ["We ran a randomized trial"] }, who: { v: "22 healthy adults", q: ["Twenty-two healthy adults"], n: 22 }, method: { v: "Creatine for 8 weeks", q: ["took creatine for 6 weeks"] }, result: { v: "Memory rose 12%", q: ["Memory scores rose by 12%"] }, limits: { v: "Small", q: ["only a small number of people"] }, stance: { v: "supports", q: ["Memory scores rose by 12%"] } };
-  const deps = (say: (o: RunOptions) => string, x: Partial<Deps> = {}): Deps & { runs: RunOptions[] } => { const runs: RunOptions[] = []; return { runs, async *run(o): AsyncGenerator<RunEvent> { runs.push(o); const text = say(o); if (text === "LIMIT") { yield { type: "error", kind: "limit", message: "You have reached your limit." }; return; } yield { type: "text", text }; yield { type: "done", text, sessionId: null, durationMs: 1 }; }, library: { search: async () => [{ source: "OpenAlex", papers: pool }, { source: "arXiv", papers: [], failed: "down" }], check: async () => ({ found: [found({ doi: "10.1/2", retracted: true, volume: "7", title: pool[1]!.title })], ok: true }), articleXml: async () => null, arxivPdf: async () => null }, texts: { get: () => null, set() {} }, usage() {}, changed() {}, signal: new AbortController().signal, effort: "medium", ...x }; };
+  const deps = (say: (o: RunOptions) => string, x: Partial<Deps> = {}): Deps & { runs: RunOptions[] } => { const runs: RunOptions[] = []; return { runs, async *run(o): AsyncGenerator<RunEvent> { runs.push(o); const text = say(o), use = /^TOOL (\w+) (.*)$/.exec(text); if (use) { yield { type: "action", name: use[1]!, args: {} } as RunEvent; const r = String(await o.tools!.find((x) => x.name === use[1])!.run(JSON.parse(use[2]!), new AbortController().signal)); yield { type: "text", text: `One moment. ${r}` }; yield { type: "done", text: "One moment.", sessionId: null, durationMs: 1 }; return; } if (text === "LIMIT") { yield { type: "error", kind: "limit", message: "You have reached your limit." }; return; } yield { type: "text", text }; yield { type: "done", text, sessionId: null, durationMs: 1 }; }, library: { search: async () => [{ source: "OpenAlex", papers: pool }, { source: "arXiv", papers: [], failed: "down" }], check: async () => ({ found: [found({ doi: "10.1/2", retracted: true, volume: "7", title: pool[1]!.title })], ok: true }), articleXml: async () => null, arxivPdf: async () => null, references: async () => [], works: async () => [], citing: async () => ({ total: 0, papers: [] }), recent: async () => [] }, pool: pools(), texts: { get: () => null, set() {} }, usage() {}, changed() {}, signal: new AbortController().signal, effort: "medium", ...x }; };
   const talk = (o: RunOptions) => o.system.includes('"queries"') ? '{"claim":"Creatine improves memory.","field":"health","queries":["creatine memory"]}' : o.system.includes("READ:") ? "It helps [P1][P77].\n\nREAD: P2, P1" : o.system.includes("on its own line") ? ["P1", "P2"].filter((id) => o.prompt.includes(`id="${id}"`)).map((id) => JSON.stringify({ id, relevant: true, ...cells })).join("\n") : 'Mostly yes [P2].\n```json\n{"strength":"limited","summary":"Probably a little."}\n```';
+
+  const kit = (t: Thread, d = deps(talk), shown: object[] = []) => ({ tools: (jobs: any[], more: boolean) => chatTools(t, { d, question: "q", show: async (name, a) => { shown.push({ name, ...a }); return { shown: t.papers.map((p) => p.id) }; }, hide: (p, on) => { p.hidden = on; }, keep() {}, watch() {}, async export() {}, column: () => ({ id: "c1", title: "x", done() {} }) }, jobs, more), screen: async () => "" });
 
   it("fills only cells whose passages check out, and economizes on runs", async () => {
     const t = thread(), q = answer("quick"), a = answer("deep"), d = deps(talk); t.items = [{ type: "question", text: "Does creatine improve memory?" }, q, a];
@@ -153,7 +158,8 @@ describe("from question to table, with a stand-in for Claude", () => {
   });
   it("searches for more papers when a follow-up needs them", async () => {
     const t = thread(), a = answer("reply"); t.last = 1; t.papers = [paper("P1", { doi: "10.1/1", title: pool[0]!.title, abstract, state: "done" })]; let n = 0;
-    await reply(t, "What about older adults?", "", a, deps((o) => o.system.includes("on its own line") ? ["P2", "P3"].map((id) => JSON.stringify({ id, relevant: id === "P2", ...cells })).join("\n") : n++ ? "Older adults improved [P2][P3]." : "SEARCH: creatine older adults"));
+    const d = deps((o) => o.system.includes("on its own line") ? ["P2", "P3"].map((id) => JSON.stringify({ id, relevant: id === "P2", ...cells })).join("\n") : n++ ? "Older adults improved [P2][P3]." : "TOOL find_studies {\"queries\":[\"creatine older adults\"]}");
+    await reply(t, "What about older adults?", "", a, d, kit(t, d));
     expect(t.papers.map((p) => p.id)).toEqual(["P1", "P2"]); expect(a.text).toBe("Older adults improved [P2]."); expect(a.activity.some((x) => x.startsWith("Added 1"))).toBe(true);
   });
   it("falls back to the question's words when the plan can't be read", () => { expect(readPlan("sorry", "Does creatine improve memory?")).toMatchObject({ field: "other", queries: ["creatine improve memory"] }); expect(readPlan('{"queries":["\\"a b\\" AND c"]}', "q").queries).toEqual(["a b c"]); });

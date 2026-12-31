@@ -1,0 +1,9 @@
+import { execFileSync } from "node:child_process"; import { existsSync, mkdtempSync, readFileSync } from "node:fs"; import { tmpdir } from "node:os"; import path from "node:path";
+import { describe, expect, it, vi } from "vitest";
+vi.mock("electron", () => ({ app: { getPath: () => "/Applications/A.app/Contents/MacOS/A", getLoginItemSettings: () => ({ wasOpenedAtLogin: false, openAtLogin: false }), setLoginItemSettings() {} } }));
+const { agentText, asksQuiet, misplaced, openAtLogin } = await import("../src/background.ts"), MAC = process.platform === "darwin";
+describe("working in the background", () => {
+  it("knows when nobody opened it", () => { expect(asksQuiet(["x", "--background"])).toBe(true); expect(asksQuiet(["x", "--at-login"])).toBe(true); expect(asksQuiet(["x"])).toBe(false); });
+  (MAC ? it : it.skip)("macOS accepts what it is given, also for odd names", () => { const f = path.join(mkdtempSync(path.join(tmpdir(), "agent-")), "LaunchAgents"), exe = "/Users/a & b/Apps/<A>.app/Contents/MacOS/A"; expect(openAtLogin(true, "app.x", f, exe)).toBe(true); const file = path.join(f, "app.x.login.plist"); execFileSync("plutil", ["-lint", file]); expect(JSON.parse(execFileSync("plutil", ["-convert", "json", "-o", "-", file]).toString()).ProgramArguments).toEqual([exe, "--background"]); openAtLogin(false, "app.x", f, exe); expect(existsSync(file)).toBe(false); });
+  (MAC ? it : it.skip)("doesn't remember a place that is gone next time", () => { const f = mkdtempSync(path.join(tmpdir(), "agent-")), good = "/Applications/A.app/Contents/MacOS/A"; openAtLogin(true, "app.x", f, good); for (const bad of ["/Volumes/Halfpenny/A.app/Contents/MacOS/A", "/private/var/folders/x/T/AppTranslocation/1/d/A.app/Contents/MacOS/A"]) { expect(misplaced(bad)).toBe(true); expect(openAtLogin(true, "app.x", f, bad)).toBe(false); } expect(readFileSync(path.join(f, "app.x.login.plist"), "utf8")).toBe(agentText("app.x.login", "app.x", good)); });
+});

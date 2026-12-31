@@ -19,7 +19,7 @@ export function startClaude(system: string, noteUsage: (u: Usage) => void, bin =
   let errors = "", over: Answer | null = null, tell: (a: Answer) => void = () => {};
   const answer = new Promise<Answer>((r) => { tell = (a) => { if (!over) { over = a; r(a); } }; });
   const stop = () => { child.kill("SIGTERM"); setTimeout(() => child.exitCode === null && child.kill("SIGKILL"), 2000).unref(); };
-  child.on("error", (e) => tell({ ok: false, kind: "failed", message: e.message }));
+  child.on("error", (e) => { if (!child.pid) rmSync(cwd, { recursive: true, force: true }); tell({ ok: false, kind: "failed", message: e.message }); });
   child.stdin.on("error", () => {});
   child.stderr.on("data", (b) => { errors = (errors + b).slice(-2000); });
   child.on("close", () => { rmSync(cwd, { recursive: true, force: true }); tell({ ok: false, kind: errorKind(errors), message: errors.trim() || "Claude closed before answering." }); });

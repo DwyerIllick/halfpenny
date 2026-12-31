@@ -3,6 +3,7 @@ import * as world from "./world.js";
 import pf from 'mineflayer-pathfinder';
 import Vec3 from 'vec3';
 import settings from "../../settings.js";
+import { carried, counts, hasDied, inHand, listItems, playerDied, watchDeaths } from "../self.js";
 
 const blockPlaceDelay = settings.block_place_delay == null ? 0 : settings.block_place_delay;
 const useDelay = blockPlaceDelay > 0;
@@ -73,7 +74,23 @@ export function bestWeapon(bot, tools = true) {
     return best(['sword', 'axe']) ?? (tools ? best(['pickaxe', 'shovel']) : undefined) ?? null;
 }
 
+/** Makes the main hand empty, or puts something in it that hits no harder than a fist when there is no free square. */
+export async function emptyHand(bot) {
+    if (!bot.heldItem) return true;
+    for (let i = 0; i < 9; i++) if (!bot.inventory.slots[36 + i]) { bot.setQuickBarSlot(i); return true; }
+    if (bot.inventory.emptySlotCount() > 0) { await bot.unequip('hand'); return !bot.heldItem; }
+    if (weaponWorth(bot.heldItem) === 0 && !/trident|mace|_hoe$/.test(bot.heldItem.name)) return false;
+    for (let i = 0; i < 9; i++) { const item = bot.inventory.slots[36 + i]; if (item && weaponWorth(item) === 0 && !/trident|mace|_hoe$/.test(item.name)) { bot.setQuickBarSlot(i); return false; } }
+    return false;
+}
+
 async function equipHighestAttack(bot) {
+    // somebody asked for bare hands, or for one weapon and no other
+    if (bot.fight_with === 'fist') return await emptyHand(bot);
+    if (bot.fight_with) {
+        const chosen = bot.inventory.items().find(item => item.name === bot.fight_with);
+        if (chosen) { if (bot.heldItem?.name !== chosen.name) await bot.equip(chosen, 'hand'); return; }
+    }
     const weapon = bestWeapon(bot);
     if (weapon && bot.heldItem !== weapon)
         await bot.equip(weapon, 'hand');
@@ -592,7 +609,7 @@ export function hasMeleeWeapon(bot) {
 }
 
 function entityAlive(bot, entity) {
-    if (!entity || bot.entities[entity.id] !== entity || entity.isValid === false) return false;
+    if (!entity || bot.entities[entity.id] !== entity || entity.isValid === false || hasDied(bot, entity)) return false;
     // (y1b) a mob is dead at the blow that takes its health to nothing, and has dropped what it drops. The server
     // takes it away a second later, when it has fallen over: a second that used to be spent swinging at it
     const health = entity.type === 'player' ? null : entity.metadata?.[9];
@@ -1523,7 +1540,7 @@ function nextArrow(bot, range = 16) {
 /** (from m5c) The pathfinder leaves the block it built with in the hand, and a swing with a block is a swing with a fist. */
 async function weaponInHand(bot) {
     const held = bot.heldItem?.name ?? '';
-    if (/sword|_axe/.test(held) || !hasMeleeWeapon(bot) || bot.targetDigBlock || bot.pathfinder.isBuilding()) return;
+    if (bot.fight_with === 'fist' ? !held : /sword|_axe/.test(held) || (!hasMeleeWeapon(bot) && !bot.fight_with) || bot.targetDigBlock || bot.pathfinder.isBuilding()) return;
     try { await equipHighestAttack(bot); } catch (err) {/* the hand is busy: next swing */}
 }
 
@@ -1736,7 +1753,7 @@ async function meleeFight(bot, pick, retreat_health = 0) {
         }
     } catch (err) {
         console.log('meleeFight error:', err?.message ?? err);
-        return finish(bot.interrupt_code ? 'interrupted' : 'done');
+        return finish(bot.interrupt_code ? 'interrupted' : 'error');
     }
 }
 
@@ -1821,6 +1838,17 @@ export async function attackNearest(bot, mobType, kill=true, entity=null) {
     return false;
 }
 
+/**
+ * What became of an enemy that is no longer there to hit: only the server's word that it died counts as a kill. One that
+ * ran off, burned up out of sight or left the world is said to have got away.
+ */
+function killedOrGone(bot, entity) {
+    const what = entity.username ?? entity.name;
+    if (hasDied(bot, entity)) { log(bot, `Successfully killed ${what}.`); return true; }
+    log(bot, bot.entities[entity.id] === entity && entity.isValid !== false ? `Did not kill ${what}: it got too far away.` : `Could not see ${what} die: it went out of sight.`);
+    return false;
+}
+
 export async function attackEntity(bot, entity, kill=true) {
     /**
      * Attack mob of the given type.
@@ -1853,10 +1881,7 @@ export async function attackEntity(bot, entity, kill=true) {
         if (inCrossfire(bot) && window_blocks && walker_about() && !creeper_near) {
             const held = await doorFight(bot);
             if (held === 'interrupted' || bot.interrupt_code) return false;
-            if (!entityAlive(bot, entity)) {
-                log(bot, `Successfully killed ${entity.name}.`);
-                return true;
-            }
+            if (!entityAlive(bot, entity)) return killedOrGone(bot, entity);
             await equipHighestAttack(bot);
         }
         // crossfire fallback when no soft blocks are available for a window: find terrain cover
@@ -1889,10 +1914,7 @@ export async function attackEntity(bot, entity, kill=true) {
                     else await new Promise(resolve => setTimeout(resolve, 200));
                 }
                 if (bot.interrupt_code) return false;
-                if (!entityAlive(bot, entity)) {
-                    log(bot, `Successfully killed ${entity.name}.`);
-                    return true;
-                }
+                if (!entityAlive(bot, entity)) return killedOrGone(bot, entity);
                 log(bot, `The ${entity.name} has not come to where I am out of the archers' sight.`);
                 return fought;
             }
@@ -1907,10 +1929,7 @@ export async function attackEntity(bot, entity, kill=true) {
             if (ARCHERS.includes(entity.name)) {
                 const duel = await duelRounds(bot, entity);
                 if (duel === 'interrupted' || bot.interrupt_code) return false;
-                if (!entityAlive(bot, entity)) {
-                    log(bot, `Successfully killed ${entity.name}.`);
-                    return true;
-                }
+                if (!entityAlive(bot, entity)) return killedOrGone(bot, entity);
                 // an archer that can be neither shot nor walked up to is left: walking at it sword in hand, along
                 // the edge of whatever is between, only gets the bot shot
                 let no_way = false;
@@ -1927,7 +1946,7 @@ export async function attackEntity(bot, entity, kill=true) {
             const outcome = await shootUntilDead(bot, entity, reachable ? 7 : 0, !melee);
             if (outcome === 'interrupted') return false;
             if (outcome === 'dead') {
-                log(bot, `Successfully killed ${entity.name}.`);
+                if (!killedOrGone(bot, entity)) return false;
                 // (y2b) an animal shot from afar lies where it fell: what it dropped is the reason it was shot
                 if (mc.isHarmless(entity) && !world.getNearestEntityWhere(bot, e => mc.isHostile(e) && !mc.isHarmless(e), 16)) {
                     await goToPosition(bot, entity.position.x, entity.position.y, entity.position.z, 2);
@@ -1976,7 +1995,7 @@ export async function attackEntity(bot, entity, kill=true) {
             await equipHighestAttack(bot);
         }
         if (outcome !== 'done' || bot.interrupt_code) return false;
-        log(bot, `Successfully killed ${entity.name}.`);
+        if (!killedOrGone(bot, entity)) return false;
         // (y1b) an animal the bot was told to attack counts as an enemy for a minute, and one that got away may be
         // standing by: what keeps the bot from its meal and the drops is something that can hurt it
         if (!world.getNearestEntityWhere(bot, e => mc.isHostile(e) && !mc.isHarmless(e), 10)) {
@@ -1988,6 +2007,82 @@ export async function attackEntity(bot, entity, kill=true) {
             await pickupNearbyItems(bot);
         }
         return true;
+    }
+}
+
+/** Gets off what it rides. Nothing that walks works from inside a boat. */
+export async function getOff(bot) {
+    if (!bot.vehicle) return true;
+    // sneaking is how a player gets off. The library asks for a jump instead on the newer versions, which does nothing
+    const shift = (on) => { if (bot.supportFeature('newPlayerInputPacket')) bot._client.write('player_input', { inputs: { shift: on } }); };
+    if (bot.supportFeature('newPlayerInputPacket')) shift(true);
+    else try { bot.dismount(); } catch { /* off already */ }
+    for (let i = 0; i < 30 && bot.vehicle; i++) await new Promise(resolve => setTimeout(resolve, 100));
+    shift(false);
+    return !bot.vehicle;
+}
+
+/**
+ * Fights one player by name until they die, or for a number of hits, keeping after them when they run or come back into
+ * sight. Every end has its own name, and only the server's word that they died counts as "died".
+ * @param {object} o - {hits: stop after this many that land, weapon: 'fist' or an item it has, give_up_ms}
+ * @returns {Promise<{outcome: 'died'|'hits'|'no effect'|'lost'|'left'|'time'|'interrupted'|'error', landed: number, swings: number, text?: string}>}
+ */
+export async function fightPlayer(bot, username, { hits = null, weapon = null, give_up_ms = 240000 } = {}) {
+    const began = Date.now(), them = () => bot.players[username]?.entity ?? null;
+    let landed = 0, swings = 0, unseen = 0, last = them()?.position?.clone() ?? null;
+    watchDeaths(bot);
+    const died = () => playerDied(bot, username, began);
+    const onHurt = (e) => { if (e && e === them() && Date.now() - (bot._last_swing ?? 0) < 900) landed++; };
+    const attack = bot.attack;
+    bot.attack = (e, ...rest) => { if (e === them()) swings++; return attack.call(bot, e, ...rest); };
+    bot.on('entityHurt', onHurt);
+    const before = bot.fight_with;
+    bot.fight_with = weapon ?? undefined;
+    for (const mode of ['self_defense', 'aggression', 'cowardice', 'hunting', 'item_collecting']) bot.modes.pause(mode);
+    const useless = () => swings >= 14 && landed === 0;
+    const enough = () => hits && (landed >= hits || swings >= hits * 5);
+    const end = (outcome) => ({ outcome, landed, swings, text: died()?.text });
+    try {
+        if (bot.vehicle) await getOff(bot);
+        await equipHighestAttack(bot);
+        while (true) {
+            // the server's own words about it come a moment after the death itself
+            if (died()) { for (let i = 0; i < 8 && !died().text; i++) await new Promise(resolve => setTimeout(resolve, 100)); return end('died'); }
+            if (bot.interrupt_code) return end('interrupted');
+            if (!bot.players[username]) return end('left');
+            if (hits && landed >= hits) return end('hits');
+            if (enough() || useless()) return end('no effect');
+            if (Date.now() - began > give_up_ms) return end('time');
+            const target = them();
+            if (!target) {
+                // out of sight: to where they were last seen, and a while of waiting for them to turn up
+                unseen ||= Date.now();
+                if (Date.now() - unseen > 40000) return end('lost');
+                if (last && bot.entity.position.distanceTo(last) > 3) { try { await goToPosition(bot, last.x, last.y, last.z, 2); } catch { /* no way there */ } }
+                await new Promise(resolve => setTimeout(resolve, 300));
+                continue;
+            }
+            unseen = 0; last = target.position.clone();
+            const pick = () => {
+                if (died() || enough() || useless() || Date.now() - began > give_up_ms) return null;
+                const near = world.getNearestEntityWhere(bot, e => mc.isHostile(e) && Math.abs(e.position.y - bot.entity.position.y) < 2.5, 3.5);
+                const e = them();
+                if (e) last = e.position.clone();
+                return near ?? (e && entityAlive(bot, e) ? e : null);
+            };
+            const outcome = await meleeFight(bot, pick, 0);
+            if (outcome === 'error') await new Promise(resolve => setTimeout(resolve, 300));
+            if (!died()) await new Promise(resolve => setTimeout(resolve, 250)); // the news of a death comes a moment after the blow
+        }
+    } catch (err) {
+        console.warn('fightPlayer:', err);
+        return end(bot.interrupt_code ? 'interrupted' : 'error');
+    } finally {
+        bot.attack = attack;
+        bot.removeListener('entityHurt', onHurt);
+        bot.fight_with = before;
+        bot.pathfinder.setGoal(null);
     }
 }
 
@@ -3068,25 +3163,57 @@ export async function discard(bot, itemName, num=-1) {
      * @example
      * await skills.discard(bot, "oak_log");
      **/
-    let discarded = 0;
-    while (true) {
-        let item = bot.inventory.findInventoryItem(itemName);
-        if (!item) {
-            break;
-        }
-        let to_discard = num === -1 ? item.count : Math.min(num - discarded, item.count);
-        await bot.toss(item.type, null, to_discard);
-        discarded += to_discard;
-        if (num !== -1 && discarded >= num) {
-            break;
-        }
-    }
+    const thrown = await throwOut(bot, { [itemName]: num < 0 ? Infinity : num });
+    const discarded = thrown[itemName] || 0;
     if (discarded === 0) {
         log(bot, `You do not have any ${itemName} to discard.`);
         return false;
     }
     log(bot, `Discarded ${discarded} ${itemName}.`);
+    if (num > 0 && discarded < num) log(bot, `That was all of it: ${num} were asked for.`);
     return true;
+}
+
+/**
+ * Throws items out of wherever they are carried: the bag, either hand or what is worn. Whole stacks go with one click
+ * each, so a full inventory is out in about a second.
+ * @param {object} wants - item name -> how many, Infinity for all of it.
+ * @returns {Promise<object>} item name -> how many really left, counted from before and after.
+ */
+export async function throwOut(bot, wants) {
+    const before = counts(bot), left = { ...wants };
+    if (bot.currentWindow) try { await bot.closeWindow(bot.currentWindow); } catch { /* closed already */ }
+    if (bot.inventory.selectedItem || [1, 2, 3, 4].some(slot => bot.inventory.slots[slot])) await syncInventory(bot);
+    // the hand last, so that what is held stays as long as it can
+    const stacks = carried(bot).filter(s => s.slot > 4).sort((a, b) => (a.where === 'hand') - (b.where === 'hand') || a.count - b.count);
+    for (const { slot, name } of stacks) {
+        if (bot.interrupt_code) break;
+        const item = bot.inventory.slots[slot];
+        if (!(left[name] > 0) || item?.name !== name) continue;
+        if (item.count <= left[name]) { left[name] -= item.count; await bot.clickWindow(slot, 1, 4); }
+        else if (left[name] <= 4) { for (; left[name] > 0; left[name]--) await bot.clickWindow(slot, 0, 4); }
+        else {
+            await bot.clickWindow(slot, 0, 0);
+            for (; left[name] > 0; left[name]--) await bot.clickWindow(-999, 1, 0);
+            await bot.clickWindow(slot, 0, 0);
+        }
+    }
+    await bot.waitForTicks(2);
+    await syncInventory(bot);
+    const after = counts(bot);
+    return Object.fromEntries(Object.keys(wants).map(name => [name, (before[name] || 0) - (after[name] || 0)]).filter(([, n]) => n > 0));
+}
+
+/** Throws items to the ground beside it, to a side with room, so they do not come straight back. */
+export async function dropHere(bot, wants) {
+    const eye = bot.entity.position.offset(0, 1.3, 0);
+    const room = (yaw) => { let n = 0; for (const d of [1, 2, 3]) { const at = eye.offset(-Math.sin(yaw) * d, 0, -Math.cos(yaw) * d), b = bot.blockAt(at), floor = bot.blockAt(at.offset(0, -2, 0)); if (!b || b.boundingBox === 'block' || TOSS_DESTROYS.has(floor?.name)) break; n++; } return n; };
+    let best = bot.entity.yaw, most = room(best);
+    for (let i = 1; i < 8 && most < 3; i++) { const yaw = bot.entity.yaw + i * Math.PI / 4, n = room(yaw); if (n > most) { best = yaw; most = n; } }
+    bot.pathfinder.setGoal(null);
+    await bot.look(best, 0.1, true);
+    await bot.waitForTicks(2);
+    return await throwOut(bot, wants);
 }
 
 // ---- chests (y1d) ----
@@ -3147,7 +3274,17 @@ async function openChest(bot, chest) {
         return null;
     }
     try {
-        return await opening(bot, () => bot.openContainer(chest));
+        const window = await opening(bot, () => bot.openContainer(chest));
+        // what lies in it when it is shut again is remembered: see mind/memory
+        const seen = () => {
+            const all = {};
+            for (const item of window.containerItems()) all[item.name] = (all[item.name] || 0) + item.count;
+            const at = chestCells(bot, chest).sort((a, b) => a.x - b.x || a.z - b.z)[0];
+            bot.emit('chest_seen', { x: at.x, y: at.y, z: at.z, name: chest.name, items: all });
+        };
+        const onClose = (closed) => { if (closed === window) { bot.removeListener('windowClose', onClose); try { seen(); } catch { /* not worth a failure */ } } };
+        bot.on('windowClose', onClose);
+        return window;
     } catch (err) {
         if (!bot.interrupt_code) log(bot, `The chest at ${chest.position} did not open.`);
         return null;
@@ -3581,19 +3718,24 @@ export async function giveToPlayer(bot, itemType, username, num=1) {
      * @example
      * await skills.giveToPlayer(bot, "oak_log", "player1");
      **/
-    if (bot.username === username) {
-        log(bot, `You cannot give items to yourself.`);
-        return false;
-    }
+    const r = await handOver(bot, username, { [itemType]: num < 0 ? Infinity : num });
+    if (r.error) log(bot, r.error);
+    return r.ok;
+}
+
+/**
+ * Hands any number of things to a player in one go: walks up, aims, throws all of it, steps back, and watches who
+ * picks up what. What it says afterwards is counted, from what left its inventory and what the other one collected.
+ * @param {object} wants - item name -> how many, Infinity for all of it.
+ * @returns {Promise<{ok: boolean, thrown: object, got: object, error?: string}>}
+ */
+export async function handOver(bot, username, wants) {
+    const none = { ok: false, thrown: {}, got: {} };
+    if (bot.username === username) return { ...none, error: `You cannot give items to yourself.` };
     const player = bot.players[username]?.entity;
-    if (!player) {
-        log(bot, `Could not find ${username}.`);
-        return false;
-    }
-    if (!bot.inventory.findInventoryItem(itemType)) {
-        log(bot, `You do not have any ${itemType} to give.`);
-        return false;
-    }
+    if (!player) return { ...none, error: `Could not find ${username}: ${bot.players[username] ? 'they are too far away to see' : 'nobody of that name is here'}.` };
+    const held = counts(bot), kinds = Object.keys(wants).filter(name => held[name] > 0 && wants[name] > 0);
+    if (!kinds.length) return { ...none, error: `You do not have any ${Object.keys(wants).join(' or ') || 'items'} to give.` };
     // (x1a) The toss is planned before it is made (see planToss). From where the bot stands if that is sure to
     // reach; else from nearer, a step at a time: three blocks off, two, one, and after each the few steps
     // straight at the other, sneaking, as far as an edge that no path goes to. Walking up is not tried when it
@@ -3602,8 +3744,8 @@ export async function giveToPlayer(bot, itemType, username, num=1) {
     const sure = (plan) => !!plan && plan.in_reach === 1;
     const flatGap = () => Math.hypot(player.position.x - bot.entity.position.x, player.position.z - bot.entity.position.z);
     if (!bot.reserved_blocks) bot.reserved_blocks = new Map();
-    const kept_before = bot.reserved_blocks.get(itemType);
-    bot.reserved_blocks.set(itemType, Date.now() + 120000);
+    const kept_before = new Map(kinds.map(name => [name, bot.reserved_blocks.get(name)]));
+    for (const name of kinds) bot.reserved_blocks.set(name, Date.now() + 120000);
     let plan = planToss(bot, player);
     try {
         let no_way = false;
@@ -3611,9 +3753,8 @@ export async function giveToPlayer(bot, itemType, username, num=1) {
             if (sure(plan) || bot.interrupt_code) break;
             if (!no_way && bot.entity.position.distanceTo(player.position) > closeness + 0.3) {
                 try {
-                    await goToPlayer(bot, username, closeness);
+                    if (!await goToPlayer(bot, username, closeness)) no_way = true;
                 } catch (err) {
-                    log(bot, `There is no way to walk up to ${username}.`);
                     no_way = true;
                 }
                 plan = planToss(bot, player);
@@ -3634,13 +3775,10 @@ export async function giveToPlayer(bot, itemType, username, num=1) {
             if (no_way) break;
         }
     } finally {
-        if (kept_before) bot.reserved_blocks.set(itemType, kept_before); else bot.reserved_blocks.delete(itemType);
+        for (const [name, until] of kept_before) if (until) bot.reserved_blocks.set(name, until); else bot.reserved_blocks.delete(name);
     }
-    if (bot.interrupt_code) return false;
-    if (!plan || plan.near < 1) {
-        log(bot, `Did not give ${itemType} to ${username}: from here every way to toss it would lose it, or leave it where they can not get it. You still have it. Get next to them first.`);
-        return false;
-    }
+    if (bot.interrupt_code) return { ...none, error: 'interrupted' };
+    if (!plan || plan.near < 1) return { ...none, error: `Could not get close enough to ${username} to hand anything over: from here it would be lost, or lie where they can not reach it. You still have all of it.` };
 
     // the look is forced and given three ticks to reach the server. A look that is only awaited ends when the
     // turn is done, with the tilt still on its way, and the toss went off level: over the other's head
@@ -3657,19 +3795,30 @@ export async function giveToPlayer(bot, itemType, username, num=1) {
         if (Math.abs(bot.entity.pitch - plan.pitch) > 0.02 || Math.abs(Math.sin((bot.entity.yaw - plan.yaw) / 2)) > 0.01) bot.look(plan.yaw, plan.pitch, true);
     };
     bot.on('physicsTick', holdAim);
-    let given = false, taken_back = false;
-    const onCollect = (collector) => {
-        if (collector?.username === username) given = true;
-        else if (collector === bot.entity) taken_back = true;
+    const got = {}, back = {};
+    let thrown = {}, last_pickup = 0;
+    const sum = (list) => Object.values(list).reduce((a, b) => a + b, 0);
+    let thrown_at = Infinity;
+    const onCollect = (collector, collected) => {
+        // nothing can be picked up within two seconds of being thrown: what is picked up sooner lay there before
+        if (Date.now() - thrown_at < 1700) return;
+        const list = collector?.username === username ? got : collector === bot.entity ? back : null;
+        if (!list) return;
+        let item = null;
+        try { item = collected?.getDroppedItem?.(); } catch { /* what it was is not known */ }
+        if (item && !kinds.includes(item.name)) return;
+        list[item?.name ?? '?'] = (list[item?.name ?? '?'] || 0) + (item?.count ?? 1);
+        last_pickup = Date.now();
     };
+    const all_got = () => sum(thrown) > 0 && sum(got) >= sum(thrown);
     bot.on('playerCollect', onCollect);
     try {
         await bot.waitForTicks(3);
-        if (bot.interrupt_code) return false;
-        const tossed = await discard(bot, itemType, num);
-        await bot.waitForTicks(1);
+        if (bot.interrupt_code) return { ...none, error: 'interrupted' };
+        thrown_at = Date.now();
+        thrown = await throwOut(bot, wants);
         bot.removeListener('physicsTick', holdAim);
-        if (!tossed) return false;
+        if (!sum(thrown)) return { ...none, error: `Could not throw ${kinds.join(', ')}: the server did not let go of it.` };
         // nobody can pick it up for two seconds. In that time the bot gets out of its reach, if it is in it, so
         // that it is the other who takes it. Reach is a box, so one block and a half along one axis is enough:
         // the axis it is furthest along already, then the other
@@ -3682,25 +3831,26 @@ export async function giveToPlayer(bot, itemType, username, num=1) {
             // least of all, and a bot 1.7 from the planned place took the item back from a place 0.3 nearer
             const retreat_from = Date.now();
             for (const [away_x, away_z] of Math.abs(dx) >= Math.abs(dz) ? [along_x, along_z] : [along_z, along_x]) {
-                if (apart() >= 2.1 || given || bot.interrupt_code) break;
-                await sidleAlong(bot, away_x, away_z, () => apart() >= 2.2 || given, Math.max(300, 1900 - (Date.now() - retreat_from)));
+                if (apart() >= 2.1 || all_got() || bot.interrupt_code) break;
+                await sidleAlong(bot, away_x, away_z, () => apart() >= 2.2 || all_got(), Math.max(300, 1900 - (Date.now() - retreat_from)));
             }
         }
-        if (apart() < 1.5 && !given && !bot.interrupt_code) await stepClear(bot, plan.rest, itemType, 2500);
+        if (apart() < 1.5 && !all_got() && !bot.interrupt_code) await stepClear(bot, plan.rest, kinds[0], 2500);
         const tossed_at = Date.now();
-        while (!given && !taken_back && !bot.interrupt_code && Date.now() - tossed_at < 6000)
+        // until all of it is picked up, or nothing more is for a while
+        while (!all_got() && !bot.interrupt_code && Date.now() - Math.max(tossed_at, last_pickup) < (last_pickup ? 1500 : 5000))
             await new Promise(resolve => setTimeout(resolve, 100));
     } finally {
         bot.removeListener('playerCollect', onCollect);
         bot.removeListener('physicsTick', holdAim);
     }
-    if (given) {
-        log(bot, `${username} received ${itemType}.`);
-        return true;
-    }
-    if (taken_back) log(bot, `Failed to give ${itemType} to ${username}: you picked it up again before they did.`);
-    else log(bot, `Tossed ${itemType} to ${username}, but they have not picked it up yet${plan.in_reach < 1 ? ': it lies near them, where they have to walk to it' : ''}.`);
-    return false;
+    // stacks that lie together are picked up as one, and an old count of a pile can be behind: never more than was thrown
+    for (const name of Object.keys(got)) if (thrown[name]) got[name] = Math.min(got[name], thrown[name]);
+    if (sum(got) > 0) log(bot, `${username} received ${listItems(got)}.`);
+    if (all_got() || (got['?'] && !sum(back))) return { ok: true, thrown, got };
+    if (sum(back)) return { ok: false, thrown, got, error: `Failed to give all of it to ${username}: you picked up ${listItems(back)} again before they did.` };
+    const lies = Object.fromEntries(Object.entries(thrown).map(([k, n]) => [k, n - (got[k] || 0)]).filter(([, n]) => n > 0));
+    return { ok: true, thrown, got, lies, error: `Threw it to ${username}, but ${listItems(lies)} still lies on the ground next to them${plan.in_reach < 1 ? ', where they have to walk to it' : ': their inventory may be full'}.` };
 }
 
 // A place that just killed the bot kills it again: it respawns, is asked for the same block, and goes straight
@@ -4477,6 +4627,7 @@ export async function goToPosition(bot, x, y, z, min_distance=2) {
         log(bot, `Missing coordinates, given x:${x} y:${y} z:${z}`);
         return false;
     }
+    if (bot.vehicle) await getOff(bot);
     if (bot.modes.isOn('cheat')) {
         bot.chat('/tp @s ' + x + ' ' + y + ' ' + z);
         log(bot, `Teleported to ${x}, ${y}, ${z}.`);
@@ -5055,6 +5206,12 @@ export async function goToNearestEntity(bot, entityType, min_distance=2, range=6
     let distance = bot.entity.position.distanceTo(entity.position);
     log(bot, `Found ${entityType} ${distance} blocks away.`);
     await goToPosition(bot, entity.position.x, entity.position.y, entity.position.z, min_distance);
+    if (bot.interrupt_code) return false;
+    distance = bot.entity.position.distanceTo(entity.position);
+    if (distance > min_distance + 3) {
+        log(bot, `Could not get to the ${entityType}: still ${Math.round(distance)} blocks away.`);
+        return false;
+    }
     return true;
 }
 
@@ -5078,12 +5235,13 @@ export async function goToPlayer(bot, username, distance=3) {
         return true;
     }
 
+    if (bot.vehicle) await getOff(bot);
     bot.modes.pause('self_defense');
     bot.modes.pause('aggression');
     bot.modes.pause('cowardice');
-    let player = bot.players[username].entity
+    let player = bot.players[username]?.entity
     if (!player) {
-        log(bot, `Could not find ${username}.`);
+        log(bot, bot.players[username] ? `Could not find ${username}: they are too far away to see.` : `Could not find ${username}: nobody of that name is here.`);
         return false;
     }
 
@@ -5091,8 +5249,17 @@ export async function goToPlayer(bot, username, distance=3) {
     const goal = new pf.goals.GoalFollow(player, distance);
 
     await goToGoal(bot, goal, true);
+    if (bot.interrupt_code) return false;
 
+    // they may have walked on, or be on the far side of something: how near it got is measured, not assumed
+    const now_at = bot.players[username]?.entity;
+    const gap = now_at ? bot.entity.position.distanceTo(now_at.position) : Infinity;
+    if (gap > distance + 2.5) {
+        log(bot, now_at ? `Could not get to ${username}: still ${Math.round(gap)} blocks away.` : `Could not get to ${username}: they went out of sight.`);
+        return false;
+    }
     log(bot, `You have reached ${username}.`);
+    return true;
 }
 
 
@@ -5165,6 +5332,7 @@ export async function followEntity(bot, target, distance=4, seconds=-1, label=nu
     const name = label ?? `${entity.username ?? entity.name} (entity ${entity.id})`;
     const is_player = entity.type === 'player' && !!entity.username;
 
+    if (bot.vehicle) await getOff(bot);
     const move = new pf.Movements(bot);
     move.digCost = 10;
     bot.pathfinder.setMovements(move);
@@ -5350,6 +5518,7 @@ export async function moveAway(bot, distance) {
      * @example
      * await skills.moveAway(bot, 8);
      **/
+    if (bot.vehicle) await getOff(bot);
     const pos = bot.entity.position;
     // getting far away with enemies about is fleeing, and that is done with an eye on where they all are
     if (distance >= 10 && world.getNearestEntityWhere(bot, entity => mc.isHostile(entity), 12)) {
@@ -6091,15 +6260,8 @@ export async function useDoor(bot, door_pos=null) {
      * let door = world.getNearestBlock(bot, "oak_door", 16).position;
      * await skills.useDoor(bot, door);
      **/
-    if (!door_pos) {
-        for (let door_type of ['oak_door', 'spruce_door', 'birch_door', 'jungle_door', 'acacia_door', 'dark_oak_door',
-                               'mangrove_door', 'cherry_door', 'bamboo_door', 'crimson_door', 'warped_door']) {
-            door_pos = world.getNearestBlock(bot, door_type, 16).position;
-            if (door_pos) break;
-        }
-    } else {
-        door_pos = Vec3(door_pos.x, door_pos.y, door_pos.z);
-    }
+    if (door_pos) door_pos = Vec3(door_pos.x, door_pos.y, door_pos.z);
+    else door_pos = bot.findBlocks({ matching: (block) => block.name.endsWith('_door') && !block.name.startsWith('iron_'), maxDistance: 16, count: 1 })[0];
     if (!door_pos) {
         log(bot, `Could not find a door to use.`);
         return false;
@@ -6136,7 +6298,7 @@ export async function goToBed(bot, bed_block=null) {
      **/
     const beds = bed_block ? [bed_block.position] : bot.findBlocks({
         matching: (block) => {
-            return block.name.includes('bed');
+            return /(^|_)bed$/.test(block.name); // not bedrock
         },
         maxDistance: 32,
         count: 1
@@ -6165,8 +6327,8 @@ export async function goToBed(bot, bed_block=null) {
         }
         await new Promise(resolve => setTimeout(resolve, 500));
     }
-    log(bot, `You have woken up.`);
-    return true;
+    log(bot, bot.interrupt_code ? `Got out of bed.` : `You have woken up${bot.time?.isDay ? ' and it is day' : ', but it is still night'}.`);
+    return !bot.interrupt_code;
 }
 
 export async function tillAndSow(bot, x, y, z, seedType=null) {
@@ -6635,7 +6797,7 @@ export async function useToolOn(bot, toolName, targetName, found=null) {
      */
     if (found?.block) return await useToolOnBlock(bot, toolName, found.block);
     if (found?.entity) targetName = found.entity.name ?? found.entity.username ?? 'entity';
-    if (!bot.inventory.slots.find(slot => slot && slot.name === toolName) && !bot.game.gameMode === 'creative') {
+    if (!bot.inventory.slots.find(slot => slot && slot.name === toolName) && bot.game.gameMode !== 'creative') {
         log(bot, `You do not have any ${toolName} to use.`);
         return false;
     }

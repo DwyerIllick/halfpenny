@@ -1,4 +1,5 @@
 // Common requests that need no planning: they become a plan here, without asking Claude.
+import { howMany } from '../../body/self.js';
 import { normalizeItem } from '../skills/builtins.js';
 
 const COUNTS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, ten: 10, some: 8, 'a few': 4, 'a stack of': 64, 'a couple of': 2 };
@@ -32,5 +33,5 @@ export function simplePlan(request, { requester, isItem, players, fightPlayers }
     if (!item || !count) return null;
     const steps = [{ skill: 'obtain_item', params: { item, count }, why: `get ${count} ${item.replace(/_/g, ' ')}` }];
     if (forMe || /bring|fetch/i.test(verb) || /for me/i.test(text)) steps.push({ skill: 'give_player', params: { player_name: requester, items: { [item]: count } }, why: `hand it to ${requester}` });
-    return { say: `ok, getting ${count} ${item.replace(/_/g, ' ')}`, steps };
+    return { say: `ok, getting ${howMany(item, count)}`, steps };
 }

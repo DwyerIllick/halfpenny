@@ -24,7 +24,30 @@ export const PLAN = obj({
         }, ['why']),
     },
     impossible: { anyOf: [str('why it cannot be done'), { type: 'null' }] },
+    question: { anyOf: [str('one short question to the player, when a wrong guess would waste real work or be hard to undo'), { type: 'null' }] },
 }, ['say', 'steps', 'impossible']);
+
+/** What to do with one message: see chat/front_desk.js. */
+export const DESK = obj({
+    say: str('what you say in chat now. Empty only when then is "answer" or "web" and a word in advance would add nothing'),
+    then: { type: 'string', enum: ['nothing', 'task', 'ask', 'answer', 'web'] },
+    task: str('then=task: the request as one complete instruction, with "it", "that one" and "again" filled in from the conversation'),
+    now: { type: 'object', description: 'then=task, only when the whole request is ONE of the small actions listed: {"skill": name, "params": {...}}' },
+    about: { type: 'string', enum: ['how_you_work', 'the_past', 'minecraft', 'other'], description: 'then=answer: what the longer answer is about' },
+    question: str('then=answer or web: the question, complete by itself. For web: general, with no player names, coordinates or anything private'),
+    keep: str('a rule, wish or fact in this message worth keeping, as one short sentence. Leave out when there is none'),
+}, ['say', 'then']);
+
+export const ANSWER = obj({
+    say: str('the answer, as chat text'),
+    look: obj({ in: { type: 'string', enum: ['diary', 'notes', 'web'] }, for: str('what to look for, in words') }, ['in', 'for']),
+}, ['say']);
+
+export const VERDICT = obj({
+    done: { type: 'boolean', description: 'true only if the evidence shows that everything asked for happened' },
+    missing: str('what is not done or not shown, in a few words. Empty when done'),
+    say: str('one short chat line that tells the player truthfully what came of it'),
+}, ['done', 'say']);
 
 export const CRITIQUE = obj({ success: { type: 'boolean' }, critique: str('one or two sentences') });
 

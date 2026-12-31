@@ -145,28 +145,38 @@ export function initBot(username) {
     // Paper enforces stricter packet rate limits than vanilla, causing ECONNRESET
     // when mineflayer sends position updates faster than 50ms apart
     let lastPositionUpdate = 0;
-    let pendingPositionPacket = null;
+    let waiting = null; // {name, data, timer}: what is held back for a moment
     const POSITION_THROTTLE_MS = 50;
     const originalWrite = bot._client.write.bind(bot._client);
+    // where it is and where it looks can come one after the other: held back together, both have to arrive
+    const joined = (a, b) => ({ name: a.name === b.name ? b.name : 'position_look', data: { ...a.data, ...b.data } });
     bot._client.write = function(name, data) {
         if (name === 'position' || name === 'position_look' || name === 'look') {
             const now = Date.now();
             if (now - lastPositionUpdate < POSITION_THROTTLE_MS) {
-                // Queue this packet so the last position update is never lost
-                if (!pendingPositionPacket) {
-                    pendingPositionPacket = setTimeout(() => {
-                        pendingPositionPacket = null;
-                        lastPositionUpdate = Date.now();
-                        originalWrite(name, data);
-                    }, POSITION_THROTTLE_MS - (now - lastPositionUpdate));
-                }
+                if (waiting) Object.assign(waiting, joined(waiting, { name, data }));
+                else waiting = { name, data, timer: setTimeout(() => {
+                    const last = waiting;
+                    waiting = null;
+                    lastPositionUpdate = Date.now();
+                    originalWrite(last.name, last.data);
+                }, POSITION_THROTTLE_MS - (now - lastPositionUpdate)) };
                 return;
             }
             lastPositionUpdate = now;
-            if (pendingPositionPacket) {
-                clearTimeout(pendingPositionPacket);
-                pendingPositionPacket = null;
+            if (waiting) {
+                clearTimeout(waiting.timer);
+                ({ name, data } = joined(waiting, { name, data }));
+                waiting = null;
             }
+        }
+        // what comes after has to find it where it stands: a hit or a click sent ahead of the last step is out of reach
+        else if (waiting && !['keep_alive', 'pong', 'tick_end'].includes(name)) {
+            const last = waiting;
+            waiting = null;
+            clearTimeout(last.timer);
+            lastPositionUpdate = Date.now();
+            originalWrite(last.name, last.data);
         }
         return originalWrite(name, data);
     };
@@ -193,9 +203,14 @@ export function initBot(username) {
     bot.loadPlugin(collectblock);
     bot.loadPlugin(autoEat);
     bot.loadPlugin(armorManager); // auto equip armor
-    bot.once('resourcePack', () => {
-        bot.acceptResourcePack();
-    });
+    // every one that is offered: a second pack left without an answer gets a player kicked on servers that insist on it
+    bot.on('resourcePack', () => { try { bot.acceptResourcePack(); } catch (err) { console.warn('[resource pack]', err.message); } });
+
+    // The library notices getting on but not getting off: the server then lists who still sits there, without the bot
+    const off = () => { const was = bot.vehicle; if (!was) return; bot.vehicle = null; if (bot.entity) bot.entity.vehicle = null; was.passengers = (was.passengers ?? []).filter((e) => e !== bot.entity); bot.emit('dismount', was); };
+    bot._client.on('set_passengers', ({ entityId, passengers }) => { if (bot.vehicle && bot.vehicle.id === entityId && !passengers.includes(bot.entity?.id)) off(); });
+    bot.on('entityGone', (e) => { if (e === bot.vehicle) off(); });
+    bot._client.on('respawn', off);
 
     // what acts after the pathfinder and the other plugins have had their turn in a tick
     startTickPhase(bot, 'late');

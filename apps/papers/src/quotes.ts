@@ -54,7 +54,7 @@ const TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
 /** Every number in the text, with written-out numbers up to ninety-nine turned into digits. */
 export function numbersIn(s: string): Set<number> {
   const out = new Set<number>();
-  for (const m of s.normalize("NFKC").matchAll(/\d+(?:[,\u2009\u202f ]\d{3}(?!\d))*(?:[.·]\d+)?|(?<!\d)\.\d+/g)) { out.add(Number(m[0].replace(/[,\u2009\u202f ]/g, "").replace("·", "."))); for (const p of m[0].split(/[,\u2009\u202f ]/)) out.add(Number(p.replace("·", "."))); }
+  for (const m of s.normalize("NFKC").matchAll(/\d+(?:[,\u2009\u202f ]\d{3}(?!\d))*(?:[.·]\d+)?|(?<!\d)\.\d+/g)) { out.add(Number(m[0].replace(/[,\u2009\u202f ]/g, "").replace("·", "."))); for (const p of m[0].split(/[\u2009\u202f ]/).filter((x) => !x.includes(","))) out.add(Number(p.replace("·", "."))); }
   const words = s.toLowerCase().split(/[^a-z]+/);
   words.forEach((w, i) => {
     const one = ONES.indexOf(w), ten = TENS.indexOf(w), next = ONES.indexOf(words[i + 1] ?? "");
@@ -66,5 +66,5 @@ export function numbersIn(s: string): Set<number> {
 /** Numbers in the summary that the passages don't contain. Any at all means the summary says more than its evidence does. */
 export function strayNumbers(value: string, quotes: string[]): number[] {
   const have = numbersIn(quotes.join(" \n "));
-  return [...value.normalize("NFKC").matchAll(/\d+(?:,\d{3})*(?:\.\d+)?/g)].map((m) => Number(m[0].replace(/,/g, ""))).filter((n) => !have.has(n));
+  return [...value.normalize("NFKC").matchAll(/\d+(?:,\d{3})*(?:\.\d+)?|(?<!\d)\.\d+/g)].map((m) => Number(m[0].replace(/,/g, ""))).filter((n) => !have.has(n));
 }

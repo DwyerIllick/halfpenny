@@ -16,7 +16,7 @@ export function describe(s) {
 }
 export const HELP = [
   ["What Keep Awake does", `Normally a ${WIN ? "laptop" : "Mac"} goes to sleep when you close the lid, and whatever it was doing pauses. Keep Awake holds off sleep while there is work to finish.`],
-  ["Stay awake while Claude is working", `It notices by itself when Claude Code starts and finishes, in a terminal or in the Claude app on this ${PC}. You can close this window. Keep Awake carries on ${WIN ? "beside the clock" : "in the menu bar"} until you choose Quit completely there.`],
+  ["Stay awake while Claude is working", `It notices by itself when Claude Code starts and finishes, in a terminal or in the Claude app on this ${PC}. You can close this window or quit the app, and Keep Awake carries on. To stop it, untick both boxes. If a terminal is closed while Claude is working in it, your ${PC} can sleep again within seconds.`],
   ["Keep awake all the time", "For anything else you want to leave running, such as a long download. Untick the first box, then tick this one. Remember to untick it when you are done."],
   ["The moon", `A glowing moon means your ${PC} is staying awake. A gray moon means it will sleep as usual.`],
   ["Before you close the lid", ["A laptop that stays awake inside a bag can get very hot. Give it air.", "Staying awake uses battery.", "This does not keep you online. If you will lose Wi-Fi, use your phone's hotspot.", `If Claude stops to ask you something, your ${PC} stays awake while it waits, for up to 12 hours.`, ...(WIN ? ["Some newer laptops still go to sleep on battery power, whatever an app asks for. Try it once before you rely on it, or plug in the charger."] : [])]],

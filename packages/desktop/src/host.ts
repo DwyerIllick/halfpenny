@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { totalmem } from "node:os";
 import path from "node:path";
 import { claudeStatus, connectScript, plainError, type Usage } from "@suite/engine";
+import { asksQuiet, startedQuietly } from "./background.ts";
 import { Customizer } from "./customize.ts";
 import { JsonFile } from "./files.ts";
 import { compose, editPreferences, Line, MAX_PREFERENCES, personalRun, type Run } from "./personal.ts";
@@ -26,6 +27,8 @@ export interface Host<S extends BaseSettings, T extends BaseThread> {
   /** Remembers a lasting wish in the background and tells the reader what was saved. */
   remember(request: string): void;
   window(): BrowserWindow | null;
+  /** Has the interface do something, as if the reader had done it, and gives back what it reports. The interface lists what it can do with usePerform() in shell/kit.js. */
+  perform(name: string, args?: object): Promise<any>;
   /** Opens the main window, or brings it forward. */
   open(): void;
 }
@@ -47,10 +50,14 @@ export interface HostOptions<S extends BaseSettings, T extends BaseThread> {
   small?: { width: number; height: number; /** Whether the app opens small. */ first(settings: S): boolean };
   /** Runs once, before the first window opens. Register calls here. */
   setup(host: Host<S, T>): void | Promise<void>;
+  /** The main window is about to open. */
+  opened?(): void;
   /** The main window was closed. Running answers are stopped already, unless keepRunning is set. */
   closed?(): void;
   /** Keep working after the window closes, for apps that live in the menu bar. */
   keepRunning?: boolean;
+  /** Lives in the menu bar or beside the clock. It has a Dock icon only while its window is open, and no window opens when the computer starts it. Set LSUIElement in builder.json as well. */
+  menuBar?: boolean;
   /** Browser permissions the interface may use, such as "media" for the microphone. None by default. */
   permissions?: string[];
 }
@@ -104,6 +111,15 @@ export function startApp<S extends BaseSettings, T extends BaseThread = BaseThre
   let making: AbortController | null = null, draft: { id: string; request: string } | null = null, probing: string | null = null;
 
   const send = (channel: string, x: unknown) => { for (const w of [win, previewWin]) if (w && !w.isDestroyed()) w.webContents.send(channel, x); };
+  const performing = new Map<number, { ok(x: unknown): void; no(e: Error): void }>(); let performed = 0, listening = false;
+  const perform: Host<S, T>["perform"] = (name, args = {}) => new Promise((ok, no) => {
+    if (!win || win.isDestroyed()) return no(new Error("The app's window is closed, so nothing can be shown."));
+    // An interface changed with Customize before the chat could operate the app doesn't listen, and Claude shouldn't have to wait for it.
+    if (!listening) setTimeout(() => { if (!listening) performing.get(id)?.no(new Error("This window's interface was changed with Customize and can't be operated from the chat. Answer in words, and say that the original interface in Customize can do it.")); }, 4000);
+    const id = ++performed, timer = setTimeout(() => done(() => no(new Error("The window didn't respond in time."))), 45_000), done = (f: () => void) => { clearTimeout(timer); performing.delete(id); f(); };
+    performing.set(id, { ok: (x) => done(() => ok(x)), no: (e) => done(() => no(e)) });
+    win.webContents.send("perform", { id, name, args });
+  });
   const settings = (): S => ({ ...o.defaults(), ...settingsFile.read() });
   const handle: Host<S, T>["handle"] = (name, f) => {
     ipcMain.handle(name, (e: IpcMainInvokeEvent, ...a: unknown[]) => {
@@ -161,14 +177,17 @@ export function startApp<S extends BaseSettings, T extends BaseThread = BaseThre
   }
 
   function open() {
+    o.opened?.();
+    if (o.menuBar && !quiet) { void app.dock?.show(); setTimeout(() => app.focus({ steal: true }), 100); }
     if (win) { if (win.isMinimized()) win.restore(); if (!quiet) { win.show(); win.focus(); } return; }
     isSmall = !!o.small?.first(settings()); roomy = null;
     win = new BrowserWindow({ ...FULL, ...(isSmall ? { width: o.small!.width, height: o.small!.height, minWidth: 560, minHeight: 520 } : {}), title: app.name, backgroundColor: o.background, titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "hidden", ...(process.platform === "darwin" ? {} : { titleBarOverlay: { color: o.background, symbolColor: "#ffffff", height: 50 } }), trafficLightPosition: { x: 16, y: 17 }, ...o.window, ...(quiet ? { show: false } : {}), webPreferences });
     lockNavigation(win.webContents);
     // If a kept change ever stops the app from starting, go back to the original rather than showing a blank window.
+    win.webContents.on("did-start-loading", () => { listening = false; });
     let started = false; win.webContents.ipc.on("ui-ready", () => { started = true; });
     setTimeout(() => { if (!started && win && customizer.list().active) { customizer.use(null); win.reload(); } }, 15_000);
-    win.on("closed", () => { win = null; if (!o.keepRunning) host.threads.stopAll(); host.threads.flush(); making?.abort(); closePreview(); o.closed?.(); });
+    win.on("closed", () => { win = null; for (const p of [...performing.values()]) p.no(new Error("The window was closed.")); if (!o.keepRunning) host.threads.stopAll(); host.threads.flush(); making?.abort(); closePreview(); if (o.menuBar && !quiet) app.dock?.hide(); o.closed?.(); });
     void win.loadURL(`${SCHEME}://app/`);
   }
 
@@ -186,6 +205,7 @@ export function startApp<S extends BaseSettings, T extends BaseThread = BaseThre
       if (s && typeof s === "object") o.acceptSettings?.(now, s);
       settingsFile.write(now);
     });
+    handle("performed", (id, ok, x) => { if (id === 0) { listening = true; return; } const p = performing.get(id); if (ok) p?.ok(x); else p?.no(new Error(String(x ?? "That didn't work.").slice(0, 500))); });
     handle("room", (small) => room(small === true));
     handle("claude", async () => { const s = await claudeStatus(); return { state: s.state, ...("plan" in s ? { plan: s.plan, usesPlan: s.usesPlan } : {}) }; });
 
@@ -229,12 +249,12 @@ export function startApp<S extends BaseSettings, T extends BaseThread = BaseThre
     session.defaultSession.setPermissionCheckHandler((_w, p) => allowed(p));
     settingsFile = new JsonFile<Partial<S>>(data("settings.json"), () => ({}));
     customizer = new Customizer(data("custom"), originalUi, app.getVersion()); customizer.sweep();
-    host = { data, send, handle, settings, saveSettings: (p) => settingsFile.write({ ...settings(), ...p }), noteUsage, claude, remember, threads: new ThreadStore<T>(data("threads.json"), send, noteUsage), window: () => win, open };
+    host = { data, send, handle, settings, saveSettings: (p) => settingsFile.write({ ...settings(), ...p }), noteUsage, claude, remember, threads: new ThreadStore<T>(data("threads.json"), send, noteUsage), window: () => win, open, perform };
     serveUi((h) => (h === "app" ? customizer.activeFolder() : h === "preview" ? customizer.draftFolder(probing ?? draft?.id ?? "") : null));
-    wire(); await o.setup(host); open();
+    wire(); await o.setup(host); if (!o.menuBar || !startedQuietly()) open();
     app.on("activate", open);
   }).catch((e) => { console.error(e); app.exit(1); });
   app.on("will-quit", () => { try { host?.threads.flush(); } catch (e) { console.error(e); } });
-  app.on("second-instance", () => open());
+  app.on("second-instance", (_e, argv) => { if (host && !asksQuiet(argv)) open(); });
   app.on("window-all-closed", () => { if (process.platform !== "darwin" && !o.keepRunning) app.quit(); });
 }

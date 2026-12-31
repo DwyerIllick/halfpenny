@@ -8,6 +8,8 @@ export type RunEvent =
   | { type: "read"; url: string }
   | { type: "sources"; urls: string[] }
   | { type: "edit"; file: string }
+  /** Claude uses one of the app's own tools. `text` is what to tell the reader, if anything. */
+  | { type: "action"; name: string; args: any; text?: string }
   | { type: "usage"; usage: Usage }
   | { type: "done"; text: string; sessionId: string | null; durationMs: number }
   | { type: "error"; kind: ErrorKind; message: string };
@@ -34,6 +36,7 @@ export function parseLine(line: string): RunEvent[] {
         if (b.name === "WebSearch" && b.input?.query) return [{ type: "search", query: String(b.input.query) }];
         if (b.name === "WebFetch" && b.input?.url) return [{ type: "read", url: String(b.input.url) }];
         if ((b.name === "Edit" || b.name === "Write") && b.input?.file_path) return [{ type: "edit", file: String(b.input.file_path).split(/[\\/]/).pop()! }];
+        if (String(b.name).startsWith("mcp__app__")) return [{ type: "action", name: String(b.name).slice(10), args: b.input ?? {} }];
         return [];
       });
     case "user": {

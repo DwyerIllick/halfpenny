@@ -42,3 +42,10 @@ export function Divider({ label, vertical, value, min, max, set, reset, flip }) 
 }
 /** What a minimized side panel becomes. */
 export const Rail = ({ icon, label, open }) => html`<button class="rail" onClick=${open} title=${`Show ${label.toLowerCase()}`}><${Icon} name=${icon} /><span>${label}</span></button>`;
+/** What Claude may have this window do. `actions` maps a name to a function of its arguments that returns, or promises, what happened. Throw an Error with a plain reason when it can't be done. */
+export function usePerform(actions) {
+  const now = useRef(actions); now.current = actions;
+  useEffect(() => { const off = api.onPerform(async ({ id, name, args }) => {
+    try { const f = Object.hasOwn(now.current, name) && now.current[name]; if (!f) throw new Error("This window can't do that."); api.performed(id, true, (await f(args ?? {})) ?? null); } catch (e) { api.performed(id, false, problem(e)); }
+  }); api.performed(0, true, null); return off; }, []);
+}

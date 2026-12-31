@@ -1,7 +1,7 @@
 { "appId": "app.halfpenny.keep-awake", "productName": "Halfpenny Keep Awake", "electronVersion": "45.8.2", "directories": { "output": "release", "buildResources": "build" }, "files": ["dist/**", "package.json", "LICENSES", "!node_modules/**"], "asar": true, "asarUnpack": ["dist/ui/**"],
   "extraResources": [{ "from": "out", "to": "helper" }, { "from": "LICENSES", "to": "LICENSES" }],
   "mac": { "category": "public.app-category.utilities", "target": ["dmg"], "identity": "-", "hardenedRuntime": false, "gatekeeperAssess": false, "icon": "build/icon.png", "artifactName": "Halfpenny-Keep-Awake-${version}-${arch}.dmg", "minimumSystemVersion": "13.0",
-    "extendInfo": { "NSMicrophoneUsageDescription": null, "NSCameraUsageDescription": null, "NSBluetoothAlwaysUsageDescription": null, "NSBluetoothPeripheralUsageDescription": null } },
+    "extendInfo": { "LSUIElement": true, "NSMicrophoneUsageDescription": null, "NSCameraUsageDescription": null, "NSBluetoothAlwaysUsageDescription": null, "NSBluetoothPeripheralUsageDescription": null } },
   "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png", "artifactName": "Halfpenny-Keep-Awake-${version}-windows.exe" },
   "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": false, "deleteAppDataOnUninstall": false, "differentialPackage": false, "include": "build/uninstall.nsh" },
   "publish": null }

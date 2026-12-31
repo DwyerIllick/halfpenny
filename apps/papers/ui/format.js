@@ -1,7 +1,5 @@
 // Names, sorting and the plain-language meaning of each kind of study.
-// Some papers are signed by an organization with a very long name.
-const brief = (s) => (s.length > 26 ? `${s.slice(0, s.lastIndexOf(" ", 24)).replace(/[,;]$/, "").replace(/ (on|of|for|and|the)$/, "")}…` : s);
-export const shortName = (p) => `${p.authors[0] ? brief(p.authors[0].family) : `“${p.title.split(" ").slice(0, 4).join(" ")}…”`}${p.year ? ` ${p.year}` : ""}`;
+const brief = (s) => (s.length > 26 ? `${s.slice(0, Math.max(s.lastIndexOf(" ", 24), 12)).replace(/[,;]$/, "").replace(/ (on|of|for|and|the)$/, "")}…` : s);
 export const byline = (p) => { const a = p.authors.map((x) => brief(x.family)); return a.length > 2 ? `${a[0]} and others` : a.join(" and ") || (p.own && !p.own.matched ? "Your PDF" : "No authors listed"); };
 export const names = (l) => (l.length < 2 ? l.join("") : `${l.slice(0, -1).join(", ")} and ${l.at(-1)}`);
 export const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -23,22 +21,31 @@ export const TYPES = {
   "Case report": "Describes one or a few cases. It can raise a question but not settle it.",
   "Commentary": "An opinion or argument, not new evidence.",
 };
-const POSITIONS = ["supports", "mixed", "opposes", "unclear"], TYPE_ORDER = Object.keys(TYPES);
+export const SIDES = ["supports", "mixed", "opposes"];
+const POSITIONS = [...SIDES, "unclear"], TYPE_ORDER = Object.keys(TYPES);
 export const POSITION = { supports: "Supports", opposes: "Opposes", mixed: "Mixed", unclear: "Unclear" };
+/** How many people a study looked at. A count of studies or animals isn't one. */
+const people = (p) => { const w = p.cells.who; return w?.n && (w.unit ? w.unit === "people" : !/^(Meta-analysis|Systematic review|Lab or animal study|Benchmark or data analysis|Model or simulation)$/.test(p.cells.type?.value ?? "")) ? w.n : -1; };
 const place = (list, x) => { const i = list.indexOf(x); return i < 0 ? 99 : i; };
 export const SORTS = {
-  relevance: ["Closest to the question", null],
+  relevance: ["Closest first", null],
   newest: ["Newest first", (a, b) => (b.year ?? 0) - (a.year ?? 0)],
   oldest: ["Oldest first", (a, b) => (a.year ?? 9999) - (b.year ?? 9999)],
-  largest: ["Largest study first", (a, b) => (b.cells.who?.n ?? -1) - (a.cells.who?.n ?? -1)],
+  largest: ["Most people studied first", (a, b) => people(b) - people(a) || (b.cells.who?.n ?? -1) - (a.cells.who?.n ?? -1)],
   type: ["Strongest type of study first", (a, b) => place(TYPE_ORDER, a.cells.type?.value) - place(TYPE_ORDER, b.cells.type?.value)],
   position: ["Grouped by position", (a, b) => place(POSITIONS, a.cells.stance?.value) - place(POSITIONS, b.cells.stance?.value)],
   cited: ["Most cited first", (a, b) => (b.cited ?? -1) - (a.cited ?? -1)],
 };
 export const sorted = (papers, key) => (SORTS[key]?.[1] ? [...papers].sort(SORTS[key][1]) : papers);
-/** "4 support it, 2 oppose it and 1 is mixed", leaving out retracted papers. */
-export function tally(papers) {
-  const n = (k) => papers.filter((p) => !p.hidden && !p.retracted && p.cells.stance?.value === k).length, s = n("supports"), o = n("opposes"), m = n("mixed");
-  const parts = [s && `${s} ${s === 1 ? "supports" : "support"} it`, o && `${o} ${o === 1 ? "opposes" : "oppose"} it`, m && `${m} ${m === 1 ? "is" : "are"} mixed`].filter(Boolean);
-  return parts.length ? `${names(parts)}.` : "";
+/** What the Filter menu and the chat can narrow the table down by. */
+export const NO_FILTER = { positions: [], types: [], since: null, until: null, words: "", full: false };
+const plain = (s) => s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+export function fits(p, f) {
+  const has = (l, x) => !l.length || l.some((y) => y.toLowerCase() === (x ?? "").toLowerCase());
+  if (!has(f.positions, p.cells.stance?.value) || !has(f.types, p.cells.type?.value) || (f.since && !(p.year >= f.since)) || (f.until && !(p.year && p.year <= f.until)) || (f.full && p.read !== "full")) return false;
+  const want = plain(f.words).split(/\s+/).filter(Boolean); if (!want.length) return true;
+  const text = plain([p.title, p.venue, ...p.authors.map((a) => `${a.given} ${a.family}`), ...Object.values(p.cells).map((c) => c?.value ?? "")].join(" ")); return want.every((w) => text.includes(w));
 }
+/** The active filter in words, or nothing. */
+export const describe = (f) => names([f.positions.length && `those that ${f.positions.map((x) => ({ supports: "support it", opposes: "oppose it", mixed: "are mixed", unclear: "are unclear" })[x]).join(" or ")}`, f.types.length && `of the type ${f.types.join(" or ").toLowerCase()}`, f.since && f.until ? `from ${f.since} to ${f.until}` : f.since ? `from ${f.since} on` : f.until && `up to ${f.until}`, f.full && "read in full", f.words.trim() && `with “${f.words.trim()}”`].filter(Boolean));
+export const date = (ms) => new Date(ms).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });

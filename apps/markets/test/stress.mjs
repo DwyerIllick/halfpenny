@@ -1,0 +1,20 @@
+// Many researches at once with made-up answers. Measures how long the window ever stops responding. Usage: node --env-file=.env.local apps/markets/test/stress.mjs <picture folder> [how many]
+import { withFake } from "../../../scripts/testing.mjs";
+import { _electron } from "playwright-core"; import { mkdtempSync } from "node:fs"; import { tmpdir } from "node:os"; import path from "node:path"; import { fileURLToPath } from "node:url";
+const root = fileURLToPath(new URL("../../..", import.meta.url)), app0 = process.env.STRESS_APP ?? path.join(root, "apps/markets"), out = process.argv[2] ?? tmpdir(), N = Number(process.argv[3] ?? 6);
+setTimeout(() => { console.log("TIMED OUT"); process.exit(9); }, process.platform === "win32" ? 170_000 : 85_000).unref();
+const app = await _electron.launch({ args: [app0], cwd: app0, env: { ...withFake("scripts/fake-claude"), SUITE_QUIET: "1", SUITE_DATA_DIR: mkdtempSync(path.join(tmpdir(), "suite-stress-")), FAKE_WORDS: process.env.FAKE_WORDS ?? "1500", FAKE_STEPS: "24" } });
+const p = await app.firstWindow(), errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() === "error" && errs.push(m.text())); await p.setViewportSize({ width: 1440, height: 868 }).catch(() => {});
+await p.waitForFunction(() => document.querySelector(".source")?.textContent.includes("Coinbase"), null, { timeout: 20_000 });
+await p.evaluate(() => { window.gaps = []; let last = performance.now(); setInterval(() => { const n = performance.now(); window.gaps.push(n - last - 10); last = n; }, 10); });
+await app.evaluate(() => { globalThis.gaps = []; let last = performance.now(); setInterval(() => { const n = performance.now(); globalThis.gaps.push(n - last - 10); last = n; }, 10); });
+const report = async (name) => { const f = (g) => { const s = g.sort((a, b) => b - a); return `longest ${Math.round(s[0] ?? 0)} ms, over 50 ms: ${s.filter((x) => x > 50).length}, busy ${Math.round(g.reduce((a, b) => a + Math.max(0, b), 0))} ms`; }; console.log(name, "| window:", f(await p.evaluate(() => window.gaps.splice(0))), "| behind it:", f(await app.evaluate(() => globalThis.gaps.splice(0)))); };
+const drag = async (a, b) => { const r = await p.locator(".chart canvas").first().boundingBox(); await p.mouse.move(r.x + r.width * a, r.y + r.height / 2); await p.mouse.down(); await p.mouse.move(r.x + r.width * b, r.y + r.height / 2, { steps: 6 }); await p.mouse.up(); };
+await report("idle");
+for (let i = 0; i < N; i++) { await drag(0.12 + i * 0.09, 0.2 + i * 0.09); await p.getByRole("button", { name: "Explain this move" }).click(); await p.waitForTimeout(250); }
+await p.waitForTimeout(3500); await p.screenshot({ path: path.join(out, "stress-many.png") }); await report(`${N} at once`);
+for (const t of ["Polymarket", "Stocks", "Commodities", "Bitcoin"]) { if (!(await p.getByRole("tab", { name: t }).count())) continue; // not every edition has stocks
+  const at = Date.now(); await p.getByRole("tab", { name: t }).click(); await p.waitForFunction((n) => document.querySelector('.tabs [aria-selected=true]')?.textContent === n, t); console.log(t, "tab answered in", Date.now() - at, "ms"); await p.waitForTimeout(1500); if (t === "Polymarket") { await p.screenshot({ path: path.join(out, "stress-polymarket.png") }); console.log("past questions in view on Polymarket:", await p.evaluate(() => { const b = [...document.querySelectorAll(".lists .pick")].filter((x) => /Bitcoin (up|down)/.test(x.textContent)); return b.filter((x) => { const r = x.getBoundingClientRect(), l = x.closest(".lists").getBoundingClientRect(); return r.top >= l.top && r.bottom <= l.bottom; }).length; })); } }
+await report("changing tabs");
+await p.waitForFunction(() => !document.querySelector(".lists .pulse"), null, { timeout: 45_000 }).catch(() => console.log("still working"));
+const list = await p.evaluate(async () => { const l = await suite.threads(); return Promise.all(l.map(async (t) => (await suite.thread(t.id)).items.map((i) => i.status ?? "q").join(","))); }); await report("until done"); console.log("answers:", list.join(" | ")); console.log("errors:", errs.length ? errs : "none"); await app.close();

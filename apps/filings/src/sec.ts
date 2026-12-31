@@ -50,7 +50,7 @@ export class Sec {
   private last = 0;
   private pausedUntil = 0;
   private readonly waiting = new Map<string, Promise<string>>();
-  constructor(cache: DiskCache, contact: () => string | null, fetcher: typeof fetch = fetch) { this.cache = cache; this.contact = contact; this.fetcher = fetcher; }
+  constructor(cache: DiskCache, contact: () => string | null, fetcher: typeof fetch = (...x) => fetch(...x)) { this.cache = cache; this.contact = contact; this.fetcher = fetcher; }
 
   /** `maxAge` is how old a saved copy may be. An older copy is still used when SEC can't be reached. */
   get(url: string, maxAge = Infinity): Promise<string> {

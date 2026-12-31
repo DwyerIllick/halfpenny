@@ -13,8 +13,9 @@ function runAsAction (actionFn, resume = false, timeout = -1) {
         }
 
         const actionFnWithAgent = async () => {
-            await actionFn(agent, ...args);
+            agent.action_returned = await actionFn(agent, ...args);
         };
+        agent.action_returned = undefined;
         const code_return = await agent.actions.runAction(`action:${actionLabel}`, actionFnWithAgent, { timeout, resume });
         if (code_return.interrupted && !code_return.timedout)
             return;
@@ -26,10 +27,12 @@ function runAsAction (actionFn, resume = false, timeout = -1) {
 
 /** Runs fn for each item of an items-and-counts param, one after another, until interrupted. */
 async function forEachItem(agent, items, fn) {
+    let all = true;
     for (const [item_name, num] of Object.entries(items)) {
-        if (agent.bot.interrupt_code) break;
-        await fn(item_name, num);
+        if (agent.bot.interrupt_code) return false;
+        if (await fn(item_name, num) === false) all = false;
     }
+    return all;
 }
 
 export const actionsList = [
@@ -63,10 +66,10 @@ export const actionsList = [
                 return await skills.goToPosition(bot, x + 0.5, y, z + 0.5, closeness); // the middle of the block
             }
             const found = findTarget(agent, target, DESTINATION);
-            if (!found) return;
+            if (!found) return false;
             const { x, y, z } = found.entity.position;
             skills.log(bot, `Going to ${found.entity.name} (entity ${found.entity.id}) at (${Math.floor(x)}, ${Math.floor(y)}, ${Math.floor(z)}).`);
-            await skills.goToPosition(bot, x, y, z, closeness);
+            return await skills.goToPosition(bot, x, y, z, closeness);
         })
     },
     {
@@ -92,7 +95,7 @@ export const actionsList = [
                 entity = again.entity;
                 return entity;
             };
-            await skills.followEntity(bot, find, follow_dist, seconds);
+            return await skills.followEntity(bot, find, follow_dist, seconds);
         })
     },
     {
@@ -100,7 +103,7 @@ export const actionsList = [
         description: 'Move away from the current location in any direction by a given distance.',
         params: {'distance': { type: 'float', description: 'The distance to move away.', domain: [0, Infinity] }},
         perform: runAsAction(async (agent, distance) => {
-            await skills.moveAway(agent.bot, distance);
+            return await skills.moveAway(agent.bot, distance);
         })
     },
     {
@@ -111,7 +114,7 @@ export const actionsList = [
             'items': { type: 'ItemCounts', description: 'The items to give and how many of each, like {"stone": 10, "stick": 2}.' }
         },
         perform: runAsAction(async (agent, player_name, items) => {
-            await forEachItem(agent, items, (item_name, num) => skills.giveToPlayer(agent.bot, item_name, player_name, num));
+            return await forEachItem(agent, items, (item_name, num) => skills.giveToPlayer(agent.bot, item_name, player_name, num));
         })
     },
     {
@@ -119,7 +122,7 @@ export const actionsList = [
         description: 'Eat/drink the given item.',
         params: {'item_name': { type: 'ItemName', description: 'The name of the item to consume.' }},
         perform: runAsAction(async (agent, item_name) => {
-            await skills.consume(agent.bot, item_name);
+            return await skills.consume(agent.bot, item_name);
         })
     },
     {
@@ -127,7 +130,7 @@ export const actionsList = [
         description: 'Equip the given item.',
         params: {'item_name': { type: 'ItemName', description: 'The name of the item to equip.' }},
         perform: runAsAction(async (agent, item_name) => {
-            await skills.equip(agent.bot, item_name);
+            return await skills.equip(agent.bot, item_name);
         })
     },
     {
@@ -139,8 +142,8 @@ export const actionsList = [
         },
         perform: runAsAction(async (agent, items, chest) => {
             const found = chest ? findTarget(agent, chest, CHEST) : {};
-            if (!found) return;
-            await forEachItem(agent, items, (item_name, num) => skills.putInChest(agent.bot, item_name, num, found.block));
+            if (!found) return false;
+            return await forEachItem(agent, items, (item_name, num) => skills.putInChest(agent.bot, item_name, num, found.block));
         })
     },
     {
@@ -152,8 +155,8 @@ export const actionsList = [
         },
         perform: runAsAction(async (agent, items, chest) => {
             const found = chest ? findTarget(agent, chest, CHEST) : {};
-            if (!found) return;
-            await forEachItem(agent, items, (item_name, num) => skills.takeFromChest(agent.bot, item_name, num, found.block));
+            if (!found) return false;
+            return await forEachItem(agent, items, (item_name, num) => skills.takeFromChest(agent.bot, item_name, num, found.block));
         })
     },
     {
@@ -162,8 +165,8 @@ export const actionsList = [
         params: { 'chest': CHEST },
         perform: runAsAction(async (agent, chest) => {
             const found = chest ? findTarget(agent, chest, CHEST) : {};
-            if (!found) return;
-            await skills.viewChest(agent.bot, found.block);
+            if (!found) return false;
+            return await skills.viewChest(agent.bot, found.block);
         })
     },
     {
@@ -173,10 +176,7 @@ export const actionsList = [
             'items': { type: 'ItemCounts', description: 'The items to discard and how many of each, like {"dirt": 64, "rotten_flesh": 3}.' }
         },
         perform: runAsAction(async (agent, items) => {
-            const start_loc = agent.bot.entity.position;
-            await skills.moveAway(agent.bot, 5);
-            await forEachItem(agent, items, (item_name, num) => skills.discard(agent.bot, item_name, num));
-            await skills.goToPosition(agent.bot, start_loc.x, start_loc.y, start_loc.z, 0);
+            return await forEachItem(agent, items, (item_name, num) => skills.discard(agent.bot, item_name, num));
         })
     },
     {
@@ -187,7 +187,7 @@ export const actionsList = [
             'num': { type: 'int', description: 'The number of blocks to collect.', domain: [1, Number.MAX_SAFE_INTEGER], optional: true, default: 1 }
         },
         perform: runAsAction(async (agent, type, num) => {
-            await skills.collectBlock(agent.bot, type, num);
+            return await skills.collectBlock(agent.bot, type, num);
         }, false, 10) // 10 minute timeout
     },
     {
@@ -198,7 +198,7 @@ export const actionsList = [
             'num': { type: 'int', description: 'The number of times to craft the recipe. This is NOT the number of output items, as it may craft many more items depending on the recipe.', domain: [1, Number.MAX_SAFE_INTEGER], optional: true, default: 1 }
         },
         perform: runAsAction(async (agent, recipe_name, num) => {
-            await skills.craftRecipe(agent.bot, recipe_name, num);
+            return await skills.craftRecipe(agent.bot, recipe_name, num);
         })
     },
     {
@@ -211,8 +211,8 @@ export const actionsList = [
         },
         perform: runAsAction(async (agent, item_name, num, furnace) => {
             const found = furnace ? findTarget(agent, furnace, FURNACE) : {};
-            if (!found) return;
-            await skills.smeltItem(agent.bot, item_name, num, found.block);
+            if (!found) return false;
+            return await skills.smeltItem(agent.bot, item_name, num, found.block);
         })
     },
     {
@@ -221,8 +221,8 @@ export const actionsList = [
         params: { 'furnace': FURNACE },
         perform: runAsAction(async (agent, furnace) => {
             const found = furnace ? findTarget(agent, furnace, FURNACE) : {};
-            if (!found) return;
-            await skills.clearNearestFurnace(agent.bot, found.block);
+            if (!found) return false;
+            return await skills.clearNearestFurnace(agent.bot, found.block);
         })
     },
         {
@@ -231,7 +231,7 @@ export const actionsList = [
         params: {'type': { type: 'BlockOrItemName', description: 'The block type to place.' }},
         perform: runAsAction(async (agent, type) => {
             let pos = agent.bot.entity.position;
-            await skills.placeBlock(agent.bot, type, pos.x, pos.y, pos.z);
+            return await skills.placeBlock(agent.bot, type, pos.x, pos.y, pos.z);
         })
     },
     {
@@ -247,7 +247,7 @@ export const actionsList = [
             'z2': { type: 'int', description: 'z coordinate of the opposite corner' }
         },
         perform: runAsAction(async (agent, type, x1, y1, z1, x2, y2, z2) => {
-            await skills.fillBlocks(agent.bot, type, x1, y1, z1, x2, y2, z2);
+            return await skills.fillBlocks(agent.bot, type, x1, y1, z1, x2, y2, z2);
         })
     },
     {
@@ -286,7 +286,7 @@ export const actionsList = [
                 return;
             }
             const found = findTarget(agent, target, ATTACKED);
-            if (!found) return;
+            if (!found) return false;
             if (found.entity.type === 'player') await skills.attackEntity(agent.bot, found.entity, true);
             else await skills.attackNearest(agent.bot, found.entity.name, true, found.entity);
         })
@@ -297,8 +297,8 @@ export const actionsList = [
         params: { 'bed': BED },
         perform: runAsAction(async (agent, bed) => {
             const found = bed ? findTarget(agent, bed, BED) : {};
-            if (!found) return;
-            await skills.goToBed(agent.bot, found.block);
+            if (!found) return false;
+            return await skills.goToBed(agent.bot, found.block);
         })
     },
     {
@@ -309,7 +309,7 @@ export const actionsList = [
             'strict': { type: 'boolean', description: 'Stay no matter what: pauses all modes, so you will not defend yourself, avoid danger or pick anything up. Only somewhere safe.', optional: true, default: false },
         },
         perform: runAsAction(async (agent, seconds, strict) => {
-            await skills.stay(agent.bot, seconds, strict);
+            return await skills.stay(agent.bot, seconds, strict);
         })
     },
     {
@@ -318,8 +318,8 @@ export const actionsList = [
         params: {'villager': VILLAGER},
         perform: runAsAction(async (agent, villager) => {
             const found = findTarget(agent, villager, VILLAGER);
-            if (!found) return;
-            await skills.showVillagerTrades(agent.bot, found.entity.id);
+            if (!found) return false;
+            return await skills.showVillagerTrades(agent.bot, found.entity.id);
         })
     },
     {
@@ -332,8 +332,8 @@ export const actionsList = [
         },
         perform: runAsAction(async (agent, villager, index, count) => {
             const found = findTarget(agent, villager, VILLAGER);
-            if (!found) return;
-            await skills.tradeWithVillager(agent.bot, found.entity.id, index, count);
+            if (!found) return false;
+            return await skills.tradeWithVillager(agent.bot, found.entity.id, index, count);
         })
     },
     {
@@ -341,7 +341,7 @@ export const actionsList = [
         description: 'Digs down a specified distance. Will stop if it reaches lava, water, or a fall of >=4 blocks below the bot.',
         params: {'distance': { type: 'int', description: 'Distance to dig down', domain: [1, Number.MAX_SAFE_INTEGER] }},
         perform: runAsAction(async (agent, distance) => {
-            await skills.digDown(agent.bot, distance)
+            return await skills.digDown(agent.bot, distance)
         })
     },
     {
@@ -349,7 +349,7 @@ export const actionsList = [
         description: 'Moves the bot to the highest block above it (usually the surface).',
         params: {},
         perform: runAsAction(async (agent) => {
-            await skills.goToSurface(agent.bot);
+            return await skills.goToSurface(agent.bot);
         })
     },
     {
@@ -364,8 +364,8 @@ export const actionsList = [
             const type = target?.entity_type ?? target?.block_type;
             if (!target || type) return await skills.useToolOn(agent.bot, tool_name, type ?? 'nothing');
             const found = findTarget(agent, target, USED_ON);
-            if (!found) return;
-            await skills.useToolOn(agent.bot, tool_name, '', found);
+            if (!found) return false;
+            return await skills.useToolOn(agent.bot, tool_name, '', found);
         })
     },
 ];

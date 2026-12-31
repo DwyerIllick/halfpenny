@@ -11,6 +11,8 @@ const PLAIN_TITLES: Record<string, string> = {
   "1": "Business", "1A": "Risk Factors", "1B": "Unresolved Staff Comments", "1C": "Cybersecurity", "2": "Properties", "3": "Legal Proceedings", "4": "Mine Safety Disclosures", "5": "Market for the Company’s Stock", "6": "Selected Financial Data",
   "7": "Management’s Discussion and Analysis", "7A": "Market Risk", "8": "Financial Statements", "9": "Changes in and Disagreements with Accountants", "9A": "Controls and Procedures", "9B": "Other Information", "10": "Directors and Executive Officers", "11": "Executive Compensation", "12": "Ownership of the Company’s Stock", "13": "Related Transactions", "14": "Accountant Fees", "15": "Exhibits and Schedules", "16": "Form 10-K Summary",
 };
+/** Titles the rules prescribe. Some are long enough to look like a sentence. */
+const KNOWN = /^(market for|management['’]?s discussion|quantitative and qualitative|changes in and disagreements|security ownership|certain relationships|directors|financial statements|disclosure regarding|exhibits?\b)/i, VERB = /\b(is|are|was|were|has|have|appears?|includes?|included|contains?|incorporated)\b/i;
 /** Turns SHOUTED headings into ordinary ones, keeping short abbreviations. */
 export function calm(s: string): string {
   const t = s.replace(/\n/g, " ").replace(/\s+/g, " ").replace(/\^\S+/g, "").trim();
@@ -32,10 +34,12 @@ export function sections(blocks: Block[], form = ""): { outline: OutlineEntry[];
     if (!m) continue;
     const rest = m[4]!.trim(), shouted = /^ITEM/.test(text);
     // A sentence that merely mentions an item isn't a heading.
-    if (b.k !== "h" && !(rest.length < 120 && (shouted || !rest || /^[A-Z[(]/.test(rest)) && !/\b(of this|see|above|below|herein|refer|incorporated by reference to)\b/i.test(text) && !/[a-z],? \w+ \w+ \w+ \w+ \w+ \w+ \w+ \w+[.;]$/.test(rest))) continue;
+    if (b.k !== "h" && !(rest.length < 120 && (shouted || !rest || /^[A-Z[(]/.test(rest)) && !/\b(of this|see|above|below|herein|refer|incorporated by reference to)\b/i.test(text) && ((KNOWN.test(rest) && !VERB.test(rest)) || !/[a-z],? \w+ \w+ \w+ \w+ \w+ \w+ \w+ \w+[.;]$/.test(rest)))) continue;
     if (/^,|^(of|to|in|and|above|below)\b/.test(rest) || /\(?continued\)?\.?$/i.test(rest)) continue;
     if (m[1]) part = m[1].toUpperCase();
     const n = Number(m[2]), id = `${m[2]}${(m[3] ?? "").toUpperCase()}`.replace(/^0/, "");
+    // "Item 14(a)(1)" is a piece of the item it follows, not a new one.
+    if (/^items?\s+\d+[a-z]?\s*\([a-z]\)/i.test(text) && found.at(-1)?.key.split("-").at(-1) === id) continue;
     if (quarterly && !m[1] && n < before && part === "I" && n <= 1) part = "II"; // numbering starts again in Part II
     before = n;
     let title = rest; if (!title) { const next = blocks[i + 1]; if (next && next.k !== "t" && next.text.length < 160 && !ITEM.test(next.text)) title = next.text; }
@@ -53,7 +57,7 @@ export function sections(blocks: Block[], form = ""): { outline: OutlineEntry[];
     kept.push(f);
   }
   kept.sort((a, b) => a.at - b.at);
-  const label = (f: Found) => { const id = f.key.split("-").at(-1)!, own = calm(f.title).replace(/[.:]$/, ""), t = (f.named || quarterly || /^(20|40|6|8)/.test(form)) && /[A-Za-z]{3}/.test(own) ? own : ""; return `Item ${id}${t ? `. ${cut(t)}` : !/^(20|40|6|8)/.test(form) && !quarterly && PLAIN_TITLES[id] ? `. ${PLAIN_TITLES[id]}` : ""}`; };
+  const label = (f: Found) => { const id = f.key.split("-").at(-1)!, own = calm(f.title).replace(/[.:]$/, ""), t = (f.named || quarterly || /^(20|40|6|8)/.test(form)) && /[A-Za-z]{3}/.test(own) ? own : ""; return `Item ${id}${t ? `. ${cut(t)}` : !/^(20|40|6|8)/.test(form) && !quarterly && PLAIN_TITLES[id] && !(id === "14" && !kept.some((k) => k.key === "15")) ? `. ${PLAIN_TITLES[id]}` : ""}`; };
   const usable = kept.length >= 3 || (/^8-K/.test(form) && kept.length > 0);
   let list: Section[] = usable ? kept.map((f, i) => ({ key: f.key, title: label(f), from: f.at, to: kept[i + 1]?.at ?? blocks.length })) : [];
 

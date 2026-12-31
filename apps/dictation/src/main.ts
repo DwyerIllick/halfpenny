@@ -2,7 +2,7 @@ import { app, BrowserWindow, clipboard, dialog, Menu, nativeImage, powerMonitor,
 import { existsSync, mkdirSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { goodText, JsonFile, lockNavigation, SCHEME, startApp, type BaseThread, type Host } from "@suite/desktop";
+import { dropOldLoginItem, goodText, JsonFile, lockNavigation, openAtLogin, SCHEME, startApp, type BaseThread, type Host } from "@suite/desktop";
 import { startClaude, Tally } from "./claude.ts";
 import { withBrowser, withFfmpeg } from "./convert.ts";
 import { Files } from "./files.ts";
@@ -135,11 +135,9 @@ function appMenu() {
     { role: "editMenu" }, { role: "windowMenu" },
   ]));
 }
-/** Windows doesn't say why an app was opened, so it is told to pass this along. */
-const AT_LOGIN = WIN ? { args: ["--at-login"] } : {};
-/** Opens the app at login, so the key works without anybody thinking of it. */
-const atLogin = (on: boolean) => { if (!quiet && app.isPackaged && app.getLoginItemSettings(AT_LOGIN).openAtLogin !== on) app.setLoginItemSettings({ openAtLogin: on, ...AT_LOGIN }); };
-function open() { if (!quiet) void app.dock?.show(); host.open(); }
+/** Opens the app at login, without a window, so the key works without anybody thinking of it. */
+const atLogin = (on: boolean) => { if (!quiet && app.isPackaged) { dropOldLoginItem(); openAtLogin(on, "app.halfpenny.dictation"); } };
+const open = () => host.open();
 
 // ---------- calls from the interface ----------
 const list = <T>(x: unknown, max: number, f: (y: any) => T | null): T[] => (Array.isArray(x) ? x.slice(0, max).map(f).filter((y): y is T => y !== null) : []);
@@ -201,10 +199,8 @@ function wire() {
 }
 const pane = (name: "Microphone" | "Accessibility") => { if (!quiet) void shell.openExternal(WIN ? "ms-settings:privacy-microphone" : `x-apple.systempreferences:com.apple.preference.security?Privacy_${name}`); };
 
-/** Set to false when macOS opens the app at login, so only the menu bar item appears. */
-const firstWindow = { show: true };
 startApp<Settings>({
-  dir, background: "#3d2a30", keepRunning: true, window: firstWindow,
+  dir, background: "#3d2a30", keepRunning: true, menuBar: true,
   // The setup has a smaller window, which grows when everything is ready.
   small: { width: 860, height: 720, first: () => needsSetup() },
   defaults: () => ({ thinking: "low", cleanup: "ask", tidy: true, dictateKey: "rightOption", commandKey: WIN ? "rightControl" : "rightCommand", model: WIN ? "fast" : "accurate", keep: true, saveAudio: false, login: true, line: true, learned: false, styles: { messages: "casual", work: "full", email: "full", code: "plain", other: "full" } }),
@@ -218,9 +214,8 @@ startApp<Settings>({
     // Runs again once the file is written.
     setImmediate(() => { void watchKeys(); void load(); if (!needsSetup()) atLogin(now.login); seat(); push(); });
   },
-  closed() { if (!quiet) app.dock?.hide(); },
   setup(h) {
-    host = h; if (!quiet && app.isPackaged && (WIN ? process.argv.includes("--at-login") : app.getLoginItemSettings().wasOpenedAtLogin)) { firstWindow.show = false; app.dock?.hide(); setTimeout(() => { firstWindow.show = true; }, 3000); }
+    host = h;
     words = new JsonFile<Word[]>(h.data("dictionary.json"), () => []); snippets = new JsonFile<Snippet[]>(h.data("snippets.json"), () => []); history = new History(h.data("history.json"), recording);
     const count = new JsonFile<{ day: string; count: number }>(h.data("claude-today.json"), () => ({ day: "", count: 0 })); tally = new Tally(() => count.read(), (x) => count.write(x));
     const place = app.isPackaged ? path.join(process.resourcesPath, "helper") : path.join(dir, "..", "native", "out");
@@ -247,4 +242,3 @@ startApp<Settings>({
 });
 app.on("will-quit", () => helper?.stop());
 for (const e of ["browser-window-focus", "browser-window-blur"] as const) app.on(e as "browser-window-focus", () => { if (session) push(); });
-for (const e of ["activate", "second-instance"] as const) app.on(e as "activate", () => { if (!quiet) void app.dock?.show(); });

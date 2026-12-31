@@ -40,7 +40,7 @@ const handlers = {
     speak: (m) => agent?.openChat(m.text),
     stop: () => agent?.mind?.fastPath('stop', 'You'),
     skills: () => { agent?.mind?.library.load(); agent?.mind?.runner.compiled.clear(); },
-    forget: () => { agent?.mind?.extensions.memory?.reset(); },
+    forget: () => { agent?.mind?.forget(); },
     ping: () => tell('pong'),
     leave: () => (agent ? agent.leave() : process.exit(0)),
 };

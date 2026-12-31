@@ -44,14 +44,22 @@ export class LanListener {
     if (this.socket) return;
     const s = (this.socket = dgram.createSocket({ type: "udp4", reuseAddr: true }));
     s.on("message", (m, from) => this.heard(m.toString("utf8"), from.address));
-    s.on("error", (e) => { this.problem = e.message; this.stop(); });
+    // another program can hold the port for a while, and a network can go away: it is tried again
+    s.on("error", (e) => { this.problem = e.message; this.stop(); this.again = setTimeout(() => this.start(port), 15_000); this.again.unref?.(); });
     s.bind(port, () => {
-      let joined = false;
-      for (const address of [undefined, ...Object.values(networkInterfaces()).flat().filter((i) => i?.family === "IPv4").map((i) => i!.address)])
-        try { s.addMembership(GROUP, address); joined = true; } catch { /* that connection has no multicast */ }
-      this.problem = joined ? "" : "This computer isn't on a network that can be listened to.";
+      this.join(s);
     });
-    this.timer = setInterval(() => this.tell(), 2000);
+    let round = 0;
+    // a Wi-Fi network joined later has to be listened to as well
+    this.timer = setInterval(() => { this.tell(); if (++round % 10 === 0 && this.socket === s) this.join(s); }, 2000);
   }
-  stop() { if (this.timer) clearInterval(this.timer); this.timer = null; try { this.socket?.close(); } catch { /* closed already */ } this.socket = null; }
+  private readonly on = new Set<string>();
+  private join(s: dgram.Socket) {
+    const now = Object.values(networkInterfaces()).flat().filter((i) => i?.family === "IPv4").map((i) => i!.address);
+    for (const a of this.on) if (a && !now.includes(a)) this.on.delete(a);
+    for (const address of [undefined, ...now]) if (!this.on.has(address ?? "")) try { s.addMembership(GROUP, address); this.on.add(address ?? ""); } catch { /* that connection has no multicast, or it is on already */ }
+    this.problem = this.on.size ? "" : "This computer isn't on a network that can be listened to.";
+  }
+  private again: NodeJS.Timeout | undefined;
+  stop() { clearTimeout(this.again); this.on.clear(); if (this.timer) clearInterval(this.timer); this.timer = null; try { this.socket?.close(); } catch { /* closed already */ } this.socket = null; }
 }
